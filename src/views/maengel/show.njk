@@ -1,0 +1,36 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/maengel">Mängel</a> › {{ item.code }}</div>
+    <h1><span class="code">{{ item.code }}</span> {{ item.title }} {% if item.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if item.archived_at %}
+    {{ ui.post_btn('/maengel/' ~ item.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    <a class="btn" href="/aufgaben/neu?von=defect:{{ item.id }}">{{ ui.icon('plus') }}Aufgabe dazu anlegen</a>
+    {{ ui.confirm_btn('/maengel/' ~ item.id ~ '/archivieren', 'Mangel „' ~ item.code ~ '“ archivieren? Er lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/maengel/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{{ ui.hints(item.hints) }}
+
+<div class="card">
+  <h2>Stand</h2>
+  <dl class="kv">
+    <dt>Lieferung</dt><dd><a href="/lieferungen/{{ item.delivery_id }}">{{ item.deliveryCode }} {{ item.deliveryTitle }}</a>{% if item.supplierName %} ({{ item.supplierName }}){% endif %}</dd>
+    <dt>Status</dt><dd>{% if item.archived_at %}{{ ui.status(item.status) }}{% else %}<span id="defect-status-slot">{{ ui.status_select('/maengel/' ~ item.id ~ '/status', item.status, statusOptions, '#defect-status-slot', 'Status ändern') }}</span>{% endif %}</dd>
+    <dt>Gemeldet am</dt><dd>{{ (item.reported_on | datum) or '–' }}</dd>
+    <dt>Frist Nachbesserung</dt><dd>{{ (item.fix_due | datum) or '–' }} {{ ui.overdue_badge(item.overdue) }}</dd>
+  </dl>
+  {% if item.notes %}<h3 class="card-sub">Notizen</h3><p class="prewrap">{{ item.notes }}</p>{% endif %}
+</div>
+
+{% set readonly = item.archived_at %}
+{% include "partials/_refs.njk" %}
+{% include "partials/_history.njk" %}
+{% endblock %}

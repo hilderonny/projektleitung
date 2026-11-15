@@ -1,0 +1,47 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/lieferungen">Lieferungen</a> › {% if item %}<a href="/lieferungen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neue Lieferung{% endif %}</h1>
+    {% if not item %}<p>Die Nummer (z. B. L-01.1) ergibt sich aus dem Lieferanten.</p>{% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {% if item %}
+      <div class="field col-4"><span class="label-like">Lieferant</span><div><a href="/lieferanten/{{ supplier.id }}">{{ supplier.code }} {{ supplier.name }}</a></div><div class="hint">Der Lieferant lässt sich nachträglich nicht ändern.</div></div>
+      {% else %}
+      {{ ui.field('supplier_id', 'Lieferant', values, errors, type='select', options=supplierOptions, required=true, cls='col-4') }}
+      {% endif %}
+      {{ ui.field('title', 'Lieferung / Leistung', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('due_date', 'Fällig', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('promised_date', 'Zugesagt', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('last_asked', 'Zuletzt nachgefragt', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-3') }}
+      {{ ui.field('acceptance_criteria', 'Abnahmekriterien', values, errors, type='textarea', rows=3, cls='col-12', hint='Woran erkennst du, dass die Lieferung in Ordnung ist? z. B. „Review durch Architekt“.') }}
+      {{ ui.field('notes', 'Bemerkung', values, errors, type='textarea', rows=3, cls='col-12', hint='Abhängige Arbeitspakete oder Meilensteine verknüpfst du auf der Detailseite über deren ID.') }}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ampel</h2>
+    <p class="muted small">Die Ampel wird aus Fälligkeit, Zusage, Status und Mängeln berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
+    <div class="form-grid">
+      {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
+      {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/lieferungen/{{ item.id }}{% else %}/lieferungen{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

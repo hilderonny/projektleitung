@@ -1,0 +1,70 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/lieferungen">Lieferungen</a> › {{ item.code }}</div>
+    <h1><span class="code">{{ item.code }}</span> {{ item.title }} {% if item.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if item.archived_at %}
+    {{ ui.post_btn('/lieferungen/' ~ item.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    <a class="btn" href="/maengel/neu?lieferung={{ item.id }}">{{ ui.icon('plus') }}Mangel erfassen</a>
+    {{ ui.confirm_btn('/lieferungen/' ~ item.id ~ '/archivieren', 'Lieferung „' ~ item.code ~ ' ' ~ item.title ~ '“ archivieren? Sie lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/lieferungen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{{ ui.hints(item.hints) }}
+{% if item.ask.state == 'jetzt' %}
+<div class="callout callout-warn" role="note">{{ ui.icon('clock') }} <span><strong>Jetzt nachfragen:</strong> Die Lieferung ist in {{ item.ask.days }} Tagen fällig (Nachfragefenster 14 bis 21 Tage vor Fälligkeit).
+  {% if not item.archived_at %}<form class="inline-form" method="post" action="/lieferungen/{{ item.id }}/nachgefragt">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">{{ ui.icon('check-circle') }}<span>Nachgefragt</span></button></form>{% endif %}</span></div>
+{% elif item.ask.state == 'gefragt' %}
+<div class="callout" role="note">{{ ui.icon('check-circle') }} Zuletzt nachgefragt am {{ item.last_asked | datum }}. Der Nachfrage-Hinweis ruht 7 Tage.</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Stand</h2>
+    <dl class="kv">
+      <dt>Lieferant</dt><dd><a href="/lieferanten/{{ supplier.id }}">{{ supplier.code }} {{ supplier.name }}</a></dd>
+      <dt>Status</dt><dd>{% if item.archived_at %}{{ ui.status(item.status) }}{% else %}<span id="delivery-status-slot">{{ ui.status_select('/lieferungen/' ~ item.id ~ '/status', item.status, statusOptions, '#delivery-status-slot', 'Status ändern') }}</span>{% endif %}</dd>
+      <dt>Ampel</dt><dd>{{ ui.ampel_full(item.ampel) }}{% if item.ampel.reason %}<div class="small muted">{{ 'Begründung: ' if item.ampel.manual else 'Grund: ' }}{{ item.ampel.reason }}</div>{% endif %}</dd>
+      <dt>Fällig</dt><dd>{{ (item.due_date | datum) or '–' }} {{ ui.overdue_badge(item.overdue) }}</dd>
+      <dt>Zugesagt</dt><dd>{{ (item.promised_date | datum) or '–' }}</dd>
+      <dt>Zuletzt nachgefragt</dt><dd>{{ (item.last_asked | datum) or '–' }}</dd>
+      <dt>Abhängig</dt><dd>{% for a in item.dependents %}<a href="{{ a.url }}">{{ a.code }}</a>{% if not loop.last %}, {% endif %}{% else %}–{% endfor %}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Abnahmekriterien</h2>
+    {% set lines = item.acceptance_criteria | zeilen %}
+    {% if lines.length %}<ul class="list-plain">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Noch keine Kriterien. Woran erkennst du, dass die Lieferung in Ordnung ist?</p>{% endif %}
+    {% if item.notes %}<h3 class="card-sub">Bemerkung</h3><p class="prewrap">{{ item.notes }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Mängel</h2>
+  {% if defectRows.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th>ID</th><th>Mangel / Abweichung</th><th>Gemeldet</th><th>Frist Nachbesserung</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for m in defectRows %}
+      <tr><td class="code">{{ m.code }}</td><td><a href="/maengel/{{ m.id }}">{{ m.title }}</a></td>
+        <td class="nowrap">{{ (m.reported_on | datum) or '–' }}</td>
+        <td class="nowrap">{{ (m.fix_due | datum) or '–' }}{% if m.overdue %}<div>{{ ui.overdue_badge(true) }}</div>{% endif %}</td>
+        <td>{% if m.archived_at %}{{ ui.status(m.status) }}{% else %}<span id="m-slot-{{ m.id }}">{{ ui.status_select('/maengel/' ~ m.id ~ '/status', m.status, defectStatuses, '#m-slot-' ~ m.id, 'Status von ' ~ m.code) }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">Keine Mängel erfasst.</p>{% endif %}
+</div>
+
+{% set readonly = item.archived_at %}
+{% include "partials/_refs.njk" %}
+{% include "partials/_history.njk" %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Steuerung</div>
+    <h1>Abnahme- und Mängelverfolgung</h1>
+    <p>Mängel und Abweichungen an Lieferungen, mit Frist für die Nachbesserung.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/maengel/neu">{{ ui.icon('plus') }}Neuer Mangel</a></div>
+</div>
+{% set activeTab = 'maengel' %}
+{% include "lieferanten/_tabs.njk" %}
+
+{% call ui.help('Wie gehe ich mit Mängeln um?') %}
+<p>Erfasse jeden Mangel mit <strong>Meldedatum</strong> und <strong>Frist für die Nachbesserung</strong>. Ein neuer Mangel setzt eine gelieferte Lieferung automatisch auf „Mangel“. Ist die Frist überschritten, wird die Ampel der Lieferung rot. Sind alle Mängel behoben, setzt du die Lieferung wieder auf „geliefert“, „in Prüfung“ oder „abgenommen“.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/maengel" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Mangel, Lieferung …"></div>
+    <div class="field"><label for="f-lieferung">Lieferung</label>
+      <select id="f-lieferung" name="lieferung">{% for o in deliveryOptions %}<option value="{{ o.value }}"{% if o.value != '' and query.lieferung == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statusOptions %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.lieferung or query.status or query.archiv %}<a class="btn btn-quiet" href="/maengel">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="defect-table">{% include "maengel/_table.njk" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/lieferanten">Lieferanten</a> › {% if item %}<a href="/lieferanten/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neuer Lieferant{% endif %}</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Firma und Vertrag</h2>
+    <div class="form-grid">
+      {{ ui.field('name', 'Firma', values, errors, required=true, cls='col-6') }}
+      {{ ui.field('service', 'Leistung', values, errors, cls='col-6') }}
+      {{ ui.field('contract_ref', 'Vertrag / Bestellung', values, errors, cls='col-6', hint='Nummer und Ablageort, keine Zugangsdaten.') }}
+      {{ ui.field('contract_value', 'Vertragsvolumen (€)', values, errors, cls='col-2') }}
+      {{ ui.field('contract_start', 'Laufzeit ab', values, errors, type='date', cls='col-2') }}
+      {{ ui.field('contract_end', 'Laufzeit bis', values, errors, type='date', cls='col-2') }}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ansprechpartner und Zusammenarbeit</h2>
+    <div class="form-grid">
+      {{ ui.field('contact_name', 'Ansprechpartner (Firma)', values, errors, cls='col-4') }}
+      {{ ui.field('contact_info', 'Kontakt', values, errors, cls='col-4', hint='Telefon, E-Mail …') }}
+      {{ ui.field('escalation_contact', 'Eskalationskontakt', values, errors, cls='col-4') }}
+      {{ ui.field('responsible_id', 'Verantwortlich (intern)', values, errors, type='select', options=personOptions, cls='col-4') }}
+      {{ ui.field('meeting_rhythm', 'Regeltermin', values, errors, cls='col-4', hint='z. B. alle 2 Wochen') }}
+      {{ ui.field('channel', 'Kommunikationskanal', values, errors, cls='col-4') }}
+      {{ ui.field('collab_notes', 'Besonderheiten / Hinweise', values, errors, type='textarea', rows=3, cls='col-12') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/lieferanten/{{ item.id }}{% else %}/lieferanten{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Steuerung</div>
+    <h1>Lieferungen und Leistungen</h1>
+    <p>Wer liefert was bis wann: mit Fälligkeit, Ampel und Hinweis, wann du nachfragen solltest.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/lieferungen/neu">{{ ui.icon('plus') }}Neue Lieferung</a></div>
+</div>
+{% set activeTab = 'lieferungen' %}
+{% include "lieferanten/_tabs.njk" %}
+
+{% call ui.help('Wann frage ich nach?') %}
+<p>Frage <strong>14 bis 21 Tage vor der Fälligkeit</strong> aktiv beim Lieferanten nach, solange die Lieferung noch nicht „geliefert“ oder „abgenommen“ ist. Die App markiert diese Lieferungen mit <em>Jetzt nachfragen</em>. Mit „Nachgefragt“ vermerkst du die Nachfrage; der Hinweis ruht dann 7 Tage.</p>
+<p>Jede Lieferung braucht messbare <strong>Abnahmekriterien</strong>. Wird ein Mangel festgestellt, erfasst du ihn im Reiter „Mängel“ mit Frist für die Nachbesserung.</p>
+{% endcall %}
+
+{% if askCount and not query.archiv %}
+<div class="callout callout-warn" role="note">{{ ui.icon('clock') }} <span><strong>{{ askCount }} {{ 'Lieferung' if askCount == 1 else 'Lieferungen' }}</strong> {{ 'liegt' if askCount == 1 else 'liegen' }} im Nachfragefenster (14 bis 21 Tage vor Fälligkeit). <a href="/lieferungen?nachfragen=1">Nur diese anzeigen</a></span></div>
+{% endif %}
+
+<div class="card">
+  <form method="get" action="/lieferungen" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="Nr., Lieferung, Lieferant …"></div>
+    <div class="field"><label for="f-lieferant">Lieferant</label>
+      <select id="f-lieferant" name="lieferant">{% for o in supplierOptions %}<option value="{{ o.value }}"{% if o.value != '' and query.lieferant == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statusOptions %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-nachfragen">Nachfrage</label>
+      <select id="f-nachfragen" name="nachfragen"><option value="">alle</option><option value="1"{% if query.nachfragen == '1' %} selected{% endif %}>jetzt nachfragen</option></select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.lieferant or query.status or query.nachfragen or query.archiv %}<a class="btn btn-quiet" href="/lieferungen">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="delivery-table">{% include "lieferungen/_table.njk" %}</div>
+</div>
+{% endblock %}

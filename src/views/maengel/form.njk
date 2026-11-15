@@ -1,0 +1,36 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/maengel">Mängel</a> › {% if item %}<a href="/maengel/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neuer Mangel{% endif %}</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {% if item %}
+      <div class="field col-6"><span class="label-like">Lieferung</span><div><a href="/lieferungen/{{ item.delivery_id }}">Zur Lieferung</a></div><div class="hint">Die Lieferung lässt sich nachträglich nicht ändern.</div></div>
+      {% else %}
+      {{ ui.field('delivery_id', 'Lieferung', values, errors, type='select', options=deliveryOptions, required=true, cls='col-6') }}
+      {% endif %}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-6') }}
+      {{ ui.field('title', 'Mangel / Abweichung', values, errors, required=true, cls='col-12') }}
+      {{ ui.field('reported_on', 'Gemeldet am', values, errors, type='date', cls='col-6', hint='Leer = heute.') }}
+      {{ ui.field('fix_due', 'Frist Nachbesserung', values, errors, type='date', cls='col-6') }}
+      {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/maengel/{{ item.id }}{% else %}/maengel{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}
