@@ -81,6 +81,9 @@
   {% else %}<p class="muted">Dieser Meilenstein wurde bisher nicht verschoben.</p>{% endif %}
 </div>
 
+{% set readonly = m.archived_at %}
+{% include "partials/_refs.njk" %}
+
 <div class="card">
   <h2>Änderungsverlauf</h2>
   {% if changes.length %}

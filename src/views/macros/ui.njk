@@ -82,7 +82,19 @@
   'abgenommen': ['ok', 'check-circle'],
   'in Klärung': ['warn', 'clock'],
   'erfüllt': ['ok', 'check-circle'],
-  'abgelehnt': ['muted', 'minus']
+  'abgelehnt': ['muted', 'minus'],
+  'beobachtet': ['info', 'search'],
+  'eingetreten': ['danger', 'alert'],
+  'geschlossen': ['ok', 'check-circle'],
+  'ungeprüft': ['muted', 'circle'],
+  'bestätigt': ['ok', 'check-circle'],
+  'widerlegt': ['danger', 'x-octagon'],
+  'angefragt': ['info', 'clock'],
+  'zugesagt': ['info', 'check-circle'],
+  'vorgeschlagen': ['info', 'clock'],
+  'beschlossen': ['ok', 'check-circle'],
+  'verworfen': ['muted', 'x-octagon'],
+  'überholt': ['muted', 'minus']
 } %}
 
 {% macro status(value) -%}
@@ -152,4 +164,15 @@
 {# Hinweisliste (Lücken) #}
 {% macro hints(list) -%}
 {% if list and list.length %}<ul class="hint-list">{% for h in list %}<li>{{ icon('alert') }}<span>{{ h }}</span></li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+
+{# Risikowert (W × A) mit Klasse: hoch / mittel / niedrig; r = {value, cls} aus services/raid #}
+{% macro risk(r) -%}
+{%- if r.value === none or r.value === null -%}{{ badge('muted', 'minus', 'nicht bewertet') }}
+{%- else -%}{{ badge({'hoch': 'danger', 'mittel': 'warn', 'niedrig': 'ok'}[r.cls.key], {'hoch': 'x-octagon', 'mittel': 'alert', 'niedrig': 'check-circle'}[r.cls.key], r.cls.label ~ ' (' ~ r.value ~ ')') }}{%- endif -%}
+{%- endmacro %}
+
+{# Überfällig-Badge für Fristen #}
+{% macro overdue_badge(flag) -%}
+{%- if flag -%}{{ badge('danger', 'alert', 'überfällig') }}{%- endif -%}
 {%- endmacro %}

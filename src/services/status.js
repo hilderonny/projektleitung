@@ -1,7 +1,19 @@
 // Ampel-, Überfälligkeits- und Kontaktlogik. Rein und deterministisch: "heute" wird immer übergeben.
 const { diffDays, addDays, formatDate } = require('../lib/format');
 
-const DONE_STATES = ['erledigt', 'abgebrochen', 'abgenommen'];
+// Abgeschlossene Status über alle Module: danach gilt nichts mehr als überfällig.
+const DONE_STATES = [
+  'erledigt',
+  'abgebrochen',
+  'abgenommen',
+  'geschlossen',
+  'bestätigt',
+  'widerlegt',
+  'erfüllt',
+  'beschlossen',
+  'verworfen',
+  'überholt',
+];
 const DEFAULT_TOLERANCE_DAYS = 5; // Annahme, wenn im Projektauftrag keine Toleranz steht
 const DEFAULT_TOLERANCE_PCT = 10;
 
@@ -57,6 +69,63 @@ function workPackageAmpel(wp, { today, tolerancePct } = {}) {
   if (wp.status === 'offen' && wp.start_date && wp.start_date < today)
     return auto('gelb', 'Startdatum erreicht, Paket noch offen');
   return auto('gruen', 'im Plan');
+}
+
+// --- RAID ---
+const REVIEW_MAX_DAYS = 14; // länger nicht geprüft = veraltet
+
+// Risikowert = Wahrscheinlichkeit × Auswirkung (je 1–4); ohne vollständige Bewertung null.
+function riskValue(probability, impact) {
+  if (!probability || !impact) return null;
+  return Number(probability) * Number(impact);
+}
+
+// 1–4 niedrig · 5–8 mittel · 9–16 hoch (Eskalation an Auftraggeber prüfen)
+function riskClass(value) {
+  if (value === null || value === undefined)
+    return { key: null, label: 'nicht bewertet', escalate: false };
+  if (value >= 9) return { key: 'hoch', label: 'hoch', escalate: true };
+  if (value >= 5) return { key: 'mittel', label: 'mittel', escalate: false };
+  return { key: 'niedrig', label: 'niedrig', escalate: false };
+}
+
+// Veraltete Pflege: offene Einträge, die seit über 14 Tagen nicht geprüft wurden.
+// Ohne Prüfdatum zählt das Anlagedatum.
+function reviewState(item, closed, today, maxDays = REVIEW_MAX_DAYS) {
+  if (closed) return { stale: false, days: 0, text: '' };
+  const ref = item.last_reviewed || String(item.created_at || '').slice(0, 10);
+  if (!ref) return { stale: false, days: 0, text: '' };
+  const days = diffDays(ref, today);
+  const text = item.last_reviewed
+    ? `Zuletzt geprüft am ${formatDate(item.last_reviewed)} (vor ${days} Tagen)`
+    : `Noch nie geprüft (angelegt vor ${days} Tagen)`;
+  return { stale: days > maxDays, days, text };
+}
+
+// Abhängigkeit: Ampel aus Bedarfstermin (due_date) und Zusage (promised_date)
+function dependencyAmpel(d, { today, closed }) {
+  const manual = manualAmpel(d);
+  if (manual) return manual;
+  if (d.status === 'abgebrochen') return auto(null, 'abgebrochen');
+  if (closed) return auto('gruen', 'erfüllt');
+  if (!d.due_date) return auto(null, 'kein Bedarfstermin');
+  if (d.due_date < today) return auto('rot', 'Bedarfstermin überschritten');
+  if (d.promised_date && d.promised_date > d.due_date)
+    return auto('gelb', 'Zusage liegt nach dem Bedarfstermin');
+  if (!d.promised_date && diffDays(today, d.due_date) <= 14)
+    return auto('gelb', 'Bedarfstermin in höchstens 14 Tagen, noch keine Zusage');
+  return auto('gruen', 'im Plan');
+}
+
+// --- Entscheidungen ---
+const DECISION_SOON_DAYS = 7;
+
+// Offene Entscheidung mit Frist: überfällig, bald (≤ 7 Tage) oder ok. Getroffene haben keinen Zustand.
+function decisionDue(d, today) {
+  if (d.status !== 'vorgeschlagen' || !d.due_date) return { state: null, days: 0 };
+  if (d.due_date < today) return { state: 'ueberfaellig', days: diffDays(d.due_date, today) };
+  const until = diffDays(today, d.due_date);
+  return { state: until <= DECISION_SOON_DAYS ? 'bald' : 'ok', days: until };
 }
 
 // --- Stakeholder ---
@@ -116,6 +185,13 @@ module.exports = {
   milestoneDeviation,
   milestoneAmpel,
   workPackageAmpel,
+  REVIEW_MAX_DAYS,
+  DECISION_SOON_DAYS,
+  riskValue,
+  riskClass,
+  reviewState,
+  dependencyAmpel,
+  decisionDue,
   stakeholderQuadrant,
   contactState,
 };

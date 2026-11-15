@@ -32,4 +32,17 @@ function currentQuery(req) {
   }
 }
 
-module.exports = { qs, oneOf, str, currentQuery };
+// Link-Erzeuger für sortierbare Spaltenköpfe: gleicher Filterzustand, anderer Sortierschlüssel
+function sortLink(base, query) {
+  return (key) =>
+    base +
+    qs({ ...query, sort: key, dir: query.sort === key && query.dir === 'asc' ? 'desc' : 'asc' });
+}
+
+// Positive ganze Zahl aus Query/Body, sonst ''
+function idParam(value) {
+  const v = Array.isArray(value) ? value[0] : value;
+  return /^\d+$/.test(String(v ?? '')) ? Number(v) : '';
+}
+
+module.exports = { qs, oneOf, str, currentQuery, sortLink, idParam };

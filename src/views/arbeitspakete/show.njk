@@ -111,6 +111,9 @@
   {% endif %}
 </div>
 
+{% set readonly = wp.archived_at %}
+{% include "partials/_refs.njk" %}
+
 <div class="card">
   <h2>Änderungsverlauf</h2>
   {% if changes.length %}
