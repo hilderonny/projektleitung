@@ -1,0 +1,121 @@
+// Ampel-, Überfälligkeits- und Kontaktlogik. Rein und deterministisch: "heute" wird immer übergeben.
+const { diffDays, addDays, formatDate } = require('../lib/format');
+
+const DONE_STATES = ['erledigt', 'abgebrochen', 'abgenommen'];
+const DEFAULT_TOLERANCE_DAYS = 5; // Annahme, wenn im Projektauftrag keine Toleranz steht
+const DEFAULT_TOLERANCE_PCT = 10;
+
+// Überfällig: Fälligkeit liegt vor heute und der Status ist nicht abgeschlossen.
+function isOverdue(due, status, today) {
+  return Boolean(due) && due < today && !DONE_STATES.includes(status);
+}
+
+function manualAmpel(row) {
+  if (!row.ampel_override) return null;
+  return { value: row.ampel_override, manual: true, reason: row.override_reason || '' };
+}
+
+const auto = (value, reason) => ({ value, manual: false, reason });
+
+// Abweichung in Tagen (Prognose minus Plan); ohne Prognose gilt der Plan.
+function milestoneDeviation(plan, forecast) {
+  if (!plan) return null;
+  return forecast ? diffDays(plan, forecast) : 0;
+}
+
+function milestoneAmpel(m, { today, toleranceDays } = {}) {
+  const manual = manualAmpel(m);
+  if (manual) return manual;
+  if (m.status === 'abgenommen') return auto('gruen', 'abgenommen');
+  if (m.status === 'abgebrochen') return auto(null, 'abgebrochen');
+  if (!m.plan_date) return auto(null, 'kein Termin');
+  const target = m.forecast_date || m.plan_date;
+  if (target < today) return auto('rot', 'Termin überschritten');
+  const dev = milestoneDeviation(m.plan_date, m.forecast_date);
+  if (dev <= 0) return auto('gruen', 'im Plan');
+  const tol = toleranceDays ?? DEFAULT_TOLERANCE_DAYS;
+  if (dev <= tol) return auto('gelb', `${dev} Tage Verzug, innerhalb der Toleranz`);
+  return auto('rot', `${dev} Tage Verzug, Toleranz (${tol} Tage) überschritten`);
+}
+
+// wp: Arbeitspaket mit (ggf. aufsummiertem) Aufwand: effort_plan, effort_actual, effort_rest
+function workPackageAmpel(wp, { today, tolerancePct } = {}) {
+  const manual = manualAmpel(wp);
+  if (manual) return manual;
+  if (wp.status === 'erledigt') return auto('gruen', 'erledigt');
+  if (wp.status === 'abgebrochen') return auto(null, 'abgebrochen');
+  if (isOverdue(wp.end_date, wp.status, today)) return auto('rot', 'Endtermin überschritten');
+  if (wp.status === 'blockiert') return auto('gelb', 'blockiert');
+  const pct = tolerancePct ?? DEFAULT_TOLERANCE_PCT;
+  const plan = Number(wp.effort_plan) || 0;
+  if (plan > 0) {
+    const forecast = (Number(wp.effort_actual) || 0) + (Number(wp.effort_rest) || 0);
+    if (forecast > plan * (1 + pct / 100))
+      return auto('rot', `Aufwand ${forecast} PT über Plan (${plan} PT), Toleranz überschritten`);
+    if (forecast > plan) return auto('gelb', `Aufwand ${forecast} PT über Plan (${plan} PT)`);
+  }
+  if (wp.status === 'offen' && wp.start_date && wp.start_date < today)
+    return auto('gelb', 'Startdatum erreicht, Paket noch offen');
+  return auto('gruen', 'im Plan');
+}
+
+// --- Stakeholder ---
+// Einfluss "hoch" = H; Interesse "hoch" = H oder M (so ordnet das Handbuch seine Beispiele ein).
+const QUADRANTS = {
+  steuern: { key: 'steuern', label: 'Eng steuern', intervalDays: 14 },
+  zufriedenstellen: { key: 'zufriedenstellen', label: 'Zufriedenstellen', intervalDays: 30 },
+  einbeziehen: { key: 'einbeziehen', label: 'Einbeziehen / informieren', intervalDays: 30 },
+  beobachten: { key: 'beobachten', label: 'Beobachten / informieren', intervalDays: 60 },
+};
+
+function stakeholderQuadrant({ influence, interest }) {
+  const highInfluence = influence === 'H';
+  const highInterest = interest === 'H' || interest === 'M';
+  if (highInfluence) return highInterest ? QUADRANTS.steuern : QUADRANTS.zufriedenstellen;
+  return highInterest ? QUADRANTS.einbeziehen : QUADRANTS.beobachten;
+}
+
+// Zustand der Kontaktpflege: ok | bald | ueberfaellig | unbekannt
+function contactState(s, quadrant, today) {
+  const interval = s.contact_interval_days || quadrant.intervalDays;
+  if (s.next_contact && s.next_contact < today) {
+    const days = diffDays(s.next_contact, today);
+    return {
+      state: 'ueberfaellig',
+      days,
+      text: `Nächster Kontakt war am ${formatDate(s.next_contact)} fällig (${days} Tage überfällig)`,
+    };
+  }
+  if (s.next_contact) {
+    const until = diffDays(today, s.next_contact);
+    if (until <= 7)
+      return { state: 'bald', days: until, text: `Kontakt in ${until} Tagen geplant` };
+    return { state: 'ok', days: until, text: `Nächster Kontakt am ${formatDate(s.next_contact)}` };
+  }
+  if (s.last_contact) {
+    const dueOn = addDays(s.last_contact, interval);
+    if (dueOn < today) {
+      const days = diffDays(s.last_contact, today);
+      return {
+        state: 'ueberfaellig',
+        days,
+        text: `Seit ${days} Tagen kein Kontakt (vorgesehen: alle ${interval} Tage)`,
+      };
+    }
+    return { state: 'ok', days: 0, text: `Letzter Kontakt am ${formatDate(s.last_contact)}` };
+  }
+  return { state: 'unbekannt', days: 0, text: 'Noch kein Kontakt erfasst' };
+}
+
+module.exports = {
+  DONE_STATES,
+  DEFAULT_TOLERANCE_DAYS,
+  DEFAULT_TOLERANCE_PCT,
+  QUADRANTS,
+  isOverdue,
+  milestoneDeviation,
+  milestoneAmpel,
+  workPackageAmpel,
+  stakeholderQuadrant,
+  contactState,
+};

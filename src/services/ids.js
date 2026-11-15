@@ -38,4 +38,11 @@ function nextId(db, projectId, prefix) {
   return format(prefix, nextNumber(db, projectId, prefix));
 }
 
-module.exports = { nextId, nextNumber, format };
+// Arbeitspaket-Codes sind hierarchisch: AP-1, AP-2 auf oberster Ebene, AP-2.1 darunter.
+// Der Zähler eines Unterpakets hängt am Code des Elternpakets und wird nie zurückgesetzt.
+function nextWorkPackageId(db, projectId, parentCode = null) {
+  if (!parentCode) return `AP-${nextNumber(db, projectId, 'AP')}`;
+  return `${parentCode}.${nextNumber(db, projectId, parentCode)}`;
+}
+
+module.exports = { nextId, nextNumber, nextWorkPackageId, format };

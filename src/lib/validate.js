@@ -27,6 +27,27 @@ const number = (min = 0) =>
       message: 'Bitte eine gültige Zahl eingeben (z. B. 1.250,50).',
     });
 
+const integer = (min = 0, max = Number.MAX_SAFE_INTEGER) =>
+  number(min).refine((n) => n === null || (Number.isInteger(n) && n <= max), {
+    message: `Bitte eine ganze Zahl von ${min} bis ${max} eingeben.`,
+  });
+
+// Optionaler Verweis auf eine ID (leer -> null)
+const optionalId = z
+  .string()
+  .default('')
+  .transform((s) => (/^\d+$/.test(s.trim()) ? Number(s.trim()) : null));
+
+// Auswahlfeld mit festen Werten und deutscher Fehlermeldung
+const choice = (values, fallback, message = 'Bitte einen gültigen Wert wählen.') =>
+  z.enum(values, { error: message }).default(fallback);
+
+// Ampel-Überschreibung: leer = automatisch
+const ampelOverride = z
+  .enum(['', 'gruen', 'gelb', 'rot'], { error: 'Bitte eine gültige Ampel wählen.' })
+  .default('')
+  .transform((v) => v || null);
+
 // Gibt { data } oder { errors: {feld: meldung}, values } zurück.
 function parseForm(schema, body) {
   const res = schema.safeParse(body ?? {});
@@ -39,4 +60,15 @@ function parseForm(schema, body) {
   return { errors, values: body ?? {} };
 }
 
-module.exports = { z, text, required, isoDate, number, parseForm };
+module.exports = {
+  z,
+  text,
+  required,
+  isoDate,
+  number,
+  integer,
+  optionalId,
+  choice,
+  ampelOverride,
+  parseForm,
+};
