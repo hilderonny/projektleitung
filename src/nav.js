@@ -23,6 +23,21 @@ const groups = [
       { label: 'Aufgaben', href: '/aufgaben', icon: 'list-check', ready: true },
       { label: 'RAID-Log', href: '/raid', icon: 'shield', ready: true },
       { label: 'Entscheidungen', href: '/entscheidungen', icon: 'scale', ready: true },
+      { label: 'Änderungen', href: '/aenderungen', icon: 'repeat', ready: true },
+      {
+        label: 'Lieferanten',
+        href: '/lieferanten',
+        icon: 'truck',
+        ready: true,
+        also: ['/lieferungen', '/maengel'],
+      },
+      {
+        label: 'Schnittstellen',
+        href: '/schnittstellen',
+        icon: 'plug',
+        ready: true,
+        also: ['/fragen'],
+      },
     ],
   },
   { title: 'Verlauf', items: [] },
@@ -34,6 +49,10 @@ const quickCreate = [
   { label: 'Risiko', href: '/raid/neu?typ=risk' },
   { label: 'Issue', href: '/raid/neu?typ=issue' },
   { label: 'Entscheidung', href: '/entscheidungen/neu' },
+  { label: 'Änderungsantrag', href: '/aenderungen/neu' },
+  { label: 'Lieferant', href: '/lieferanten/neu' },
+  { label: 'Lieferung', href: '/lieferungen/neu' },
+  { label: 'Schnittstelle', href: '/schnittstellen/neu' },
   { label: 'Stakeholder', href: '/stakeholder/neu' },
   { label: 'Arbeitspaket', href: '/arbeitspakete/neu' },
   { label: 'Meilenstein', href: '/meilensteine/neu' },
@@ -48,7 +67,9 @@ function buildNav(path) {
         .filter((i) => i.ready)
         .map((i) => ({
           ...i,
-          active: i.exact ? path === i.href : path === i.href || path.startsWith(i.href + '/'),
+          active: [i.href, ...(i.also || [])].some((h) =>
+            i.exact ? path === h : path === h || path.startsWith(h + '/'),
+          ),
         })),
     }))
     .filter((g) => g.items.length);

@@ -13,8 +13,13 @@
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
 {% endif %}
 
+{% if source %}
+<div class="callout" role="note">{{ ui.icon('link') }} Die Entscheidung wird mit <a href="{{ source.url }}"><strong>{{ source.code }}</strong> {{ source.title }}</a> verknüpft.</div>
+{% endif %}
+
 <form method="post" action="{{ action }}" novalidate>
   {{ ui.csrf() }}
+  {% if source %}<input type="hidden" name="von" value="{{ sourceRaw }}">{% endif %}
   <div class="card">
     <h2>Frage und Optionen</h2>
     <div class="form-grid">

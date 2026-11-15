@@ -5,7 +5,7 @@ const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso } = require('../lib/format');
 const { oneOf, str, idParam, sortLink } = require('../lib/url');
-const { mountRegister } = require('./crud');
+const { mountRegister, sourceModel, linkSource } = require('./crud');
 
 const router = express.Router();
 const BASE = '/aufgaben';
@@ -44,22 +44,14 @@ function listModel(req, raw) {
   };
 }
 
-// "Aufgabe anlegen" aus einem anderen Objekt: ?von=raid_item:12
-function parseSource(req, raw) {
-  const m = /^([a-z_]+):(\d+)$/.exec(String(raw || ''));
-  return m ? references.describe(req.app.locals.db, req.project.id, m[1], Number(m[2])) : null;
-}
-
 function formModel(req, extra = {}) {
-  const sourceRaw = req.body?.von ?? req.query.von ?? '';
   return {
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
       ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
     ],
     statusOptions: tasks.STATUSES.map((s) => ({ value: s, label: s })),
-    source: parseSource(req, sourceRaw),
-    sourceRaw: String(sourceRaw),
+    ...sourceModel(req),
     ...extra,
   };
 }
@@ -108,10 +100,7 @@ mountRegister(router, {
   update: (req, item, data) => tasks.update(req.app.locals.db, req.project.id, item.id, data),
   setStatus: (req, item, status) =>
     tasks.setStatus(req.app.locals.db, req.project.id, item.id, status),
-  afterCreate: (req, id) => {
-    const source = parseSource(req, req.body.von);
-    if (source) references.linkByCode(req.app.locals.db, req.project.id, 'task', id, source.code);
-  },
+  afterCreate: (req, id) => linkSource(req, 'task', id),
 });
 
 module.exports = router;

@@ -567,6 +567,15 @@ table.table {
 .col-3 {
   grid-column: span 3;
 }
+.col-2 {
+  grid-column: span 2;
+}
+.label-like {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: var(--s1);
+}
 .field label {
   display: block;
   font-weight: 600;
@@ -824,7 +833,8 @@ dialog::backdrop {
   .col-8,
   .col-6,
   .col-4,
-  .col-3 {
+  .col-3,
+  .col-2 {
     grid-column: span 12;
   }
 }
@@ -1208,4 +1218,8 @@ progress {
 .formula {
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+.wrap-any {
+  overflow-wrap: anywhere;
 }

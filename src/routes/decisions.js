@@ -5,7 +5,7 @@ const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso } = require('../lib/format');
 const { oneOf, str, sortLink } = require('../lib/url');
-const { mountRegister } = require('./crud');
+const { mountRegister, sourceModel, linkSource } = require('./crud');
 
 const router = express.Router();
 const BASE = '/entscheidungen';
@@ -51,6 +51,7 @@ function formModel(req, extra = {}) {
       { value: '', label: '– keine –' },
       ...decisions.decisionOptions(db, req.project.id, extra.item?.id ?? null),
     ],
+    ...sourceModel(req),
     ...extra,
   };
 }
@@ -119,6 +120,7 @@ mountRegister(router, {
     decisions.update(req.app.locals.db, req.project.id, item.id, data, todayIso()),
   setStatus: (req, item, status) =>
     decisions.setStatus(req.app.locals.db, req.project.id, item.id, status, todayIso()),
+  afterCreate: (req, id) => linkSource(req, 'decision', id),
 });
 
 module.exports = router;

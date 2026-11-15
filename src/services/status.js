@@ -13,6 +13,14 @@ const DONE_STATES = [
   'beschlossen',
   'verworfen',
   'überholt',
+  'umgesetzt',
+  'getestet',
+  'beantwortet',
+  'behoben',
+  // Lieferung ist angekommen (auch mit Mangel oder in Prüfung)
+  'geliefert',
+  'in Prüfung',
+  'Mangel',
 ];
 const DEFAULT_TOLERANCE_DAYS = 5; // Annahme, wenn im Projektauftrag keine Toleranz steht
 const DEFAULT_TOLERANCE_PCT = 10;
@@ -128,6 +136,84 @@ function decisionDue(d, today) {
   return { state: until <= DECISION_SOON_DAYS ? 'bald' : 'ok', days: until };
 }
 
+// --- Änderungsanträge ---
+const CR_PENDING_DAYS = 7; // unbewertete Anträge nach einer Woche anmahnen
+
+// Beantragte Änderung, die zu lange unbewertet liegt
+function pendingState(cr, today, maxDays = CR_PENDING_DAYS) {
+  if (cr.status !== 'beantragt' || !cr.request_date) return { pending: false, days: 0 };
+  const days = diffDays(cr.request_date, today);
+  return { pending: days > maxDays, days };
+}
+
+// Toleranzprüfung: innerhalb der Toleranz entscheidet die Projektleitung, darüber der Auftraggeber.
+// project: tolerance_days, tolerance_budget_pct, budget_total (alle optional).
+function changeTolerance(cr, project = {}) {
+  const reasons = [];
+  const days = Number(cr.shift_days) || 0;
+  const cost = Number(cr.cost_eur) || 0;
+  if (project.tolerance_days != null && days > project.tolerance_days)
+    reasons.push(
+      `Terminverschiebung (${days} Tage) über der Toleranz von ${project.tolerance_days} Tagen`,
+    );
+  if (project.tolerance_budget_pct != null && project.budget_total) {
+    const limit = (project.budget_total * project.tolerance_budget_pct) / 100;
+    if (cost > limit)
+      reasons.push(
+        `Zusatzkosten über der Budgettoleranz (${project.tolerance_budget_pct} % = ${Math.round(limit)} €)`,
+      );
+  }
+  return { exceeds: reasons.length > 0, reasons };
+}
+
+// --- Lieferungen ---
+const ASK_WINDOW = { from: 14, to: 21 }; // Tage vor Fälligkeit: jetzt nachfragen
+const ASK_QUIET_DAYS = 7; // kürzlich nachgefragt: Hinweis ruht
+const DELIVERED = ['geliefert', 'in Prüfung', 'abgenommen', 'Mangel'];
+
+// Nachfrage-Hinweis: 14–21 Tage vor Fälligkeit, solange nicht geliefert oder abgenommen
+function deliveryAsk(d, today) {
+  if (!d.due_date || DELIVERED.includes(d.status)) return { state: null, days: 0 };
+  const until = diffDays(today, d.due_date);
+  if (until < ASK_WINDOW.from || until > ASK_WINDOW.to) return { state: null, days: until };
+  const recently = d.last_asked && diffDays(d.last_asked, today) < ASK_QUIET_DAYS;
+  return { state: recently ? 'gefragt' : 'jetzt', days: until };
+}
+
+// defectOverdue: ein offener Mangel hat seine Nachbesserungsfrist überschritten
+function deliveryAmpel(d, { today, defectOverdue = false } = {}) {
+  const manual = manualAmpel(d);
+  if (manual) return manual;
+  if (d.status === 'Mangel')
+    return defectOverdue
+      ? auto('rot', 'Nachbesserungsfrist eines Mangels überschritten')
+      : auto('gelb', 'Mangel offen');
+  if (DELIVERED.includes(d.status)) return auto('gruen', 'geliefert');
+  if (d.status === 'verspätet') return auto('rot', 'verspätet');
+  if (!d.due_date) return auto(null, 'kein Fälligkeitstermin');
+  if (d.due_date < today) return auto('rot', 'Fälligkeit überschritten');
+  if (d.promised_date && d.promised_date > d.due_date)
+    return auto('gelb', 'Zusage liegt nach der Fälligkeit');
+  return auto('gruen', 'im Plan');
+}
+
+// --- Schnittstellen ---
+const INTERFACE_SOON_DAYS = 30;
+function interfaceAmpel(i, { today } = {}) {
+  const manual = manualAmpel(i);
+  if (manual) return manual;
+  if (i.impl_status === 'getestet') return auto('gruen', 'getestet');
+  if (!i.testable_from) return auto(null, 'kein Termin „testbar ab“');
+  const draft = i.spec_status === 'Entwurf';
+  if (i.testable_from < today && ['offen', 'in Arbeit'].includes(i.impl_status))
+    return auto('rot', 'Testbarkeit überschritten, Umsetzung nicht abgeschlossen');
+  if (i.testable_from < today && draft)
+    return auto('rot', 'Testbarkeit überschritten, Spezifikation noch Entwurf');
+  if (draft && diffDays(today, i.testable_from) <= INTERFACE_SOON_DAYS)
+    return auto('gelb', 'Spezifikation noch Entwurf, Testbarkeit rückt näher');
+  return auto('gruen', 'im Plan');
+}
+
 // --- Stakeholder ---
 // Einfluss "hoch" = H; Interesse "hoch" = H oder M (so ordnet das Handbuch seine Beispiele ein).
 const QUADRANTS = {
@@ -192,6 +278,15 @@ module.exports = {
   reviewState,
   dependencyAmpel,
   decisionDue,
+  CR_PENDING_DAYS,
+  ASK_WINDOW,
+  ASK_QUIET_DAYS,
+  DELIVERED,
+  pendingState,
+  changeTolerance,
+  deliveryAsk,
+  deliveryAmpel,
+  interfaceAmpel,
   stakeholderQuadrant,
   contactState,
 };

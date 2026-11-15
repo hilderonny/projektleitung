@@ -3,6 +3,25 @@
 const { parseForm } = require('../lib/validate');
 const { currentQuery } = require('../lib/url');
 const { notFound, isHtmx } = require('../lib/http');
+const references = require('../services/references');
+
+// Quelle für "… dazu anlegen": ?von=raid_item:12 -> Objektbeschreibung oder null
+function parseSource(req, raw) {
+  const m = /^([a-z_]+):(\d+)$/.exec(String(raw || ''));
+  return m ? references.describe(req.app.locals.db, req.project.id, m[1], Number(m[2])) : null;
+}
+
+// Formularwerte für die Quelle (Anzeige + verstecktes Feld)
+function sourceModel(req) {
+  const raw = String(req.body?.von ?? req.query.von ?? '');
+  return { source: parseSource(req, raw), sourceRaw: raw };
+}
+
+// Nach dem Anlegen mit der Quelle verknüpfen
+function linkSource(req, type, id) {
+  const source = parseSource(req, req.body.von);
+  if (source) references.linkByCode(req.app.locals.db, req.project.id, type, id, source.code);
+}
 
 // c: {
 //   base, view, tableId, plural, newTitle, msg: {created, saved, archived, restored},
@@ -106,4 +125,4 @@ function mountRegister(router, c) {
   });
 }
 
-module.exports = { mountRegister };
+module.exports = { mountRegister, parseSource, sourceModel, linkSource };

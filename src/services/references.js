@@ -63,6 +63,72 @@ const REGISTRY = {
   },
 };
 
+// Etappe 2 (Änderungen, Lieferanten, Schnittstellen)
+Object.assign(REGISTRY, {
+  change_request: {
+    table: 'change_requests',
+    label: 'Änderungsantrag',
+    url: (id) => `/aenderungen/${id}`,
+    title: ['title'],
+    text: [
+      'title',
+      'description',
+      'reason',
+      'quality_impact',
+      'new_risks',
+      'options_text',
+      'decision_reason',
+      'conditions',
+      'notes',
+    ],
+  },
+  supplier: {
+    table: 'suppliers',
+    label: 'Lieferant',
+    url: (id) => `/lieferanten/${id}`,
+    title: ['name'],
+    text: ['name', 'service', 'contract_ref', 'collab_notes'],
+  },
+  delivery: {
+    table: 'deliveries',
+    label: 'Lieferung',
+    url: (id) => `/lieferungen/${id}`,
+    title: ['title'],
+    text: ['title', 'acceptance_criteria', 'notes'],
+  },
+  defect: {
+    table: 'defects',
+    label: 'Mangel',
+    url: (id) => `/maengel/${id}`,
+    title: ['title'],
+    text: ['title', 'notes'],
+  },
+  interface: {
+    table: 'interfaces',
+    label: 'Schnittstelle',
+    url: (id) => `/schnittstellen/${id}`,
+    title: ['name'],
+    text: [
+      'name',
+      'provider',
+      'consumer',
+      'purpose',
+      'protocol',
+      'security',
+      'privacy',
+      'contacts',
+      'notes',
+    ],
+  },
+  interface_question: {
+    table: 'interface_questions',
+    label: 'Schnittstellenfrage',
+    url: (id) => `/fragen/${id}`,
+    title: ['question'],
+    text: ['question', 'answer'],
+  },
+});
+
 const pickTitle = (spec, row) => spec.title.map((c) => row[c]).find(Boolean) || '';
 
 function toRef(type, row) {
@@ -155,6 +221,26 @@ function textMentions(db, projectId, type, id) {
   return out;
 }
 
+// Map fromId -> [{type, id, code}] der verknüpften (aktiven) Objekte bestimmter Typen, z. B. für Listen
+function linkedCodes(db, projectId, fromType, toTypes) {
+  const map = new Map();
+  for (const t of toTypes) {
+    const spec = REGISTRY[t];
+    const rows = db
+      .prepare(
+        `SELECT l.from_id AS fid, x.id, x.code FROM links l JOIN ${spec.table} x ON x.id = l.to_id
+         WHERE l.project_id = ? AND l.from_type = ? AND l.to_type = ? AND x.archived_at IS NULL
+         ORDER BY x.code`,
+      )
+      .all(projectId, fromType, t);
+    for (const r of rows) {
+      if (!map.has(r.fid)) map.set(r.fid, []);
+      map.get(r.fid).push({ type: t, id: r.id, code: r.code, url: spec.url(r.id) });
+    }
+  }
+  return map;
+}
+
 // { linked: Verknüpft mit, mentioned: Erwähnt in }
 function forEntity(db, projectId, type, id) {
   const linked = outgoing(db, projectId, type, id);
@@ -214,6 +300,7 @@ module.exports = {
   REGISTRY,
   describe,
   resolveCode,
+  linkedCodes,
   mentionRegex,
   forEntity,
   linkByCode,
