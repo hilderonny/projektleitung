@@ -1,6 +1,6 @@
 {% import "macros/ui.njk" as ui with context %}
 {% if rows.length %}
-<div class="table-wrap"><table class="table">
+<div class="table-wrap"><table class="table compact">
   <thead><tr>
     {{ ui.th('ID', 'code') }}{{ ui.th('Meilenstein', 'title') }}{{ ui.th('Plan', 'plan') }}<th>Prognose</th>
     {{ ui.th('Abweichung', 'deviation', 'num') }}{{ ui.th('Ampel', 'ampel') }}<th>Verantwortlich</th><th>Abnahme durch</th><th>Status</th>

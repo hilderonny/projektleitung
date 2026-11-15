@@ -1,7 +1,7 @@
 {% import "macros/ui.njk" as ui with context %}
 {% if query.archiv %}
   {% if archived.length %}
-  <div class="table-wrap"><table class="table">
+  <div class="table-wrap"><table class="table compact">
     <thead><tr><th>ID</th><th>Arbeitspaket</th><th><span class="visually-hidden">Aktion</span></th></tr></thead>
     <tbody>
     {% for r in archived %}
@@ -13,7 +13,7 @@
   <p class="muted">Keine archivierten Arbeitspakete.</p>
   {% endif %}
 {% elif rows.length %}
-<div class="table-wrap"><table class="table">
+<div class="table-wrap"><table class="table compact">
   <thead><tr>
     <th>ID</th><th>Arbeitspaket</th><th>Verantwortlich (A)</th><th>Zeitraum</th>
     <th class="num">Aufwand PT <span class="visually-hidden">(Plan / Ist / Rest)</span><div class="small muted">Plan / Ist / Rest</div></th>
@@ -23,7 +23,7 @@
   {% for r in rows %}
     <tr{% if r.hasChildren %} class="is-parent"{% endif %}>
       <td class="code">{{ r.code }}</td>
-      <td>
+      <td class="col-title">
         <div class="lvl-{{ r.indent }}">
           <a class="tree-title" href="/arbeitspakete/{{ r.id }}">{{ r.title }}</a>
           {% if r.hints.length %}<div class="small muted" title="{{ r.hints | join('; ') }}">{{ ui.icon('alert') }} {{ r.hints.length }} {{ 'Hinweis' if r.hints.length == 1 else 'Hinweise' }}</div>{% endif %}

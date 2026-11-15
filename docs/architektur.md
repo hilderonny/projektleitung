@@ -4,7 +4,8 @@
 | M | Status |
 |---|---|
 | M1 Gerüst | fertig |
-| M2–M6 | offen |
+| M2 Stammdaten/Planung | fertig |
+| M3–M6 | offen |
 
 ## Verzeichnisstruktur
 ```
@@ -37,7 +38,7 @@ Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated
 | Gruppe | Tabellen | M |
 |---|---|---|
 | Kern | `projects`, `project_criteria`, `project_constraints`, `project_versions`, `id_counters`, `change_log`, `schema_migrations`, `settings` | 1 |
-| Planung | `stakeholders`, `stakeholder_contacts`, `expectations`, `work_packages`, `wp_deliverables`, `wp_criteria`, `wp_dependencies`, `raci_columns`, `raci_cells`, `milestones`, `milestone_history` | 2 |
+| Planung | `stakeholders`, `stakeholder_contacts`, `expectations`, `work_packages`, `wp_checklist` (Lieferobjekte + Abnahmekriterien, Spalte `kind`), `wp_dependencies`, `raci_columns`, `raci_cells`, `milestones`, `milestone_history` | 2 |
 | Steuerung | `tasks`, `raid_items` (type = risk/assumption/issue/dependency), `decisions`, `change_requests`, `suppliers`, `deliveries`, `defects`, `interfaces`, `interface_questions` | 3 |
 | Verlauf | `meetings`, `diary_entries`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` | 4 |
 | Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` | 5 |
@@ -75,6 +76,20 @@ erDiagram
 | CSP `script-src 'self'`, `style-src 'self'` | Vorgabe „keine Inline-Skripte“; htmx mit `includeIndicatorStyles:false`, `allowEval:false` |
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
+
+## Routen (M2)
+`/stakeholder` (Register, Filter/Sortierung in der URL) · `/stakeholder/matrix` · `/stakeholder/erwartungen` · `/stakeholder/neu|:id|:id/bearbeiten|archivieren|wiederherstellen|kontakt|erwartungen` · `/arbeitspakete` (Baum, htmx-Statuswechsel) · `/arbeitspakete/neu|:id|:id/bearbeiten|status|checkliste|abhaengigkeiten|archivieren|wiederherstellen` · `/raci` (Zelle `POST /raci/zelle/:wp/:col`, Spalten) · `/meilensteine` · `/meilensteine/historie` · `/meilensteine/neu|:id|:id/bearbeiten|status|arbeitspakete`.
+
+## M2-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| Verantwortlicher (A) und Ausführende (R) eines Arbeitspakets kommen ausschließlich aus der RACI-Matrix | Eine Quelle der Wahrheit, keine Synchronisation |
+| Arbeitspaket-Codes hierarchisch (`AP-2.1`), Zähler je Elternpaket in `id_counters`; Code bleibt beim Umhängen stabil | IDs nie wiederverwendet, Verweise bleiben gültig |
+| Aufwand und Fortschritt von Elternpaketen werden aus den Blättern summiert (`wptree.rollup`), Fortschritt nach Plan-Aufwand gewichtet | Keine doppelte Pflege |
+| Meilenstein ↔ Arbeitspaket über die allgemeine Tabelle `links` | Vorbereitung für „Verknüpft mit / Erwähnt in“ |
+| Checklisten als eine Tabelle `wp_checklist` mit `kind` statt zwei Tabellen | Gleiche Felder, ein Code-Pfad |
+| Inline-Statuswechsel rendert per htmx die ganze Liste neu (Filter aus `HX-Current-URL`), Detailseiten laden per `HX-Refresh` neu | Abgeleitete Werte (Ampel, Summen) bleiben konsistent |
+| Prüf-/Ampellogik in `services/status.js` (rein, `today` injiziert), RACI-Prüfung in `services/raci.js` | Testbar, zentral |
 
 ## Routen (M1)
 `GET /` Startseite/Dashboard-Rahmen · `GET/POST /projekt` (Stammdaten anzeigen/bearbeiten) · `POST /projekt/kriterien…`, `/projekt/rahmen…` · `GET/POST /projekte`, `/projekte/neu`, `POST /projekte/:id/wechseln|archivieren|wiederherstellen` · `GET /hilfe` · `GET /health`. Weitere Routen werden je Meilenstein ergänzt.

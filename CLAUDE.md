@@ -36,5 +36,5 @@ Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`)
 Siehe `docs/architektur.md`. Annahmen: `docs/annahmen.md`.
 
 ## Stand / Meilensteine
-M1 Gerüst ✔ · M2 Stammdaten/Planung · M3 Steuerung · M4 Verlauf/Berichte · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
+M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung · M4 Verlauf/Berichte · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
 Nicht bauen: Login, Markdown-Import/-Export, Docker, Cloud, Mail, Mehrbenutzer. Nicht pushen.
