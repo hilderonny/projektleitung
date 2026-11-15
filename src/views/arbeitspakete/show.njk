@@ -1,0 +1,123 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/arbeitspakete">Arbeitspakete</a>{% if parent %} › <a href="/arbeitspakete/{{ parent.id }}">{{ parent.code }}</a>{% endif %} › {{ wp.code }}</div>
+    <h1><span class="code">{{ wp.code }}</span> {{ wp.title }} {% if wp.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if wp.archived_at %}
+    {{ ui.post_btn('/arbeitspakete/' ~ wp.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    {{ ui.confirm_btn('/arbeitspakete/' ~ wp.id ~ '/archivieren', 'Arbeitspaket „' ~ wp.code ~ ' ' ~ wp.title ~ '“ archivieren? Es lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn" href="/arbeitspakete/neu?parent={{ wp.id }}">{{ ui.icon('plus') }}Unterpaket</a>
+    <a class="btn btn-primary" href="/arbeitspakete/{{ wp.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if wp.hints.length %}
+<div class="callout callout-warn" role="note">{{ ui.icon('alert') }} <strong>Hinweise:</strong>
+  <ul class="list-plain">{% for h in wp.hints %}<li>{{ h }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Steckbrief</h2>
+    <dl class="kv">
+      <dt>Verantwortlich (A)</dt><dd>{{ wp.responsible | join(', ') or '–' }} <a class="small" href="/raci">in der RACI-Matrix ändern</a></dd>
+      <dt>Ausführende (R)</dt><dd>{{ wp.executors | join(', ') or '–' }}</dd>
+      <dt>Zeitraum</dt><dd>{{ (wp.start_date | datum) or '?' }} – {{ (wp.end_date | datum) or '?' }}{% if wp.overdue %} {{ ui.badge('danger', 'alert', 'überfällig') }}{% endif %}</dd>
+      <dt>Aufwand PT{% if wp.hasChildren %} (Σ){% endif %}</dt><dd>geplant {{ (wp.effort_plan | zahl) or '–' }} · Ist {{ (wp.effort_actual | zahl) or '–' }} · Rest {{ (wp.effort_rest | zahl) or '–' }}</dd>
+      <dt>Status</dt><dd>{% if wp.hasChildren %}{{ ui.status(wp.status) }}{% else %}<span id="wp-status-slot">{{ ui.status_select('/arbeitspakete/' ~ wp.id ~ '/status', wp.status, statusOptions, '#wp-status-slot', 'Status ändern') }}</span>{% endif %}</dd>
+      <dt>Fortschritt</dt><dd>{{ ui.progress(wp.progress) }}</dd>
+      <dt>Ampel</dt><dd>{{ ui.ampel_full(wp.ampel) }}{% if wp.ampel.reason %}<div class="small muted">{{ 'Begründung: ' if wp.ampel.manual else 'Grund: ' }}{{ wp.ampel.reason }}</div>{% endif %}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Ziel / Ergebnis</h2>
+    {% if wp.goal %}<p class="prewrap">{{ wp.goal }}</p>{% else %}<p class="muted">Noch nicht erfasst. Was liegt vor, wenn dieses Paket fertig ist?</p>{% endif %}
+    {% if wp.inputs %}<h3 class="card-sub">Eingaben / Voraussetzungen</h3><p class="prewrap">{{ wp.inputs }}</p>{% endif %}
+    {% if wp.risks_note %}<h3 class="card-sub">Risiken / Hinweise</h3><p class="prewrap">{{ wp.risks_note }}</p>{% endif %}
+    {% if wp.open_points %}<h3 class="card-sub">Offene Punkte</h3><p class="prewrap">{{ wp.open_points }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="card" id="checklisten-card">
+  <h2>Lieferobjekte und Abnahmekriterien</h2>
+  <div id="checklisten">{% include "arbeitspakete/_checklisten.njk" %}</div>
+  {% if not wp.archived_at %}
+  <form method="post" action="/arbeitspakete/{{ wp.id }}/checkliste" class="inline-add three">
+    {{ ui.csrf() }}
+    {{ ui.field('kind', 'Liste', {'kind': listKind or 'deliverable'}, listErrors, type='select', options=[{value:'deliverable',label:'Lieferobjekt'},{value:'criterion',label:'Abnahmekriterium'}], cls='') }}
+    {{ ui.field('text', 'Eintrag', listValues, listErrors, required=true, cls='') }}
+    <span></span>
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if children.length %}
+<div class="card">
+  <h2>Unterpakete</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>ID</th><th>Arbeitspaket</th><th>Status</th><th>Fortschritt</th><th>Ampel</th></tr></thead>
+    <tbody>
+    {% for c in children %}
+      <tr><td class="code">{{ c.code }}</td><td><a href="/arbeitspakete/{{ c.id }}">{{ c.title }}</a></td><td>{{ ui.status(c.status) }}</td><td class="nowrap">{{ ui.progress(c.progress) }}</td><td>{{ ui.ampel_full(c.ampel) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+
+<div class="card" id="abhaengigkeiten">
+  <h2>Abhängigkeiten und Meilensteine</h2>
+  <div class="grid grid-3">
+    <div>
+      <h3>Abhängig von</h3>
+      {% if predecessors.length %}
+      <ul class="list-plain">
+        {% for p in predecessors %}
+        <li><a href="/arbeitspakete/{{ p.id }}"><span class="code">{{ p.code }}</span> {{ p.title }}</a>
+          {% if p.end_date and wp.start_date and p.end_date > wp.start_date %}<span class="small">{{ ui.badge('warn', 'alert', 'Vorgänger endet ' ~ (p.end_date | datum)) }}</span>{% endif %}
+          {{ ui.confirm_btn('/arbeitspakete/abhaengigkeiten/' ~ p.dep_id ~ '/entfernen', 'Abhängigkeit von ' ~ p.code ~ ' entfernen?', 'Entfernen', 'x') }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted small">Keine Vorgänger.</p>{% endif %}
+    </div>
+    <div>
+      <h3>Voraussetzung für</h3>
+      {% if successors.length %}
+      <ul class="list-plain">{% for s in successors %}<li><a href="/arbeitspakete/{{ s.id }}"><span class="code">{{ s.code }}</span> {{ s.title }}</a></li>{% endfor %}</ul>
+      {% else %}<p class="muted small">Kein Paket hängt von diesem ab.</p>{% endif %}
+    </div>
+    <div>
+      <h3>Meilensteine</h3>
+      {% if milestones.length %}
+      <ul class="list-plain">{% for m in milestones %}<li><a href="/meilensteine/{{ m.id }}"><span class="code">{{ m.code }}</span> {{ m.title }}</a></li>{% endfor %}</ul>
+      {% else %}<p class="muted small">Mit keinem Meilenstein verknüpft. Die Verknüpfung legst du am <a href="/meilensteine">Meilenstein</a> an.</p>{% endif %}
+    </div>
+  </div>
+  {% if not wp.archived_at %}
+  <form method="post" action="/arbeitspakete/{{ wp.id }}/abhaengigkeiten" class="inline-add simple">
+    {{ ui.csrf() }}
+    {{ ui.field('depends_on_id', 'Neue Abhängigkeit: dieses Paket kann erst nach … fertig/gestartet werden', {}, {}, type='select', options=dependencyOptions, cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Änderungsverlauf</h2>
+  {% if changes.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Wann</th><th>Feld</th><th>Alt</th><th>Neu</th></tr></thead>
+    <tbody>{% for c in changes %}<tr><td class="nowrap">{{ c.changed_at | datumzeit }}</td><td>{{ c.field }}</td><td class="muted">{{ c.old_value | truncate(60) }}</td><td>{{ c.new_value | truncate(60) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Noch keine Änderungen.</p>{% endif %}
+</div>
+{% endblock %}

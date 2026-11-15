@@ -1,0 +1,5 @@
+{% import "macros/ui.njk" as ui with context %}
+{{ ui.tabs([
+  {href: '/meilensteine', label: 'Übersicht', key: 'liste'},
+  {href: '/meilensteine/historie', label: 'Terminhistorie', key: 'historie'}
+], activeTab) }}

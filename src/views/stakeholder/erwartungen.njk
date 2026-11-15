@@ -1,0 +1,38 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/stakeholder">Stakeholder</a> › Erwartungen</div>
+    <h1>Erwartungsmanagement</h1>
+    <p>Offene Wünsche und Erwartungen aller Stakeholder und deine Antworten darauf.</p>
+  </div>
+</div>
+{% set activeTab = 'erwartungen' %}
+{% include "stakeholder/_tabs.njk" %}
+
+{% call ui.help('Wozu Erwartungsmanagement?') %}
+<p>Unausgesprochene Erwartungen sind eine häufige Ursache für Konflikte am Projektende. Notiere, was jemand erwartet, bewerte es ehrlich („machen wir“, „nicht im Umfang“, „nur als Änderungsantrag“) und teile die Antwort mit.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/stakeholder/erwartungen" class="filters" data-autosubmit>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statuses %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Filtern</button>
+  </form>
+  <div id="erwartungen-liste">{% include "stakeholder/_erwartungen.njk" %}</div>
+
+  {% if stakeholders.length > 1 %}
+  <form method="post" action="/stakeholder/erwartungen" class="inline-add exp">
+    {{ ui.csrf() }}
+    {{ ui.field('stakeholder_id', 'Stakeholder', formValues, formErrors, type='select', options=stakeholders, cls='') }}
+    {{ ui.field('description', 'Erwartung / Wunsch', formValues, formErrors, required=true, cls='') }}
+    {{ ui.field('status', 'Status', formValues, formErrors, type='select', options=[{value:'offen',label:'offen'},{value:'in Klärung',label:'in Klärung'},{value:'erfüllt',label:'erfüllt'},{value:'abgelehnt',label:'abgelehnt'}], cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+  {% else %}
+  <p class="muted">Lege zuerst <a href="/stakeholder/neu">einen Stakeholder</a> an.</p>
+  {% endif %}
+</div>
+{% endblock %}

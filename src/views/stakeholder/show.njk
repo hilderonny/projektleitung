@@ -1,0 +1,85 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/stakeholder">Stakeholder</a> › {{ s.code }}</div>
+    <h1>{{ s.label }} {% if s.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+    <p>{{ s.code }}{% if s.role %} · {{ s.role }}{% endif %}{% if s.name and s.function_area %} · {{ s.function_area }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if s.archived_at %}
+    {{ ui.post_btn('/stakeholder/' ~ s.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    {{ ui.confirm_btn('/stakeholder/' ~ s.id ~ '/archivieren', 'Stakeholder „' ~ s.label ~ '“ archivieren? Er lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/stakeholder/{{ s.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Profil</h2>
+    <dl class="kv">
+      <dt>Einfluss</dt><dd>{{ ui.level(s.influence) }}</dd>
+      <dt>Interesse</dt><dd>{{ ui.level(s.interest) }}</dd>
+      <dt>Haltung</dt><dd>{{ ui.attitude(s.attitude) }}</dd>
+      <dt>Matrixfeld</dt><dd><a href="/stakeholder/matrix">{{ s.quadrant.label }}</a></dd>
+      <dt>Strategie</dt><dd>{{ s.strategy or '–' }}</dd>
+      <dt>Kernerwartung</dt><dd class="prewrap">{{ s.expectation or '–' }}</dd>
+      <dt>Befürchtung</dt><dd class="prewrap">{{ s.fear or '–' }}</dd>
+      <dt>Kontaktverantw.</dt><dd>{{ s.contact_owner or '–' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card" id="kontakt">
+    <h2>Beziehungspflege</h2>
+    <p class="muted small">Interne Notizen zur Zusammenarbeit. Sachlich und respektvoll halten, nicht weitergeben.</p>
+    <p>{{ ui.contact_badge(s.contact) }} <span class="small">{{ s.contact.text }}</span></p>
+    <dl class="kv">
+      <dt>Letzter Kontakt</dt><dd>{{ (s.last_contact | datum) or '–' }}</dd>
+      <dt>Nächster Kontakt</dt><dd>{{ (s.next_contact | datum) or '–' }}</dd>
+      <dt>Intervall</dt><dd>alle {{ s.contact_interval_days or s.quadrant.intervalDays }} Tage{% if not s.contact_interval_days %} (Standard für „{{ s.quadrant.label }}“){% endif %}</dd>
+    </dl>
+    {% if not s.archived_at %}
+    <form method="post" action="/stakeholder/{{ s.id }}/kontakt" class="inline-add contact">
+      {{ ui.csrf() }}
+      {{ ui.field('contact_date', 'Kontakt am', contactValues if contactValues else {'contact_date': today}, contactErrors, type='date', required=true, cls='') }}
+      {{ ui.field('note', 'Worum ging es?', contactValues, contactErrors, cls='') }}
+      {{ ui.field('next_contact', 'Nächster Kontakt', contactValues, contactErrors, type='date', cls='') }}
+      <button class="btn" type="submit">{{ ui.icon('plus') }}Festhalten</button>
+    </form>
+    {% endif %}
+    {% if contacts.length %}
+    <div class="table-wrap card-sub"><table class="table">
+      <thead><tr><th>Datum</th><th>Notiz</th></tr></thead>
+      <tbody>{% for c in contacts %}<tr><td class="nowrap">{{ c.contact_date | datum }}</td><td>{{ c.note or '–' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" id="erwartungen">
+  <h2>Erwartungsmanagement</h2>
+  <div id="erwartungen-liste">{% include "stakeholder/_erwartungen.njk" %}</div>
+  {% if not s.archived_at %}
+  <form method="post" action="/stakeholder/{{ s.id }}/erwartungen" class="inline-add exp">
+    {{ ui.csrf() }}
+    {{ ui.field('description', 'Erwartung / Wunsch', expValues, expErrors, required=true, cls='') }}
+    {{ ui.field('response', 'Bewertung / Antwort', expValues, expErrors, cls='') }}
+    {{ ui.field('status', 'Status', expValues, expErrors, type='select', options=[{value:'offen',label:'offen'},{value:'in Klärung',label:'in Klärung'},{value:'erfüllt',label:'erfüllt'},{value:'abgelehnt',label:'abgelehnt'}], cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Änderungsverlauf</h2>
+  {% if changes.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Wann</th><th>Feld</th><th>Alt</th><th>Neu</th></tr></thead>
+    <tbody>{% for c in changes %}<tr><td class="nowrap">{{ c.changed_at | datumzeit }}</td><td>{{ c.field }}</td><td class="muted">{{ c.old_value | truncate(60) }}</td><td>{{ c.new_value | truncate(60) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Noch keine Änderungen.</p>{% endif %}
+</div>
+{% endblock %}

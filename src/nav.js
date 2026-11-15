@@ -9,14 +9,25 @@ const groups = [
   },
   {
     title: 'Planung',
-    items: [{ label: 'Projektauftrag', href: '/projekt', icon: 'file', ready: true }],
+    items: [
+      { label: 'Projektauftrag', href: '/projekt', icon: 'file', ready: true },
+      { label: 'Stakeholder', href: '/stakeholder', icon: 'users', ready: true },
+      { label: 'Arbeitspakete', href: '/arbeitspakete', icon: 'tree', ready: true },
+      { label: 'RACI-Matrix', href: '/raci', icon: 'grid', ready: true },
+      { label: 'Meilensteine', href: '/meilensteine', icon: 'flag', ready: true },
+    ],
   },
   { title: 'Steuerung', items: [] },
   { title: 'Verlauf', items: [] },
 ];
 
 // "+ Neu"-Menü
-const quickCreate = [{ label: 'Projekt', href: '/projekte/neu' }];
+const quickCreate = [
+  { label: 'Stakeholder', href: '/stakeholder/neu' },
+  { label: 'Arbeitspaket', href: '/arbeitspakete/neu' },
+  { label: 'Meilenstein', href: '/meilensteine/neu' },
+  { label: 'Projekt', href: '/projekte/neu' },
+];
 
 function buildNav(path) {
   return groups

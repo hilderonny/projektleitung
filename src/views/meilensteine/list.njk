@@ -1,0 +1,36 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Planung</div>
+    <h1>Meilensteine</h1>
+    <p>Überprüfbare Zwischenergebnisse mit Plan- und Prognosetermin.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/meilensteine/neu">{{ ui.icon('plus') }}Neuer Meilenstein</a></div>
+</div>
+{% set activeTab = 'liste' %}
+{% include "meilensteine/_tabs.njk" %}
+
+{% call ui.help('Was ist ein guter Meilenstein?') %}
+<p>Ein Meilenstein ist ein <strong>Ergebnis, das man abhaken kann</strong>, und keine Tätigkeit. Der <strong>Plantermin</strong> ist die vereinbarte Zusage. Die <strong>Prognose</strong> ist dein aktueller ehrlicher Stand. Die Differenz ist die Abweichung. Die Ampel wird aus der Abweichung und der Toleranz im Projektauftrag berechnet.</p>
+<p>Jede Verschiebung von Plan oder Prognose muss begründet werden und landet in der <a href="/meilensteine/historie">Terminhistorie</a>. Das hilft bei Rückfragen und später bei den Lessons Learned.</p>
+{% endcall %}
+
+{% if activeCount and not query.archiv and (activeCount < recommended.min or activeCount > recommended.max) %}
+<div class="callout" role="note">{{ ui.icon('info') }} Du hast {{ activeCount }} Meilensteine. Als Zielgröße empfiehlt das Handbuch {{ recommended.min }} bis {{ recommended.max }}: {{ 'zu wenige geben kaum Orientierung.' if activeCount < recommended.min else 'zu viele verwässern den Überblick.' }}</div>
+{% endif %}
+
+<div class="card">
+  <form method="get" action="/meilensteine" class="filters" data-autosubmit>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statusOptions %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.status or query.archiv %}<a class="btn btn-quiet" href="/meilensteine">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="ms-table">{% include "meilensteine/_table.njk" %}</div>
+</div>
+{% endblock %}

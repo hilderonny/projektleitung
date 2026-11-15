@@ -1,0 +1,36 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/meilensteine">Meilensteine</a> › Terminhistorie</div>
+    <h1>Terminhistorie</h1>
+    <p>Jede Verschiebung eines Meilensteins mit Begründung, neueste zuerst.</p>
+  </div>
+</div>
+{% set activeTab = 'historie' %}
+{% include "meilensteine/_tabs.njk" %}
+
+<div class="card">
+  {% if history.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Geändert am</th><th>Meilenstein</th><th>Termin</th><th>Alt</th><th>Neu</th><th>Grund</th><th>Genehmigt durch / CR-ID</th></tr></thead>
+    <tbody>
+    {% for h in history %}
+      <tr>
+        <td class="nowrap">{{ h.changed_on | datum }}</td>
+        <td><a href="/meilensteine/{{ h.milestone_id }}"><span class="code">{{ h.code }}</span> {{ h.title }}</a></td>
+        <td>{{ 'Plan' if h.date_kind == 'plan' else 'Prognose' }}</td>
+        <td class="nowrap">{{ h.old_date | datum }}</td>
+        <td class="nowrap">{{ h.new_date | datum }}</td>
+        <td class="prewrap">{{ h.reason }}</td>
+        <td>{{ h.approved_by or '–' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% call ui.empty('clock', 'Noch keine Terminverschiebungen') %}<p>Sobald du den Plan- oder Prognosetermin eines Meilensteins änderst, erscheint die Verschiebung hier mit Begründung.</p>{% endcall %}
+  {% endif %}
+</div>
+{% endblock %}

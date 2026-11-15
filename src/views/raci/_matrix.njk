@@ -1,0 +1,56 @@
+{% import "macros/ui.njk" as ui with context %}
+{% if not rows.length %}
+{% call ui.empty('grid', 'Noch keine Arbeitspakete') %}
+  <p>Die Zeilen der Matrix sind deine <a href="/arbeitspakete">Arbeitspakete</a>. Lege zuerst einige an.</p>
+{% endcall %}
+{% elif not columns.length %}
+{% call ui.empty('users', 'Noch keine Beteiligten') %}
+  <p>Füge unten Spalten hinzu: entweder Stakeholder aus dem <a href="/stakeholder">Register</a> oder freie Rollen wie „Architekt“ oder „Entwicklung Server“.</p>
+{% endcall %}
+{% else %}
+{% if invalidCount %}
+<div class="callout callout-warn" role="status">{{ ui.icon('alert') }} <strong>{{ invalidCount }} von {{ rows.length }} Zeilen</strong> verletzen die Prüfregeln (genau ein A, mindestens ein R). Sie sind rot markiert.</div>
+{% else %}
+<div class="callout callout-ok" role="status">{{ ui.icon('check-circle') }} Alle {{ rows.length }} Zeilen erfüllen die Prüfregeln: genau ein A und mindestens ein R.</div>
+{% endif %}
+<div class="table-wrap"><table class="table raci-table">
+  <thead><tr>
+    <th class="raci-wp">Arbeitspaket</th>
+    {% for c in columns %}
+    <th class="raci-col-head">{{ c.display }}
+      <div>{{ ui.confirm_btn('/raci/spalten/' ~ c.id ~ '/entfernen', 'Spalte „' ~ c.display ~ '“ aus der Matrix entfernen?', 'Entfernen', 'x') }}</div></th>
+    {% endfor %}
+    <th>Prüfung</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr{% if not r.check.ok %} class="raci-bad"{% endif %}>
+      <td class="raci-wp"><div class="lvl-{{ r.indent }}"><a href="/arbeitspakete/{{ r.wp.id }}"><span class="code">{{ r.wp.code }}</span> {{ r.wp.title }}</a></div></td>
+      {% for c in columns %}
+      {% set v = r.cells[c.id] %}
+      <td>
+        <select id="c-{{ r.wp.id }}-{{ c.id }}" class="v-{{ v | replace('/', '') }}" name="value" aria-label="{{ r.wp.code }} – {{ c.display }}"
+                hx-post="/raci/zelle/{{ r.wp.id }}/{{ c.id }}" hx-trigger="change" hx-target="#raci-matrix" hx-swap="innerHTML">
+          {% for o in cellOptions %}<option value="{{ o.value }}"{% if o.value == v %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+      </td>
+      {% endfor %}
+      <td class="nowrap">
+        {% if r.check.ok %}{{ ui.badge('ok', 'check-circle', 'ok') }}
+        {% else %}{% for p in r.check.problems %}<div>{{ ui.badge('danger', 'alert', p) }}</div>{% endfor %}{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="raci-wp">Zeilen mit A oder R je Beteiligtem</td>
+      {% for c in columns %}<td>{{ loads[c.id] }}{% if overloaded.includes(c.id) %}<div>{{ ui.badge('warn', 'alert', 'viel') }}</div>{% endif %}</td>{% endfor %}
+      <td></td>
+    </tr>
+  </tfoot>
+</table></div>
+{% if overloaded.length %}
+<p class="small muted">Hinweis: Ab {{ overloadThreshold }} Zeilen mit A oder R wird „viel“ angezeigt. Prüfe, ob die Person überlastet ist oder Verantwortung delegiert werden kann.</p>
+{% endif %}
+{% endif %}

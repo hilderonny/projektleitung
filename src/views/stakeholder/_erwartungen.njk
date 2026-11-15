@@ -1,0 +1,19 @@
+{% import "macros/ui.njk" as ui with context %}
+{% if expectations.length %}
+<div class="table-wrap"><table class="table">
+  <thead><tr>{% if showWho %}<th>Stakeholder</th>{% endif %}<th>Erwartung / Wunsch</th><th>Bewertung / Antwort</th><th>Status</th><th><span class="visually-hidden">Aktion</span></th></tr></thead>
+  <tbody>
+  {% for e in expectations %}
+    <tr>
+      {% if showWho %}<td><a href="/stakeholder/{{ e.stakeholder_id }}">{{ e.s_label }}</a></td>{% endif %}
+      <td class="prewrap">{{ e.description }}</td>
+      <td class="prewrap">{{ e.response or '–' }}</td>
+      <td>{{ ui.status_select('/stakeholder/erwartungen/' ~ e.id ~ '/status' ~ ('?s=' ~ scope if scope else ''), e.status, statuses, '#erwartungen-liste', 'Status der Erwartung') }}</td>
+      <td class="nowrap">{{ ui.confirm_btn('/stakeholder/erwartungen/' ~ e.id ~ '/entfernen', 'Erwartung „' ~ (e.description | truncate(60)) ~ '“ entfernen? Sie bleibt im Änderungsverlauf sichtbar.', 'Entfernen') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="muted">Noch keine Erwartungen erfasst. Halte Wünsche fest, die du nicht sofort erfüllen kannst, und notiere, was du geantwortet hast.</p>
+{% endif %}

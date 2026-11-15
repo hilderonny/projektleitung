@@ -70,3 +70,86 @@
   </form>
 </dialog>
 {%- endmacro %}
+
+{# Status-Werte (Arbeitspakete, Meilensteine, Erwartungen): Ton und Symbol je Wert #}
+{% set STATUS_STYLE = {
+  'offen': ['muted', 'circle'],
+  'in Arbeit': ['info', 'clock'],
+  'blockiert': ['danger', 'x-octagon'],
+  'in Abnahme': ['warn', 'search'],
+  'erledigt': ['ok', 'check-circle'],
+  'abgebrochen': ['muted', 'minus'],
+  'abgenommen': ['ok', 'check-circle'],
+  'in Klärung': ['warn', 'clock'],
+  'erfüllt': ['ok', 'check-circle'],
+  'abgelehnt': ['muted', 'minus']
+} %}
+
+{% macro status(value) -%}
+{%- set st = STATUS_STYLE[value] or ['muted', 'circle'] -%}
+{{ badge(st[0], st[1], value) }}
+{%- endmacro %}
+
+{# Statuswechsel direkt in der Liste (htmx). Symbol + Text; Ziel wird als Ganzes neu gerendert. #}
+{% macro status_select(url, value, options, target, label='Status ändern') -%}
+{%- set st = STATUS_STYLE[value] or ['muted', 'circle'] -%}
+<span class="status-select tone-{{ st[0] }}">{{ icon(st[1]) }}
+  <select name="status" aria-label="{{ label }}" hx-post="{{ url }}" hx-trigger="change" hx-target="{{ target }}" hx-swap="innerHTML">
+    {% for o in options %}<option value="{{ o }}"{% if o == value %} selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+</span>
+{%- endmacro %}
+
+{# Ampel aus dem Statusservice: {value, manual, reason} #}
+{% macro ampel_full(a) -%}
+{{ ampel(a.value) }}{% if a.manual %} <span class="small muted">(manuell)</span>{% endif %}
+{%- endmacro %}
+
+{% macro attitude(v) -%}
+{%- if v == '+' -%}{{ badge('ok', 'plus', 'unterstützend') }}
+{%- elif v == '-' -%}{{ badge('warn', 'alert', 'skeptisch') }}
+{%- else -%}{{ badge('muted', 'minus', 'neutral') }}{%- endif -%}
+{%- endmacro %}
+
+{% macro level(v) -%}
+{{ {'H': 'hoch', 'M': 'mittel', 'N': 'niedrig'}[v] }}
+{%- endmacro %}
+
+{% macro progress(value) -%}
+<progress max="100" value="{{ value or 0 }}" aria-label="Fortschritt"></progress><span class="progress-text">{{ value or 0 }} %</span>
+{%- endmacro %}
+
+{# Button, der den Bestätigungsdialog öffnet #}
+{% macro confirm_btn(url, text, label='Archivieren', iconName='archive') -%}
+<button class="btn btn-quiet btn-sm" type="button" data-action="confirm-open" data-target="confirm-dialog" data-url="{{ url }}" data-text="{{ text }}">{{ icon(iconName) }}<span>{{ label }}</span></button>
+{%- endmacro %}
+
+{# POST-Button ohne Bestätigung (z. B. Wiederherstellen) #}
+{% macro post_btn(url, label, iconName='undo') -%}
+<form class="inline-form" method="post" action="{{ url }}">{{ csrf() }}<button class="btn btn-sm" type="submit">{{ icon(iconName) }}<span>{{ label }}</span></button></form>
+{%- endmacro %}
+
+{# Sortierbare Spaltenüberschrift; sortUrl und sort/dir kommen aus der Route #}
+{% macro th(label, key, cls='') -%}
+<th{% if cls %} class="{{ cls }}"{% endif %}{% if sort == key %} aria-sort="{{ 'descending' if dir == 'desc' else 'ascending' }}"{% endif %}><a href="{{ sortUrl(key) }}">{{ label }}{% if sort == key %} {{ '↓' if dir == 'desc' else '↑' }}{% endif %}</a></th>
+{%- endmacro %}
+
+{# Kontaktzustand aus services/status.js contactState #}
+{% macro contact_badge(c) -%}
+{%- if c.state == 'ueberfaellig' -%}{{ badge('danger', 'alert', 'Kontakt überfällig') }}
+{%- elif c.state == 'bald' -%}{{ badge('info', 'clock', 'Kontakt bald') }}
+{%- elif c.state == 'ok' -%}{{ badge('ok', 'check-circle', 'Kontakt ok') }}
+{%- else -%}{{ badge('muted', 'minus', 'kein Kontakt erfasst') }}{%- endif -%}
+{%- endmacro %}
+
+{# Tabs: items = [{href, label, key}], active = key #}
+{% macro tabs(items, active) -%}
+<nav class="tabs" aria-label="Ansicht">
+  {% for t in items %}<a href="{{ t.href }}"{% if t.key == active %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}
+</nav>
+{%- endmacro %}
+
+{# Hinweisliste (Lücken) #}
+{% macro hints(list) -%}
+{% if list and list.length %}<ul class="hint-list">{% for h in list %}<li>{{ icon('alert') }}<span>{{ h }}</span></li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}

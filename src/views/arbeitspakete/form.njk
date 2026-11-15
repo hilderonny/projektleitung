@@ -1,0 +1,63 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/arbeitspakete">Arbeitspakete</a> › {% if wp %}<a href="/arbeitspakete/{{ wp.id }}">{{ wp.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if wp %}{{ wp.code }} bearbeiten{% else %}Neues Arbeitspaket{% endif %}</h1>
+    {% if not wp %}<p>Die ID (z. B. AP-3 oder AP-2.1) wird automatisch vergeben und nie wiederverwendet.</p>{% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Grunddaten</h2>
+    <div class="form-grid">
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('parent_id', 'Übergeordnetes Paket', values, errors, type='select', options=parentOptions, cls='col-4', hint='Die ID des Pakets bleibt beim Verschieben unverändert.') }}
+      {{ ui.field('goal', 'Ziel / Ergebnis', values, errors, type='textarea', rows=3, cls='col-12', hint='Was liegt vor, wenn das Paket fertig ist?') }}
+      {{ ui.field('start_date', 'Start', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('end_date', 'Ende', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-3') }}
+      {{ ui.field('progress', 'Fortschritt (%)', values, errors, cls='col-3', hint='0 bis 100; bei Paketen mit Unterpaketen wird er berechnet.') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Aufwand in Personentagen (PT)</h2>
+    <div class="form-grid">
+      {{ ui.field('effort_plan', 'Geplant', values, errors, cls='col-4') }}
+      {{ ui.field('effort_actual', 'Ist bisher', values, errors, cls='col-4') }}
+      {{ ui.field('effort_rest', 'Restaufwand', values, errors, cls='col-4', hint='Geschätzter Aufwand bis zur Fertigstellung. Ist + Rest über Plan färbt die Ampel.') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Weitere Angaben</h2>
+    <div class="form-grid">
+      {{ ui.field('inputs', 'Eingaben / Voraussetzungen', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('open_points', 'Offene Punkte', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('risks_note', 'Risiken / Hinweise', values, errors, type='textarea', rows=2, cls='col-12', hint='Freitext. Das RAID-Log mit Verknüpfung kommt mit der Steuerung.') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ampel</h2>
+    <p class="muted small">Die Ampel wird aus Endtermin, Status und Aufwand berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig; sie bleibt sichtbar.</p>
+    <div class="form-grid">
+      {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
+      {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if wp %}/arbeitspakete/{{ wp.id }}{% else %}/arbeitspakete{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

@@ -43,6 +43,12 @@
     }
   });
 
+  // Filterformulare: bei Änderung eines Feldes sofort absenden (Filter stehen danach in der URL)
+  document.addEventListener('change', function (e) {
+    var f = e.target.closest('form[data-autosubmit]');
+    if (f && e.target.tagName.toLowerCase() === 'select') f.requestSubmit();
+  });
+
   // Menüs (details) beim Klick außerhalb schließen
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details.menu[open]').forEach(function (m) {

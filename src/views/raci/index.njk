@@ -1,0 +1,35 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Planung</div>
+    <h1>RACI-Matrix</h1>
+    <p>Wer ist für welches Arbeitspaket verantwortlich, wer führt aus, wer wird einbezogen? Änderungen werden sofort gespeichert und geprüft.</p>
+  </div>
+  <div class="actions"><a class="btn" href="/arbeitspakete">{{ ui.icon('tree') }}Arbeitspakete</a></div>
+</div>
+
+{% call ui.help('Wie funktioniert RACI?') %}
+<p>Jede Zeile (Arbeitspaket) braucht <strong>genau ein A</strong> (Accountable: trägt die Verantwortung, entscheidet, nimmt ab) und <strong>mindestens ein R</strong> (Responsible: führt aus). Wenn dieselbe Person beides ist, wähle <strong>A/R</strong>.</p>
+<p><strong>C</strong> wird vorher befragt (Dialog), <strong>I</strong> wird nachher informiert. Die App prüft die Regeln automatisch und markiert Verstöße. Achte außerdem darauf, dass IT-Sicherheit und Datenschutz bei relevanten Paketen mindestens C sind und Lieferanten nur dort R, wo es vertraglich geregelt ist.</p>
+{% endcall %}
+
+<ul class="raci-legend">
+  <li><strong>R</strong> Responsible – führt aus</li>
+  <li><strong>A</strong> Accountable – verantwortet, entscheidet</li>
+  <li><strong>C</strong> Consulted – wird vorher befragt</li>
+  <li><strong>I</strong> Informed – wird nachher informiert</li>
+</ul>
+
+<div class="card">
+  <div id="raci-matrix">{% include "raci/_matrix.njk" %}</div>
+
+  <form method="post" action="/raci/spalten" class="inline-add raci-col">
+    {{ ui.csrf() }}
+    {{ ui.field('stakeholder_id', 'Spalte aus Stakeholder-Register', colValues, colErrors, type='select', options=stakeholderOptions, cls='') }}
+    {{ ui.field('label', 'oder Rolle / Bezeichnung', colValues, colErrors, cls='', hint='Optional bei Stakeholdern, Pflicht für freie Rollen.') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Spalte hinzufügen</button>
+  </form>
+</div>
+{% endblock %}

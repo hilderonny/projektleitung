@@ -1,0 +1,45 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/stakeholder">Stakeholder</a> › {% if s %}<a href="/stakeholder/{{ s.id }}">{{ s.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if s %}{{ s.code }} bearbeiten{% else %}Neuer Stakeholder{% endif %}</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Wer ist das?</h2>
+    <div class="form-grid">
+      {{ ui.field('name', 'Name', values, errors, cls='col-4') }}
+      {{ ui.field('function_area', 'Funktion / Bereich', values, errors, cls='col-4') }}
+      {{ ui.field('role', 'Rolle im Projekt', values, errors, cls='col-4', hint='z. B. Auftraggeber, Betrieb, Freigabe, Anwender') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bewertung</h2>
+    <div class="form-grid">
+      {{ ui.field('influence', 'Einfluss', values, errors, type='select', options=levels, cls='col-4') }}
+      {{ ui.field('interest', 'Interesse', values, errors, type='select', options=levels, cls='col-4') }}
+      {{ ui.field('attitude', 'Haltung', values, errors, type='select', options=attitudes, cls='col-4') }}
+      {{ ui.field('expectation', 'Kernerwartung', values, errors, type='textarea', rows=3, cls='col-6', hint='Was soll das Projekt für diese Person leisten?') }}
+      {{ ui.field('fear', 'Befürchtung', values, errors, type='textarea', rows=3, cls='col-6', hint='Sachlich formulieren, das Dokument kann von anderen gelesen werden.') }}
+      {{ ui.field('strategy', 'Strategie', values, errors, cls='col-6', hint='Empfehlung laut Matrix: Eng steuern → eng einbinden · Zufriedenstellen → gezielt informieren · Einbeziehen → einbeziehen · Beobachten → informieren.') }}
+      {{ ui.field('contact_owner', 'Kontaktverantwortlich', values, errors, cls='col-3', hint='Wer pflegt den Kontakt?') }}
+      {{ ui.field('contact_interval_days', 'Kontakt alle … Tage', values, errors, cls='col-3', hint='Leer = Standard je Matrixfeld (14/30/60 Tage).') }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if s %}/stakeholder/{{ s.id }}{% else %}/stakeholder{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

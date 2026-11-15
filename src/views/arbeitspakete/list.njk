@@ -1,0 +1,37 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Planung</div>
+    <h1>Arbeitspakete</h1>
+    <p>Projektstrukturplan: das Projekt in überschaubare Pakete zerlegt. Pro Paket ein Verantwortlicher, ein Ergebnis, ein Termin.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/raci">{{ ui.icon('grid') }}RACI-Matrix</a>
+    <a class="btn btn-primary" href="/arbeitspakete/neu">{{ ui.icon('plus') }}Neues Arbeitspaket</a>
+  </div>
+</div>
+
+{% call ui.help('Wie zerlege ich ein Projekt in Arbeitspakete?') %}
+<p>Ein Arbeitspaket ist <strong>ein überschaubares Ergebnis</strong> (z. B. „Server-Komponenten“), kein Tätigkeitsbündel. Unterpakete bekommen Nummern wie <code>AP-2.1</code>; Aufwand und Fortschritt werden nach oben summiert.</p>
+<p>Wer verantwortlich ist (<strong>A</strong>) und wer ausführt (<strong>R</strong>), legst du in der <a href="/raci">RACI-Matrix</a> fest. Die Liste zeigt es von dort an. Gelbe Hinweise zeigen Lücken, sie sind keine Pflicht.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/arbeitspakete" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Titel, Verantwortlicher …"></div>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statusOptions or [] %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-ampel">Ampel</label>
+      <select id="f-ampel" name="ampel"><option value="">alle</option><option value="gruen"{% if query.ampel == 'gruen' %} selected{% endif %}>Im Plan</option><option value="gelb"{% if query.ampel == 'gelb' %} selected{% endif %}>Gefahr</option><option value="rot"{% if query.ampel == 'rot' %} selected{% endif %}>Plan verfehlt</option></select></div>
+    <div class="field"><label for="f-luecken">Lücken</label>
+      <select id="f-luecken" name="luecken"><option value="">alle</option><option value="1"{% if query.luecken == '1' %} selected{% endif %}>nur mit Hinweisen</option></select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.status or query.ampel or query.luecken or query.archiv %}<a class="btn btn-quiet" href="/arbeitspakete">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="wp-table">{% include "arbeitspakete/_table.njk" %}</div>
+</div>
+{% endblock %}

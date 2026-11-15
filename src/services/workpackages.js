@@ -122,6 +122,17 @@ function listWithMeta(db, projectId, today, { tolerancePct } = {}) {
   });
 }
 
+function getWithMeta(db, projectId, id, today, opts) {
+  return listWithMeta(db, projectId, today, opts).find((r) => r.id === id) || null;
+}
+
+// Archivierte Pakete als flache Liste (zum Wiederherstellen)
+function listArchived(db, projectId) {
+  return allRows(db, projectId, { archived: true }).sort((a, b) =>
+    a.code.localeCompare(b.code, 'de', { numeric: true }),
+  );
+}
+
 // Hinweise statt Hürden: Lücken im Arbeitspaket
 function hintsFor(wp, { assignment, predecessors }) {
   const hints = [];
@@ -404,6 +415,8 @@ module.exports = {
   getWorkPackage,
   workPackageOptions,
   listWithMeta,
+  getWithMeta,
+  listArchived,
   checkParent,
   createWorkPackage,
   updateWorkPackage,

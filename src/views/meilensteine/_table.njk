@@ -1,0 +1,33 @@
+{% import "macros/ui.njk" as ui with context %}
+{% if rows.length %}
+<div class="table-wrap"><table class="table">
+  <thead><tr>
+    {{ ui.th('ID', 'code') }}{{ ui.th('Meilenstein', 'title') }}{{ ui.th('Plan', 'plan') }}<th>Prognose</th>
+    {{ ui.th('Abweichung', 'deviation', 'num') }}{{ ui.th('Ampel', 'ampel') }}<th>Verantwortlich</th><th>Abnahme durch</th><th>Status</th>
+  </tr></thead>
+  <tbody>
+  {% for m in rows %}
+    <tr{% if m.archived_at %} class="row-archived"{% endif %}>
+      <td class="code">{{ m.code }}</td>
+      <td><a href="/meilensteine/{{ m.id }}"><strong>{{ m.title }}</strong></a>{% if m.wp_count %}<div class="small muted">{{ m.wp_count }} {{ 'Arbeitspaket' if m.wp_count == 1 else 'Arbeitspakete' }} verknüpft</div>{% endif %}</td>
+      <td class="nowrap">{{ (m.plan_date | datum) or '–' }}{% if m.overdue %}<div>{{ ui.badge('danger', 'alert', 'überfällig') }}</div>{% endif %}</td>
+      <td class="nowrap">{{ (m.forecast_date | datum) or '–' }}</td>
+      <td class="num nowrap">{% if m.deviation === none %}–{% elif m.deviation > 0 %}+{{ m.deviation }} Tage{% elif m.deviation < 0 %}{{ m.deviation }} Tage{% else %}0{% endif %}</td>
+      <td title="{{ m.ampel.reason }}">{{ ui.ampel_full(m.ampel) }}</td>
+      <td>{{ m.responsible or '–' }}</td>
+      <td>{{ m.acceptance_by or '–' }}</td>
+      <td>{% if m.archived_at %}{{ ui.status(m.status) }}{% else %}{{ ui.status_select('/meilensteine/' ~ m.id ~ '/status', m.status, statusOptions, '#ms-table', 'Status von ' ~ m.code) }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif query.archiv %}
+<p class="muted">Keine archivierten Meilensteine.</p>
+{% elif activeCount == 0 and not query.status %}
+{% call ui.empty('flag', 'Noch keine Meilensteine') %}
+  <p>Meilensteine sind überprüfbare Zwischenergebnisse, keine Tätigkeiten. Formuliere sie als „X ist abgenommen / freigegeben / bereitgestellt“, zum Beispiel „Architektur und Sicherheitskonzept abgenommen“. Ziel: 5 bis 10 Stück.</p>
+  <p><a class="btn btn-primary" href="/meilensteine/neu">Ersten Meilenstein anlegen</a></p>
+{% endcall %}
+{% else %}
+<p class="muted">Keine Meilensteine für diese Auswahl.</p>
+{% endif %}

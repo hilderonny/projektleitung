@@ -67,7 +67,7 @@ function getMatrix(db, projectId) {
     const check = columns.length
       ? checkRow(Object.values(rowCells).filter(Boolean))
       : { a: 0, r: 0, problems: [], ok: true };
-    return { wp: n, depth: n.depth, cells: rowCells, check };
+    return { wp: n, depth: n.depth, indent: Math.min(n.depth, 5), cells: rowCells, check };
   });
   const loads = Object.fromEntries(columns.map((c) => [c.id, columnLoad(rows, c.id)]));
   return {

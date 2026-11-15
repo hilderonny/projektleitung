@@ -1,0 +1,67 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Planung</div>
+    <h1>Stakeholder</h1>
+    <p>Wer ist vom Projekt betroffen oder kann es beeinflussen? Einmal im Monat auf Aktualität prüfen.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/stakeholder/neu">{{ ui.icon('plus') }}Neuer Stakeholder</a></div>
+</div>
+{% set activeTab = 'register' %}
+{% include "stakeholder/_tabs.njk" %}
+
+{% call ui.help('Wozu ein Stakeholder-Register?') %}
+<p>Stakeholder sind alle, die das Projekt beeinflussen oder von ihm betroffen sind. Bewerte <strong>Einfluss</strong> und <strong>Interesse</strong> (H hoch · M mittel · N niedrig) und die <strong>Haltung</strong> (unterstützend, neutral, skeptisch). Daraus entsteht automatisch die <a href="/stakeholder/matrix">Matrix</a> mit einer Empfehlung, wie eng du die Person einbindest.</p>
+<p>Besonders wichtig: skeptische Stakeholder mit hohem Einfluss. Sprich früh mit ihnen und halte fest, was sie befürchten.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/stakeholder" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="Name, Funktion, Strategie …"></div>
+    <div class="field"><label for="f-attitude">Haltung</label>
+      <select id="f-attitude" name="attitude"><option value="">alle</option>{% for o in attitudes %}<option value="{{ o.value }}"{% if query.attitude == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-quadrant">Matrixfeld</label>
+      <select id="f-quadrant" name="quadrant"><option value="">alle</option>{% for q in quadrants %}<option value="{{ q.key }}"{% if query.quadrant == q.key %} selected{% endif %}>{{ q.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-contact">Kontakt</label>
+      <select id="f-contact" name="contact"><option value="">alle</option><option value="1"{% if query.contact == '1' %} selected{% endif %}>nur überfällig</option></select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.attitude or query.quadrant or query.contact or query.archiv %}<a class="btn btn-quiet" href="/stakeholder">Zurücksetzen</a>{% endif %}
+  </form>
+
+  {% if list.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr>
+      {{ ui.th('ID', 'code') }}{{ ui.th('Name / Funktion', 'name') }}<th>Rolle</th>
+      {{ ui.th('Einfluss', 'influence') }}{{ ui.th('Interesse', 'interest') }}{{ ui.th('Haltung', 'attitude') }}
+      <th>Matrixfeld</th>{{ ui.th('Kontakt', 'contact') }}
+    </tr></thead>
+    <tbody>
+    {% for s in list %}
+      <tr{% if s.archived_at %} class="row-archived"{% endif %}>
+        <td class="code">{{ s.code }}</td>
+        <td><a href="/stakeholder/{{ s.id }}"><strong>{{ s.label }}</strong></a>{% if s.name and s.function_area %}<div class="muted small">{{ s.function_area }}</div>{% endif %}</td>
+        <td>{{ s.role }}</td>
+        <td>{{ ui.level(s.influence) }}</td>
+        <td>{{ ui.level(s.interest) }}</td>
+        <td>{{ ui.attitude(s.attitude) }}</td>
+        <td>{{ s.quadrant.label }}{% if s.strategy %}<div class="muted small">{{ s.strategy }}</div>{% endif %}</td>
+        <td>{{ ui.contact_badge(s.contact) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% elif total == 0 and not query.archiv %}
+  {% call ui.empty('users', 'Noch keine Stakeholder erfasst') %}
+    <p>Beginne mit dem Auftraggeber und den Bereichen, die dem Projekt zustimmen müssen (z. B. IT-Betrieb, IT-Sicherheit, Datenschutz, Fachabteilung).</p>
+    <p><a class="btn btn-primary" href="/stakeholder/neu">Ersten Stakeholder anlegen</a></p>
+  {% endcall %}
+  {% else %}
+  <p class="muted">Keine Stakeholder für diese Auswahl.</p>
+  {% endif %}
+</div>
+{% endblock %}

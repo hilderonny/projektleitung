@@ -77,6 +77,10 @@ function createApp({ db, config, logger }) {
   app.use(require('./routes/home'));
   app.use(require('./routes/project'));
   app.use(require('./routes/projects'));
+  app.use(require('./routes/stakeholders'));
+  app.use(require('./routes/workpackages'));
+  app.use(require('./routes/raci'));
+  app.use(require('./routes/milestones'));
 
   app.use((req, res) => {
     res.status(404).render('error', {
@@ -100,9 +104,11 @@ function createApp({ db, config, logger }) {
       title:
         status === 403
           ? 'Aktion nicht erlaubt'
-          : status >= 500
-            ? 'Fehler'
-            : 'Anfrage fehlgeschlagen',
+          : status === 404
+            ? 'Nicht gefunden'
+            : status >= 500
+              ? 'Fehler'
+              : 'Anfrage fehlgeschlagen',
       message,
     });
   });
