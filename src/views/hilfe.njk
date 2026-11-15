@@ -1,0 +1,23 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head"><div><div class="breadcrumb">Überblick</div><h1>Hilfe</h1></div></div>
+
+<div class="card">
+  <h2>Die wichtigsten Begriffe</h2>
+  <dl class="kv">
+    <dt>Ampel</dt><dd>{{ ui.ampel('gruen') }} im Plan · {{ ui.ampel('gelb') }} Gefahr, Gegenmaßnahme läuft · {{ ui.ampel('rot') }} Plan verfehlt, Entscheidung nötig</dd>
+    <dt>Aufgabe</dt><dd>Ein Verantwortlicher, ein Datum, ein Ergebnis.</dd>
+    <dt>IDs</dt><dd>Jedes Objekt hat eine feste ID (z. B. R-007, M-04). Sie wird nie wiederverwendet, damit Verweise in Protokollen und Mails eindeutig bleiben.</dd>
+    <dt>Archivieren</dt><dd>Einträge werden nicht gelöscht, sondern archiviert und können wiederhergestellt werden.</dd>
+  </dl>
+</div>
+<div class="card">
+  <h2>Tastenkürzel</h2>
+  <dl class="kv"><dt><kbd>n</kbd></dt><dd>Menü „Neu“ öffnen</dd><dt><kbd>/</kbd></dt><dd>Suche (folgt)</dd><dt><kbd>Esc</kbd></dt><dd>Menüs schließen</dd></dl>
+</div>
+<div class="card">
+  <h2>Hinweis zu Zugangsdaten</h2>
+  <p>Speichere hier <strong>keine Passwörter</strong>. Trage nur ein, wo sie liegen (z. B. „Passwortmanager, Tresor Projekt X“) und wer Zugang vergibt.</p>
+</div>
+{% endblock %}

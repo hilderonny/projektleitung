@@ -1,0 +1,80 @@
+{% import "macros/ui.njk" as ui with context %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrfToken }}">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+  <title>{% if title %}{{ title }} · {% endif %}Projektleitung</title>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/vendor/htmx.min.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">{{ ui.icon('layers') }}</span>
+        <span>Projektleitung</span>
+      </a>
+      <nav class="nav" aria-label="Hauptnavigation">
+        {% for group in nav %}
+        <div class="nav-group-title">{{ group.title }}</div>
+        {% for item in group.items %}
+        <a href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ ui.icon(item.icon) }}<span>{{ item.label }}</span></a>
+        {% endfor %}
+        {% endfor %}
+      </nav>
+      <div class="sidebar-foot muted">
+        <button class="btn btn-quiet btn-sm" type="button" data-action="toggle-theme" title="Darstellung wechseln">
+          {{ ui.icon('sun') }}<span>Darstellung: <span data-theme-label>System</span></span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        {% if project %}
+        <details class="menu">
+          <summary class="btn" aria-label="Projekt wechseln">{{ ui.icon('folder') }}<span>{{ project.name }}</span>{{ ui.icon('chevron-down') }}</summary>
+          <div class="menu-panel">
+            <div class="menu-label">Projekt wechseln</div>
+            {% for p in projectList %}
+            <form method="post" action="/projekte/{{ p.id }}/wechseln">{{ ui.csrf() }}
+              <button type="submit"{% if p.id == project.id %} aria-current="true"{% endif %}>{{ p.name }}{% if p.id == project.id %} ✓{% endif %}</button>
+            </form>
+            {% endfor %}
+            <div class="sep"></div>
+            <a href="/projekte">Alle Projekte verwalten</a>
+            <a href="/projekte/neu">Neues Projekt …</a>
+          </div>
+        </details>
+        {% endif %}
+        <div class="spacer"></div>
+        {% if project %}
+        <details class="menu" id="quick-create">
+          <summary class="btn btn-primary" aria-label="Neu anlegen (Taste n)">{{ ui.icon('plus') }}<span>Neu</span></summary>
+          <div class="menu-panel">
+            {% for q in quickCreate %}<a href="{{ q.href }}">{{ q.label }}</a>{% endfor %}
+          </div>
+        </details>
+        {% endif %}
+      </header>
+
+      <main id="inhalt" class="content" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toasts" role="status" aria-live="polite">
+    {% if flash %}
+    <div class="toast{% if flash.type == 'warn' %} toast-warn{% endif %}">{{ ui.icon('check-circle') }}<span>{{ flash.message }}</span></div>
+    {% endif %}
+  </div>
+  {{ ui.confirm_dialog() }}
+</body>
+</html>

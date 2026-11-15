@@ -1,0 +1,48 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Projekte</h1><p>Alle Daten gehören zu genau einem Projekt. Hier wechselst oder archivierst du Projekte.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="/projekte/neu">{{ ui.icon('plus') }}Neues Projekt</a></div>
+</div>
+
+<div class="card">
+  <h2>Aktiv</h2>
+  {% if active.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Projekt</th><th>Auftraggeber</th><th>Zeitraum</th><th><span class="visually-hidden">Aktionen</span></th></tr></thead>
+    <tbody>
+    {% for p in active %}
+    <tr>
+      <td><strong>{{ p.name }}</strong>{% if project and p.id == project.id %} {{ ui.badge('info', 'check-circle', 'aktuell') }}{% endif %}</td>
+      <td>{{ p.client }}</td>
+      <td class="nowrap">{{ p.start_date | datum }}{% if p.end_date %} – {{ p.end_date | datum }}{% endif %}</td>
+      <td class="nowrap">
+        {% if not project or p.id != project.id %}
+        <form class="inline-form" method="post" action="/projekte/{{ p.id }}/wechseln">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">Wechseln</button></form>
+        {% endif %}
+        <button class="btn btn-sm btn-quiet" type="button" data-action="confirm-open" data-target="confirm-dialog" data-url="/projekte/{{ p.id }}/archivieren" data-text="Projekt „{{ p.name }}“ archivieren? Es lässt sich jederzeit wiederherstellen.">{{ ui.icon('archive') }}Archivieren</button>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% call ui.empty('folder', 'Kein aktives Projekt') %}<p><a href="/projekte/neu">Lege ein Projekt an</a>, um zu beginnen.</p>{% endcall %}
+  {% endif %}
+</div>
+
+{% if archived.length %}
+<div class="card">
+  <h2>Archiviert</h2>
+  <div class="table-wrap"><table class="table">
+    <tbody>
+    {% for p in archived %}
+    <tr><td>{{ p.name }}</td><td class="muted">archiviert am {{ p.archived_at | datum }}</td>
+      <td class="nowrap"><form class="inline-form" method="post" action="/projekte/{{ p.id }}/wiederherstellen">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">Wiederherstellen</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

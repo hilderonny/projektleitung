@@ -1,0 +1,22 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if first %}Willkommen! Lege dein erstes Projekt an{% else %}Neues Projekt{% endif %}</h1>
+    <p>Name genügt, alles Weitere ergänzt du im Projektauftrag.</p>
+  </div>
+</div>
+<form method="post" action="/projekte" class="card" novalidate>
+  {{ ui.csrf() }}
+  <div class="form-grid">
+    {{ ui.field('name', 'Projektname', values, errors, required=true, cls='col-12') }}
+    {{ ui.field('client', 'Auftraggeber', values, errors) }}
+    {{ ui.field('manager', 'Projektleitung', values, errors) }}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Projekt anlegen</button>
+    {% if not first %}<a class="btn" href="/projekte">Abbrechen</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,87 @@
+// Kleine Helfer ohne Inline-Skripte (CSP). htmx wird separat geladen.
+(function () {
+  'use strict';
+
+  // CSRF-Token an alle htmx-Anfragen hängen
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  document.addEventListener('htmx:configRequest', function (e) {
+    if (meta) e.detail.headers['X-CSRF-Token'] = meta.content;
+  });
+
+  // Theme-Umschalter: hell -> dunkel -> System
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') || 'system';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var action = t.getAttribute('data-action');
+    if (action === 'toggle-theme') {
+      var next = { system: 'dark', dark: 'light', light: 'system' }[currentTheme()];
+      try {
+        if (next === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', next);
+      } catch {
+        /* ignorieren */
+      }
+      if (next === 'system') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', next);
+      var label = document.querySelector('[data-theme-label]');
+      if (label) label.textContent = { system: 'System', dark: 'Dunkel', light: 'Hell' }[next];
+    }
+    if (action === 'confirm-open') {
+      var dlg = document.getElementById(t.getAttribute('data-target'));
+      if (dlg && dlg.showModal) {
+        dlg.querySelector('form').setAttribute('action', t.getAttribute('data-url'));
+        dlg.querySelector('[data-confirm-text]').textContent = t.getAttribute('data-text') || '';
+        dlg.showModal();
+      }
+    }
+    if (action === 'dialog-close') {
+      var d = t.closest('dialog');
+      if (d) d.close();
+    }
+  });
+
+  // Menüs (details) beim Klick außerhalb schließen
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.menu[open]').forEach(function (m) {
+      if (!m.contains(e.target)) m.removeAttribute('open');
+    });
+  });
+
+  // Toasts automatisch ausblenden
+  document.querySelectorAll('.toast').forEach(function (el) {
+    setTimeout(function () {
+      el.remove();
+    }, 6000);
+  });
+
+  // Tastenkürzel: "/" Suche, "n" Neu-Menü (nicht in Eingabefeldern)
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'textarea', 'select'].indexOf(tag) >= 0 || e.target.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/') {
+      var s = document.getElementById('global-search');
+      if (s) {
+        e.preventDefault();
+        s.focus();
+      }
+    }
+    if (e.key === 'n') {
+      var m = document.getElementById('quick-create');
+      if (m) {
+        e.preventDefault();
+        m.setAttribute('open', '');
+        var first = m.querySelector('a');
+        if (first) first.focus();
+      }
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('details.menu[open]').forEach(function (m) {
+        m.removeAttribute('open');
+      });
+    }
+  });
+})();

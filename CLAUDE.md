@@ -1,0 +1,40 @@
+# CLAUDE.md – Projektleitungs-Cockpit
+
+## Ziel
+Lokale Einzelnutzer-Webanwendung für einen Projektleiter (Client-Server-Implementierungsprojekt, wenig PL-Erfahrung). Sie ersetzt die Markdown-Sammlung in `projekt-handbuch/` (**fachliche Spezifikation, nie verändern**). Die vollständige Aufgabenbeschreibung steht in `prompt-claude-code.md`.
+
+## Techstack
+Node.js (LTS, getestet mit 24) · Express 5 · Nunjucks (SSR) · htmx 2 (lokal in `public/vendor/`) · SQLite via `better-sqlite3` (FTS5) · `zod` · `helmet` · Tests mit `node:test` + `supertest` · ESLint + Prettier. Kein SPA, kein Frontend-Build, keine CDNs.
+
+## Befehle
+```
+npm install
+npm start            # http://127.0.0.1:3000
+npm test             # node:test
+npm run lint         # eslint + prettier --check
+npm run format
+npm run backup       # (M6) konsistente DB-Sicherung
+npm run seed:demo    # (M6) Demo-Datenbank (data/demo.db)
+```
+Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`), `BACKUP_DIR` (`./data/backups`), `LOG_DIR` (`./data/logs`).
+
+## Konventionen
+- UI vollständig deutsch, Datum Anzeige `TT.MM.JJJJ`, Speicherung ISO `JJJJ-MM-TT`. Code/Bezeichner/Commits englisch, Kommentare knapp deutsch.
+- Schichten: `routes/` (HTTP, Validierung) → `services/` (Fachlogik, kein HTTP) → `db/` (SQL). **Keine Geschäftslogik in Templates.**
+- Alle Daten hängen an `project_id`. Alle Queries parametrisiert.
+- Soft-Delete über `archived_at`; endgültiges Löschen nur mit Bestätigung.
+- Änderungen an Objekten laufen über `services/history.js` (Änderungsverlauf).
+- IDs (`R-001`, `AP-2.1` …) vergibt ausschließlich `services/ids.js`, nie wiederverwendet.
+- Ampel-/Überfälligkeitslogik zentral in `services/status.js` (rein, deterministisch, mit Tests; „heute“ wird injiziert).
+- CSP ohne Inline-Skripte/-Styles: JS nur in `public/js/`, Styles nur in `public/css/`. Kein `style=""`, kein `onclick`.
+- CSRF: Token-Cookie + Header `X-CSRF-Token` (htmx) bzw. Feld `_csrf` (Formulare).
+- Status nie nur per Farbe, immer Symbol + Text (Makro `badge`).
+- Migrationen: `migrations/NNN_name.sql`, nur vorwärts, nie nachträglich ändern.
+- Keine Passwörter speichern (nur Fundorte).
+
+## Verzeichnisse
+Siehe `docs/architektur.md`. Annahmen: `docs/annahmen.md`.
+
+## Stand / Meilensteine
+M1 Gerüst ✔ · M2 Stammdaten/Planung · M3 Steuerung · M4 Verlauf/Berichte · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
+Nicht bauen: Login, Markdown-Import/-Export, Docker, Cloud, Mail, Mehrbenutzer. Nicht pushen.

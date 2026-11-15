@@ -1,0 +1,63 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/projekt">Projektauftrag</a> › Bearbeiten</div>
+    <h1>Projektauftrag bearbeiten</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="/projekt/bearbeiten" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Eckdaten</h2>
+    <div class="form-grid">
+      {{ ui.field('name', 'Projektname', values, errors, required=true, cls='col-12') }}
+      {{ ui.field('client', 'Auftraggeber (Name, Funktion)', values, errors) }}
+      {{ ui.field('manager', 'Projektleitung', values, errors, cls='col-3') }}
+      {{ ui.field('deputy', 'Vertretung', values, errors, cls='col-3') }}
+      {{ ui.field('start_date', 'Projektstart', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('end_date', 'Projektende', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('budget_total', 'Budgetrahmen (€)', values, errors, cls='col-4', hint='z. B. 250.000') }}
+      {{ ui.field('budget_external', 'davon extern (€)', values, errors, cls='col-4') }}
+      {{ ui.field('effort_internal_pt', 'intern (Personentage)', values, errors, cls='col-4') }}
+      {{ ui.field('approved_on', 'Freigabe am', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('approved_by', 'Freigabe durch', values, errors, cls='col-8') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ausgangslage und Ziel</h2>
+    <div class="form-grid">
+      {{ ui.field('background', 'Ausgangslage und Anlass', values, errors, type='textarea', cls='col-12', rows=5, hint='Warum gibt es dieses Projekt? Welches Problem oder welche Chance steht dahinter?') }}
+      {{ ui.field('main_goal', 'Hauptziel (ein Satz)', values, errors, cls='col-12') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Umfang</h2>
+    <div class="form-grid">
+      {{ ui.field('scope_in', 'Im Umfang enthalten', values, errors, type='textarea', cls='col-6', rows=6, hint='Ein Punkt pro Zeile.') }}
+      {{ ui.field('scope_out', 'Ausdrücklich nicht im Umfang', values, errors, type='textarea', cls='col-6', rows=6, hint='Ein Punkt pro Zeile.') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Toleranzen der Projektleitung</h2>
+    <div class="form-grid">
+      {{ ui.field('tolerance_days', 'Termin: ± Tage je Arbeitspaket', values, errors, cls='col-4') }}
+      {{ ui.field('tolerance_budget_pct', 'Budget: ± % der Teilposition', values, errors, cls='col-4') }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="/projekt">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

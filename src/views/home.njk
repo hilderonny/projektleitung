@@ -1,0 +1,57 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Überblick</div>
+    <h1>{{ project.name }}</h1>
+    <p>{% if project.main_goal %}{{ project.main_goal }}{% else %}Noch kein Hauptziel erfasst.{% endif %}</p>
+  </div>
+  <div class="actions"><a class="btn" href="/projekt">Projektauftrag ansehen</a></div>
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat">
+    <span class="stat-label">Projektzeitraum</span>
+    <span class="stat-value">{% if project.start_date %}{{ project.start_date | datum }}{% else %}–{% endif %}</span>
+    <span class="stat-sub">bis {{ (project.end_date | datum) or 'offen' }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Verbleibende Tage</span>
+    <span class="stat-value">{% if facts.daysToEnd !== none %}{{ facts.daysToEnd }}{% else %}–{% endif %}</span>
+    <span class="stat-sub">{% if facts.daysToEnd !== none and facts.daysToEnd < 0 %}Projektende überschritten{% else %}bis zum Projektende{% endif %}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Budgetrahmen</span>
+    <span class="stat-value">{{ (project.budget_total | euro) or '–' }}</span>
+    <span class="stat-sub">{% if project.budget_external !== none %}davon extern {{ project.budget_external | euro }}{% else %}extern nicht erfasst{% endif %}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Interner Aufwand</span>
+    <span class="stat-value">{% if project.effort_internal_pt !== none %}{{ project.effort_internal_pt | zahl }} PT{% else %}–{% endif %}</span>
+    <span class="stat-sub">Planwert Personentage</span>
+  </div>
+</div>
+
+<div class="card" id="erste-schritte">
+  <div class="card-head"><h2>Erste Schritte</h2></div>
+  <p class="muted">Das Cockpit füllt sich, sobald du Daten erfasst. Beginne mit dem Projektauftrag, er ist die Referenz für alle weiteren Diskussionen.</p>
+  <ul class="steps">
+    {% for s in steps %}
+    <li>
+      <span class="{% if s.done %}done{% else %}muted{% endif %}">{{ ui.icon('check-circle' if s.done else 'circle') }}</span>
+      <div>
+        <strong><a href="{{ s.href }}">{{ s.title }}</a></strong>
+        {% if s.done %}<span class="visually-hidden">(erledigt)</span>{% endif %}
+        <div class="muted small">{{ s.text }}</div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% call ui.help('Was ist das hier?') %}
+<p>Diese Anwendung ersetzt das Projekthandbuch aus Markdown-Dokumenten. Sie unterstützt dich dabei, den Überblick zu behalten und nichts zu vergessen: Planung, Steuerung und Verlauf deines Projekts an einem Ort.</p>
+<p>Grundregel: <strong>Eine Aufgabe hat einen Verantwortlichen, ein Datum und ein Ergebnis.</strong> Weitere Module kommen schrittweise dazu.</p>
+{% endcall %}
+{% endblock %}

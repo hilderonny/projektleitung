@@ -1,0 +1,146 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Planung</div>
+    <h1>Projektauftrag</h1>
+    <p>{{ project.name }} · Version {{ project.doc_version }} · Stand {{ project.updated_at | datum }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="/projekt/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+  </div>
+</div>
+
+{% call ui.help('Wozu dient der Projektauftrag?') %}
+<p>Der Projektauftrag ist die <strong>Referenz für alle Diskussionen</strong> über Ziel, Umfang, Termin und Budget. Wenn später jemand etwas Neues wünscht, prüfst du hier: Ist es im Umfang? Wenn nicht, läuft es als Änderungsantrag.</p>
+<p>Gute Erfolgskriterien sind messbar (z. B. „Antwortzeit unter 200 ms bei 500 gleichzeitigen Nutzern“, gemessen im Lasttest).</p>
+{% endcall %}
+
+<div class="card">
+  <h2>1. Eckdaten</h2>
+  <dl class="kv">
+    <dt>Projektname</dt><dd>{{ project.name }}</dd>
+    <dt>Auftraggeber</dt><dd>{{ project.client or '–' }}</dd>
+    <dt>Projektleitung</dt><dd>{{ project.manager or '–' }}</dd>
+    <dt>Vertretung</dt><dd>{{ project.deputy or '–' }}</dd>
+    <dt>Projektstart / -ende</dt><dd>{{ (project.start_date | datum) or '–' }} / {{ (project.end_date | datum) or '–' }}</dd>
+    <dt>Budgetrahmen</dt><dd>{{ (project.budget_total | euro) or '–' }}{% if project.budget_external !== none %} (davon extern: {{ project.budget_external | euro }}){% endif %}{% if project.effort_internal_pt !== none %}, intern: {{ project.effort_internal_pt | zahl }} PT{% endif %}</dd>
+    <dt>Freigabe</dt><dd>{% if project.approved_on %}{{ project.approved_on | datum }} durch {{ project.approved_by or '–' }}{% else %}{{ ui.badge('muted', 'minus', 'noch nicht freigegeben') }}{% endif %}</dd>
+  </dl>
+</div>
+
+<div class="card">
+  <h2>2. Ausgangslage und Anlass</h2>
+  {% if project.background %}<p class="prewrap">{{ project.background }}</p>{% else %}<p class="muted">Noch nicht erfasst. Warum gibt es dieses Projekt? 3–6 Sätze.</p>{% endif %}
+</div>
+
+<div class="card" id="kriterien">
+  <h2>3. Projektziel und Erfolgskriterien</h2>
+  <p><strong>Hauptziel:</strong> {{ project.main_goal or '–' }}</p>
+  {% if criteria.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>#</th><th>Kriterium</th><th>Messgröße</th><th>Zielwert</th><th>Wie gemessen</th><th><span class="visually-hidden">Aktion</span></th></tr></thead>
+    <tbody>
+    {% for c in criteria %}
+      <tr><td>{{ loop.index }}</td><td>{{ c.criterion }}</td><td>{{ c.metric }}</td><td>{{ c.target }}</td><td>{{ c.method }}</td>
+        <td class="nowrap"><button class="btn btn-quiet btn-sm" type="button" data-action="confirm-open" data-target="confirm-dialog" data-url="/projekt/kriterien/{{ c.id }}/entfernen" data-text="Kriterium „{{ c.criterion }}“ entfernen? Es bleibt im Änderungsverlauf sichtbar.">{{ ui.icon('archive') }}<span class="visually-hidden">Entfernen</span></button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% call ui.empty('check-circle', 'Noch keine Erfolgskriterien') %}<p>Wie erkennst du am Ende, dass das Projekt erfolgreich war? Beispiel: „Verfügbarkeit · 99,5 % · Monitoring“.</p>{% endcall %}
+  {% endif %}
+
+  <form method="post" action="/projekt/kriterien" class="inline-add">
+    {{ ui.csrf() }}
+    {% set fv = formValues if formFor == 'kriterien' else {} %}
+    {% set fe = formErrors if formFor == 'kriterien' else {} %}
+    {{ ui.field('criterion', 'Kriterium', fv, fe, required=true, cls='') }}
+    {{ ui.field('metric', 'Messgröße', fv, fe, cls='') }}
+    {{ ui.field('target', 'Zielwert', fv, fe, cls='') }}
+    {{ ui.field('method', 'Wie gemessen', fv, fe, cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>4. Im Umfang enthalten</h2>
+    {% set lines = project.scope_in | zeilen %}
+    {% if lines.length %}<ul class="list-plain">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p class="muted">Noch nichts erfasst.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Ausdrücklich nicht im Umfang</h2>
+    {% set lines = project.scope_out | zeilen %}
+    {% if lines.length %}<ul class="list-plain">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p class="muted">Noch nichts erfasst. Das Ausgrenzen verhindert späteren Streit.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card" id="rahmen">
+  <h2>5. Rahmenbedingungen und Vorgaben</h2>
+  {% if constraints.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Bereich</th><th>Vorgabe</th><th><span class="visually-hidden">Aktion</span></th></tr></thead>
+    <tbody>
+    {% for c in constraints %}
+      <tr><td>{{ c.area }}</td><td>{{ c.requirement }}</td>
+        <td class="nowrap"><button class="btn btn-quiet btn-sm" type="button" data-action="confirm-open" data-target="confirm-dialog" data-url="/projekt/rahmen/{{ c.id }}/entfernen" data-text="Rahmenbedingung „{{ c.area }}“ entfernen?">{{ ui.icon('archive') }}<span class="visually-hidden">Entfernen</span></button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% call ui.empty('file', 'Noch keine Rahmenbedingungen') %}<p>Typische Bereiche: Technik, Sicherheit/Datenschutz, Betrieb, Organisation, Rechtliches.</p>{% endcall %}
+  {% endif %}
+  <form method="post" action="/projekt/rahmen" class="inline-add two">
+    {{ ui.csrf() }}
+    {% set fv = formValues if formFor == 'rahmen' else {} %}
+    {% set fe = formErrors if formFor == 'rahmen' else {} %}
+    {{ ui.field('area', 'Bereich', fv, fe, required=true, cls='') }}
+    {{ ui.field('requirement', 'Vorgabe', fv, fe, cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>6. Organisation und Toleranzen</h2>
+  <p class="muted small">Toleranzen der Projektleitung: Entscheidungen innerhalb dieser Grenzen triffst du ohne Rücksprache mit dem Auftraggeber.</p>
+  <dl class="kv">
+    <dt>Termin je Arbeitspaket</dt><dd>{% if project.tolerance_days !== none %}± {{ project.tolerance_days | zahl }} Tage (Gesamttermin nur durch Auftraggeber){% else %}–{% endif %}</dd>
+    <dt>Budget je Teilposition</dt><dd>{% if project.tolerance_budget_pct !== none %}± {{ project.tolerance_budget_pct | zahl }} %{% else %}–{% endif %}</dd>
+    <dt>Umfang</dt><dd>keine Änderungen ohne Änderungsantrag</dd>
+  </dl>
+</div>
+
+<div class="card" id="versionen">
+  <h2>7. Änderungshistorie des Projektauftrags</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Version</th><th>Datum</th><th>Änderung</th><th>Genehmigt durch</th></tr></thead>
+    <tbody>
+    {% for v in versions %}<tr><td>{{ v.version }}</td><td class="nowrap">{{ v.version_date | datum }}</td><td>{{ v.description }}</td><td>{{ v.approved_by }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <form method="post" action="/projekt/versionen" class="inline-add versions">
+    {{ ui.csrf() }}
+    {% set fv = formValues if formFor == 'versionen' else {} %}
+    {% set fe = formErrors if formFor == 'versionen' else {} %}
+    {{ ui.field('version', 'Neue Version', fv, fe, required=true, cls='') }}
+    {{ ui.field('version_date', 'Datum', fv if formFor == 'versionen' else {'version_date': today}, fe, type='date', required=true, cls='') }}
+    {{ ui.field('description', 'Was hat sich geändert?', fv, fe, required=true, cls='') }}
+    {{ ui.field('approved_by', 'Genehmigt durch', fv, fe, cls='') }}
+    <button class="btn" type="submit">{{ ui.icon('plus') }}Version festhalten</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Änderungsverlauf (Felder)</h2>
+  {% if changes.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Wann</th><th>Feld</th><th>Alt</th><th>Neu</th></tr></thead>
+    <tbody>
+    {% for c in changes %}<tr><td class="nowrap">{{ c.changed_at | datumzeit }}</td><td>{{ c.field }}</td><td class="muted">{{ c.old_value | truncate(60) }}</td><td>{{ c.new_value | truncate(60) }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">Noch keine Änderungen.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+projekt-handbuch/
+node_modules/
+data/
+public/vendor/
+*.md
+*.njk
+*.sql
+package-lock.json

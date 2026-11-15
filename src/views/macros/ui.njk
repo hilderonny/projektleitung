@@ -1,0 +1,72 @@
+{# Wiederverwendbare UI-Bausteine. Import: {% import "macros/ui.njk" as ui with context %} #}
+
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false"><use href="/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ csrfToken }}">
+{%- endmacro %}
+
+{# Badge mit Symbol UND Text (nie nur Farbe). tone: ok | warn | danger | info | muted #}
+{% macro badge(tone, iconName, label) -%}
+<span class="badge badge-{{ tone }}">{{ icon(iconName) }}<span>{{ label }}</span></span>
+{%- endmacro %}
+
+{# Ampel: gruen | gelb | rot #}
+{% macro ampel(value) -%}
+{%- if value == 'gruen' -%}{{ badge('ok', 'check-circle', 'Im Plan') }}
+{%- elif value == 'gelb' -%}{{ badge('warn', 'alert', 'Gefahr') }}
+{%- elif value == 'rot' -%}{{ badge('danger', 'x-octagon', 'Plan verfehlt') }}
+{%- else -%}{{ badge('muted', 'minus', 'nicht bewertet') }}{%- endif -%}
+{%- endmacro %}
+
+{# Formularfeld. type: text | date | textarea | select #}
+{% macro field(name, label, values, errors, type='text', required=false, hint='', cls='col-6', rows=4, options=none) -%}
+<div class="field {{ cls }}{% if errors and errors[name] %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span>{% endif %}</label>
+  {% if type == 'textarea' -%}
+  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>{{ values[name] if values and values[name] is not none else '' }}</textarea>
+  {%- elif type == 'select' -%}
+  <select id="f-{{ name }}" name="{{ name }}">
+    {% for o in options %}<option value="{{ o.value }}"{% if values and values[name] == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+  </select>
+  {%- else -%}
+  <input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ values[name] if values and values[name] is not none else '' }}"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+  {%- endif %}
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+  {% if errors and errors[name] %}<div class="error-text" id="e-{{ name }}" role="alert">{{ icon('alert') }}{{ errors[name] }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Einklappbarer Hilfetext: {% call ui.help('Titel') %}...{% endcall %} #}
+{% macro help(title) -%}
+<details class="help">
+  <summary>{{ icon('info') }}{{ title }}</summary>
+  <div class="help-body">{{ caller() }}</div>
+</details>
+{%- endmacro %}
+
+{# Leerer Zustand #}
+{% macro empty(iconName, title) -%}
+<div class="empty">
+  {{ icon(iconName) }}
+  <h3>{{ title }}</h3>
+  {{ caller() }}
+</div>
+{%- endmacro %}
+
+{# Bestätigungsdialog (einmal pro Seite einbinden), Öffnen über data-action="confirm-open" #}
+{% macro confirm_dialog(id='confirm-dialog') -%}
+<dialog id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <form method="post" action="">
+    {{ csrf() }}
+    <h2 id="{{ id }}-title">Bitte bestätigen</h2>
+    <p data-confirm-text></p>
+    <div class="form-actions">
+      <button class="btn btn-danger" type="submit">Ja, ausführen</button>
+      <button class="btn" type="button" data-action="dialog-close">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+{%- endmacro %}
