@@ -84,6 +84,13 @@ function createApp({ db, config, logger }) {
   app.use(require('./routes/tasks'));
   app.use(require('./routes/raid'));
   app.use(require('./routes/decisions'));
+  app.use(require('./routes/changes'));
+  app.use(require('./routes/suppliers'));
+  app.use(require('./routes/deliveries'));
+  app.use(require('./routes/defects'));
+  const interfaceRoutes = require('./routes/interfaces');
+  app.use(interfaceRoutes.router);
+  app.use(interfaceRoutes.qRouter);
   app.use(require('./routes/links').router);
 
   app.use((req, res) => {

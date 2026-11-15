@@ -1,0 +1,77 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/schnittstellen">Schnittstellen</a> › {{ item.code }}</div>
+    <h1><span class="code">{{ item.code }}</span> {{ item.name }} {% if item.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if item.archived_at %}
+    {{ ui.post_btn('/schnittstellen/' ~ item.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    <a class="btn" href="/fragen/neu?schnittstelle={{ item.id }}">{{ ui.icon('plus') }}Frage erfassen</a>
+    {{ ui.confirm_btn('/schnittstellen/' ~ item.id ~ '/archivieren', 'Schnittstelle „' ~ item.code ~ ' ' ~ item.name ~ '“ archivieren? Sie lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/schnittstellen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{{ ui.hints(item.hints) }}
+{% if item.spec_status == 'eingefroren' %}
+<div class="callout" role="note">{{ ui.icon('shield') }} Spezifikation eingefroren: Änderungen nur per genehmigtem Änderungsantrag (CR).</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Stand</h2>
+    <dl class="kv">
+      <dt>Anbieter (liefert)</dt><dd>{{ item.provider or '–' }}</dd>
+      <dt>Konsument (nutzt)</dt><dd>{{ item.consumer or '–' }}</dd>
+      <dt>Typ</dt><dd>{{ item.kind or '–' }}</dd>
+      <dt>Spezifikation</dt><dd>{% if item.spec_link %}{{ item.spec_link }}{% else %}–{% endif %}{% if item.spec_version %} (Version {{ item.spec_version }}){% endif %}</dd>
+      <dt>Status Spezifikation</dt><dd>{% if item.archived_at or item.spec_status == 'eingefroren' %}{{ ui.status(item.spec_status) }}{% else %}<span id="if-spec-slot">{{ ui.status_select('/schnittstellen/' ~ item.id ~ '/spezifikation', item.spec_status, specStatuses, '#if-spec-slot', 'Spezifikationsstatus ändern') }}</span>{% endif %}</dd>
+      <dt>Status Umsetzung</dt><dd>{% if item.archived_at %}{{ ui.status(item.impl_status) }}{% else %}<span id="if-impl-slot">{{ ui.status_select('/schnittstellen/' ~ item.id ~ '/status', item.impl_status, implStatuses, '#if-impl-slot', 'Umsetzungsstatus ändern') }}</span>{% endif %}</dd>
+      <dt>Testbar ab</dt><dd>{{ (item.testable_from | datum) or '–' }}</dd>
+      <dt>Ampel</dt><dd>{{ ui.ampel_full(item.ampel) }}{% if item.ampel.reason %}<div class="small muted">{{ 'Begründung: ' if item.ampel.manual else 'Grund: ' }}{{ item.ampel.reason }}</div>{% endif %}</dd>
+      <dt>Verantwortlich</dt><dd>{{ item.responsible or '–' }}</dd>
+      <dt>Abgestimmt</dt><dd>{% if item.agreed_on %}{{ item.agreed_on | datum }}{% if item.agreed_by %} von {{ item.agreed_by }}{% endif %}{% else %}–{% endif %}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Steckbrief</h2>
+    <dl class="kv">
+      <dt>Zweck</dt><dd>{{ item.purpose or '–' }}</dd>
+      <dt>Protokoll / Format</dt><dd>{{ item.protocol or '–' }}</dd>
+      <dt>Authentifizierung</dt><dd>{{ item.auth or '–' }}</dd>
+      <dt>Datenvolumen / Last</dt><dd>{{ item.load_info or '–' }}</dd>
+      <dt>Fehlerverhalten</dt><dd>{{ item.error_behavior or '–' }}</dd>
+      <dt>Testumgebung / Mock</dt><dd>{{ item.test_env or '–' }}</dd>
+      <dt>Sicherheit</dt><dd>{{ item.security or '–' }}</dd>
+      <dt>Datenschutz</dt><dd>{{ item.privacy or '–' }}</dd>
+      <dt>Ansprechpartner</dt><dd>{{ item.contacts or '–' }}</dd>
+      <dt>Änderungsprozess</dt><dd>{{ item.change_process or '–' }}</dd>
+    </dl>
+    {% if item.notes %}<h3 class="card-sub">Notizen</h3><p class="prewrap">{{ item.notes }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="card" id="fragen">
+  <h2>Offene Schnittstellenfragen</h2>
+  {% if questionRows.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th>Nr.</th><th>Frage</th><th>An wen</th><th>Bis</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for q in questionRows %}
+      <tr><td class="code">{{ q.code }}</td><td><a href="/fragen/{{ q.id }}">{{ q.question | truncate(120) }}</a></td><td>{{ q.addressee or '–' }}</td>
+        <td class="nowrap">{{ (q.due_date | datum) or '–' }}{% if q.overdue %}<div>{{ ui.overdue_badge(true) }}</div>{% endif %}</td><td>{{ ui.status(q.status) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">Keine Fragen zu dieser Schnittstelle.</p>{% endif %}
+</div>
+
+{% set readonly = item.archived_at %}
+{% include "partials/_refs.njk" %}
+{% include "partials/_history.njk" %}
+{% endblock %}

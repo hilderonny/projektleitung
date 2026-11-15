@@ -1,0 +1,30 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Steuerung</div>
+    <h1>Offene Schnittstellenfragen</h1>
+    <p>Ungeklärte Punkte zu Schnittstellen: wer muss was bis wann beantworten?</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/fragen/neu">{{ ui.icon('plus') }}Neue Frage</a></div>
+</div>
+{% set activeTab = 'fragen' %}
+{% include "schnittstellen/_tabs.njk" %}
+
+<div class="card">
+  <form method="get" action="/fragen" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="Nr., Frage, Adressat …"></div>
+    <div class="field"><label for="f-schnittstelle">Schnittstelle</label>
+      <select id="f-schnittstelle" name="schnittstelle">{% for o in interfaceOptions %}<option value="{{ o.value }}"{% if o.value != '' and query.schnittstelle == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">offene</option><option value="alle"{% if query.status == 'alle' %} selected{% endif %}>alle</option>{% for st in statusOptions %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.schnittstelle or query.status or query.archiv %}<a class="btn btn-quiet" href="/fragen">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="question-table">{% include "fragen/_table.njk" %}</div>
+</div>
+{% endblock %}

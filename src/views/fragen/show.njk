@@ -1,0 +1,43 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/fragen">Offene Fragen</a> › {{ item.code }}</div>
+    <h1><span class="code">{{ item.code }}</span> {{ item.question | truncate(120) }} {% if item.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if item.archived_at %}
+    {{ ui.post_btn('/fragen/' ~ item.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    <a class="btn" href="/aufgaben/neu?von=interface_question:{{ item.id }}">{{ ui.icon('plus') }}Aufgabe dazu anlegen</a>
+    {{ ui.confirm_btn('/fragen/' ~ item.id ~ '/archivieren', 'Frage „' ~ item.code ~ '“ archivieren? Sie lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/fragen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{{ ui.hints(item.hints) }}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Stand</h2>
+    <dl class="kv">
+      <dt>Status</dt><dd>{% if item.archived_at %}{{ ui.status(item.status) }}{% else %}<span id="question-status-slot">{{ ui.status_select('/fragen/' ~ item.id ~ '/status', item.status, statusOptions, '#question-status-slot', 'Status ändern') }}</span>{% endif %}</dd>
+      <dt>Schnittstelle</dt><dd>{% if item.interface_id %}<a href="/schnittstellen/{{ item.interface_id }}">{{ item.interfaceCode }} {{ item.interfaceName }}</a>{% else %}–{% endif %}</dd>
+      <dt>An wen</dt><dd>{{ item.addressee or '–' }}</dd>
+      <dt>Bis</dt><dd>{{ (item.due_date | datum) or '–' }} {{ ui.overdue_badge(item.overdue) }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Frage und Antwort</h2>
+    <p class="prewrap">{{ item.question }}</p>
+    <h3 class="card-sub">Antwort</h3>
+    {% if item.answer %}<p class="prewrap">{{ item.answer }}</p>{% else %}<p class="muted">Noch keine Antwort.</p>{% endif %}
+  </div>
+</div>
+
+{% set readonly = item.archived_at %}
+{% include "partials/_refs.njk" %}
+{% include "partials/_history.njk" %}
+{% endblock %}

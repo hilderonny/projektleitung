@@ -1,0 +1,36 @@
+{% import "macros/ui.njk" as ui with context %}
+{% if rows.length %}
+<div class="table-wrap"><table class="table compact">
+  <thead><tr>
+    {{ ui.th('ID', 'code') }}{{ ui.th('Schnittstelle', 'name') }}<th>Anbieter → Konsument</th>{{ ui.th('Spezifikation', 'spec') }}{{ ui.th('Umsetzung', 'impl') }}{{ ui.th('Testbar ab', 'testable') }}<th>Verantwortlich</th>{{ ui.th('Ampel', 'ampel') }}
+  </tr></thead>
+  <tbody>
+  {% for i in rows %}
+    <tr{% if i.archived_at %} class="row-archived"{% endif %}>
+      <td class="code">{{ i.code }}</td>
+      <td class="col-title"><a href="/schnittstellen/{{ i.id }}"><strong>{{ i.name }}</strong></a>
+        {% if i.kind %}<div class="small muted">{{ i.kind }}{% if i.spec_version %} · v{{ i.spec_version }}{% endif %}</div>{% endif %}
+        {% if i.linked.length %}<div class="small muted">{% for l in i.linked %}<a href="{{ l.url }}">{{ l.code }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+        {% if i.questions.open %}<div class="small muted"><a href="/fragen?schnittstelle={{ i.id }}">{{ i.questions.open }} offene {{ 'Frage' if i.questions.open == 1 else 'Fragen' }}</a>{% if i.questions.overdue %} ({{ i.questions.overdue }} überfällig){% endif %}</div>{% endif %}
+        {% if i.hints.length %}<div class="small muted" title="{{ i.hints | join(' ') }}">{{ ui.icon('alert') }} {{ i.hints.length }} {{ 'Hinweis' if i.hints.length == 1 else 'Hinweise' }}</div>{% endif %}
+      </td>
+      <td>{{ i.provider or '–' }} → {{ i.consumer or '–' }}</td>
+      <td>{% if i.archived_at or i.spec_status == 'eingefroren' %}{{ ui.status(i.spec_status) }}{% else %}{{ ui.status_select('/schnittstellen/' ~ i.id ~ '/spezifikation', i.spec_status, specStatuses, '#if-table', 'Spezifikationsstatus von ' ~ i.code) }}{% endif %}</td>
+      <td>{% if i.archived_at %}{{ ui.status(i.impl_status) }}{% else %}{{ ui.status_select('/schnittstellen/' ~ i.id ~ '/status', i.impl_status, implStatuses, '#if-table', 'Umsetzungsstatus von ' ~ i.code) }}{% endif %}</td>
+      <td class="nowrap">{{ (i.testable_from | datum) or '–' }}</td>
+      <td>{{ i.responsible or '–' }}</td>
+      <td title="{{ i.ampel.reason }}">{{ ui.ampel_full(i.ampel) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif query.archiv %}
+<p class="muted">Keine archivierten Schnittstellen.</p>
+{% elif total == 0 %}
+{% call ui.empty('plug', 'Noch keine Schnittstellen') %}
+  <p>Typische Schnittstellen sind „Client ↔ Server API“, „Server ↔ Datenbank“, „Server ↔ Fremdsystem X“ oder „Server ↔ SSO / Verzeichnisdienst“. Erfasse sie mit Anbieter, Konsument, Spezifikationsstand und dem Termin, ab dem sie testbar sein soll.</p>
+  <p><a class="btn btn-primary" href="/schnittstellen/neu">Erste Schnittstelle anlegen</a></p>
+{% endcall %}
+{% else %}
+<p class="muted">Keine Schnittstellen für diese Auswahl.</p>
+{% endif %}
