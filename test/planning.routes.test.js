@@ -44,11 +44,17 @@ test('Stakeholder: Validierung, Anlegen, Matrix, Kontakt, Erwartung, Archiv', as
     influence: 'H',
     interest: 'H',
     attitude: '+',
+    phone: '0151 1234567',
+    email: 'erika@example.org',
   });
   assert.equal(ok.status, 302);
+  assert.equal((await c.post('/stakeholder/neu', { name: 'B', email: 'kaputt' })).status, 422);
   const s = one(c, 'SELECT * FROM stakeholders');
   assert.equal(s.code, 'S-01');
 
+  const detail = await c.get(`/stakeholder/${s.id}`);
+  assert.match(detail.text, /mailto:erika@example.org/);
+  assert.match(detail.text, /tel:01511234567/);
   const matrix = await c.get('/stakeholder/matrix');
   assert.match(matrix.text, /Eng steuern/);
   assert.match(matrix.text, /Erika Muster/);

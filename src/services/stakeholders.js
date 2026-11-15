@@ -11,6 +11,8 @@ const LABELS = {
   name: 'Name',
   function_area: 'Funktion / Bereich',
   role: 'Rolle im Projekt',
+  phone: 'Telefon',
+  email: 'E-Mail',
   influence: 'Einfluss',
   interest: 'Interesse',
   attitude: 'Haltung',
@@ -26,6 +28,10 @@ const stakeholderSchema = z
     name: text(200),
     function_area: text(200),
     role: text(200),
+    phone: text(50),
+    email: text(200).refine((v) => v === '' || /^[^s@]+@[^s@]+.[^s@]+$/.test(v), {
+      message: 'Bitte eine gültige E-Mail-Adresse eingeben.',
+    }),
     influence: choice(LEVELS, 'M', 'Bitte H, M oder N wählen.'),
     interest: choice(LEVELS, 'M', 'Bitte H, M oder N wählen.'),
     attitude: choice(ATTITUDES, '0', 'Bitte eine Haltung wählen.'),
@@ -127,12 +133,12 @@ function createStakeholder(db, projectId, data) {
     const code = nextId(db, projectId, 'S');
     const info = db
       .prepare(
-        `INSERT INTO stakeholders (project_id, code, name, function_area, role, influence, interest,
+        `INSERT INTO stakeholders (project_id, code, name, function_area, role, phone, email, influence, interest,
            attitude, expectation, fear, strategy, contact_owner, contact_interval_days)
-         VALUES (@project_id, @code, @name, @function_area, @role, @influence, @interest,
+         VALUES (@project_id, @code, @name, @function_area, @role, @phone, @email, @influence, @interest,
            @attitude, @expectation, @fear, @strategy, @contact_owner, @contact_interval_days)`,
       )
-      .run({ ...data, project_id: projectId, code });
+      .run({ phone: '', email: '', ...data, project_id: projectId, code });
     const id = Number(info.lastInsertRowid);
     logEvent(db, {
       projectId,
@@ -154,7 +160,7 @@ function updateStakeholder(db, projectId, id, data) {
     const keys = Object.keys(LABELS);
     const sets = keys.map((k) => `${k} = @${k}`).join(', ');
     db.prepare(`UPDATE stakeholders SET ${sets}, updated_at = datetime('now') WHERE id = @id`).run({
-      ...Object.fromEntries(keys.map((k) => [k, data[k] ?? null])),
+      ...Object.fromEntries(keys.map((k) => [k, k in data ? data[k] : before[k]])),
       id,
     });
     logChanges(db, {

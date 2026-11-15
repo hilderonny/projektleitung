@@ -21,6 +21,8 @@
   <div class="card">
     <h2>Profil</h2>
     <dl class="kv">
+      <dt>Telefon</dt><dd>{% if s.phone %}<a href="tel:{{ s.phone | replace(' ', '') }}">{{ s.phone }}</a>{% else %}–{% endif %}</dd>
+      <dt>E-Mail</dt><dd>{% if s.email %}<a href="mailto:{{ s.email }}">{{ s.email }}</a>{% else %}–{% endif %}</dd>
       <dt>Einfluss</dt><dd>{{ ui.level(s.influence) }}</dd>
       <dt>Interesse</dt><dd>{{ ui.level(s.interest) }}</dd>
       <dt>Haltung</dt><dd>{{ ui.attitude(s.attitude) }}</dd>
