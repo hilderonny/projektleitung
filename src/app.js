@@ -81,6 +81,10 @@ function createApp({ db, config, logger }) {
   app.use(require('./routes/workpackages'));
   app.use(require('./routes/raci'));
   app.use(require('./routes/milestones'));
+  app.use(require('./routes/tasks'));
+  app.use(require('./routes/raid'));
+  app.use(require('./routes/decisions'));
+  app.use(require('./routes/links').router);
 
   app.use((req, res) => {
     res.status(404).render('error', {

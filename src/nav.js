@@ -17,12 +17,23 @@ const groups = [
       { label: 'Meilensteine', href: '/meilensteine', icon: 'flag', ready: true },
     ],
   },
-  { title: 'Steuerung', items: [] },
+  {
+    title: 'Steuerung',
+    items: [
+      { label: 'Aufgaben', href: '/aufgaben', icon: 'list-check', ready: true },
+      { label: 'RAID-Log', href: '/raid', icon: 'shield', ready: true },
+      { label: 'Entscheidungen', href: '/entscheidungen', icon: 'scale', ready: true },
+    ],
+  },
   { title: 'Verlauf', items: [] },
 ];
 
 // "+ Neu"-Menü
 const quickCreate = [
+  { label: 'Aufgabe', href: '/aufgaben/neu' },
+  { label: 'Risiko', href: '/raid/neu?typ=risk' },
+  { label: 'Issue', href: '/raid/neu?typ=issue' },
+  { label: 'Entscheidung', href: '/entscheidungen/neu' },
   { label: 'Stakeholder', href: '/stakeholder/neu' },
   { label: 'Arbeitspaket', href: '/arbeitspakete/neu' },
   { label: 'Meilenstein', href: '/meilensteine/neu' },

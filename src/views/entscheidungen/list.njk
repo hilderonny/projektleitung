@@ -1,0 +1,39 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Steuerung</div>
+    <h1>Entscheidungslog</h1>
+    <p>Warum haben wir das so gemacht? Hier steht die Antwort, auch wenn die Entscheidung nur mündlich fiel.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/entscheidungen/neu">{{ ui.icon('plus') }}Neue Entscheidung</a></div>
+</div>
+
+{{ ui.tabs([
+  {href: '/entscheidungen', label: 'Offen (' ~ counts.offen ~ ')', key: 'offen'},
+  {href: '/entscheidungen?ansicht=getroffen', label: 'Getroffen (' ~ counts.getroffen ~ ')', key: 'getroffen'},
+  {href: '/entscheidungen?ansicht=ersetzt', label: 'Verworfen / überholt (' ~ counts.ersetzt ~ ')', key: 'ersetzt'},
+  {href: '/entscheidungen?ansicht=alle', label: 'Alle (' ~ counts.alle ~ ')', key: 'alle'}
+], query.ansicht) }}
+
+{% call ui.help('Was gehört ins Entscheidungslog?') %}
+<p>Jede Entscheidung mit Auswirkung auf <strong>Architektur, Umfang, Termin, Budget oder Sicherheit</strong>, auch wenn sie nur mündlich fiel. Eine offene Entscheidung („vorgeschlagen“) braucht einen <strong>Entscheider</strong> und eine <strong>Frist</strong>. Das Dashboard weist auf Entscheidungen hin, die in den nächsten 7 Tagen oder schon überfällig sind.</p>
+<p>Wird eine Entscheidung später ersetzt, setze sie auf „überholt“ und nenne die neue Entscheidung. Aus einer Entscheidung folgen oft Aufgaben: Auf der Detailseite legst du sie direkt an.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/entscheidungen" class="filters" data-autosubmit>
+    <input type="hidden" name="ansicht" value="{{ query.ansicht }}">
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Frage, Entscheidung …"></div>
+    <div class="field"><label for="f-faellig">Frist</label>
+      <select id="f-faellig" name="faellig"><option value="">alle</option><option value="1"{% if query.faellig == '1' %} selected{% endif %}>fällig (7 Tage) oder überfällig</option></select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.faellig or query.archiv %}<a class="btn btn-quiet" href="/entscheidungen?ansicht={{ query.ansicht }}">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="decision-table">{% include "entscheidungen/_table.njk" %}</div>
+</div>
+{% endblock %}

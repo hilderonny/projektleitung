@@ -1,0 +1,60 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/entscheidungen">Entscheidungen</a> › {% if item %}<a href="/entscheidungen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neue Entscheidung{% endif %}</h1>
+    {% if not item %}<p>Stelle die Frage, nenne Optionen und Empfehlung, und lege Entscheider und Frist fest.</p>{% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Frage und Optionen</h2>
+    <div class="form-grid">
+      {{ ui.field('title', 'Frage / Entscheidung', values, errors, required=true, cls='col-12') }}
+      {{ ui.field('context', 'Ausgangslage', values, errors, type='textarea', rows=3, cls='col-12', hint='Zwei bis drei Sätze.') }}
+      {{ ui.field('options', 'Optionen', values, errors, type='textarea', rows=4, cls='col-12', hint='z. B. „A: … (Vorteile / Nachteile / Kosten)“, „B: …“.') }}
+      {{ ui.field('recommendation', 'Empfehlung', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {{ ui.field('decider_id', 'Entscheider', values, errors, type='select', options=personOptions, cls='col-4') }}
+      {{ ui.field('due_date', 'Entscheiden bis', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4') }}
+      {{ ui.field('consequence_if_late', 'Folge bei Verzug', values, errors, cls='col-12', hint='Was passiert, wenn nicht rechtzeitig entschieden wird?') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Beschluss</h2>
+    <p class="muted small">Ausfüllen, sobald entschieden wurde. Das Entscheidungsdatum wird bei „beschlossen“ automatisch auf heute gesetzt, wenn du nichts einträgst.</p>
+    <div class="form-grid">
+      {{ ui.field('decision', 'Entscheidung', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('rationale', 'Begründung', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('rejected', 'Verworfene Alternativen', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {{ ui.field('decided_on', 'Entschieden am', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('participants', 'Beteiligte', values, errors, cls='col-8') }}
+      {{ ui.field('source', 'Quelle', values, errors, cls='col-6', hint='Protokoll, Mail oder Ticket, z. B. „Protokoll 12.11.“') }}
+      {{ ui.field('impact', 'Auswirkungen', values, errors, cls='col-6', hint='z. B. „AP-2, AP-3, +2 PT“') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Überholt</h2>
+    <p class="muted small">Nur relevant, wenn der Status „überholt“ ist.</p>
+    <div class="form-grid">
+      {{ ui.field('superseded_by_id', 'Überholt durch', values, errors, type='select', options=supersedeOptions, cls='col-6') }}
+      {{ ui.field('supersede_reason', 'Grund', values, errors, cls='col-6') }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/entscheidungen/{{ item.id }}{% else %}/entscheidungen{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

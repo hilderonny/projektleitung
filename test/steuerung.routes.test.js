@@ -1,0 +1,426 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createClient } = require('./helpers');
+
+async function setup() {
+  const c = await createClient();
+  await c.post('/projekte', { name: 'Demo' });
+  return c;
+}
+const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
+const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+// htmx-Anfrage aus einer Liste heraus (Ziel und aktuelle URL wie im Browser)
+const htmx = (c, url, target, currentUrl, body = {}) =>
+  c.agent
+    .post(url)
+    .set('HX-Request', 'true')
+    .set('HX-Target', target)
+    .set('HX-Current-URL', `http://localhost:3000${currentUrl}`)
+    .type('form')
+    .send({ _csrf: c.token, ...body });
+
+test('alle Steuerungsseiten rendern (leer) und unbekannte IDs sind 404', async () => {
+  const c = await setup();
+  for (const url of [
+    '/aufgaben',
+    '/aufgaben?sicht=heute',
+    '/aufgaben?sicht=14tage',
+    '/aufgaben?sicht=blockiert',
+    '/aufgaben?sicht=verantwortlich',
+    '/aufgaben/neu',
+    '/raid',
+    '/raid?typ=assumption',
+    '/raid?typ=issue',
+    '/raid?typ=dependency',
+    '/raid/neu?typ=risk',
+    '/raid/neu?typ=assumption',
+    '/raid/neu?typ=issue',
+    '/raid/neu?typ=dependency',
+    '/entscheidungen',
+    '/entscheidungen?ansicht=getroffen',
+    '/entscheidungen?ansicht=alle',
+    '/entscheidungen/neu',
+  ]) {
+    const res = await c.get(url);
+    assert.equal(res.status, 200, url);
+  }
+  for (const url of ['/aufgaben/999', '/raid/999', '/entscheidungen/999'])
+    assert.equal((await c.get(url)).status, 404, url);
+  // Navigation zeigt die neuen Module
+  const home = await c.get('/');
+  assert.match(home.text, /href="\/aufgaben"/);
+  assert.match(home.text, /href="\/raid"/);
+  assert.match(home.text, /href="\/entscheidungen"/);
+});
+
+test('Schreibende Anfragen ohne CSRF-Token werden abgelehnt', async () => {
+  const c = await setup();
+  const res = await c.agent.post('/aufgaben/neu').type('form').send({ title: 'x' });
+  assert.equal(res.status, 403);
+  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM tasks').n, 0);
+});
+
+test('Aufgaben: anlegen, validieren, bearbeiten, Status inline, archivieren', async () => {
+  const c = await setup();
+  const bad = await c.post('/aufgaben/neu', { title: '' });
+  assert.equal(bad.status, 422);
+  assert.match(bad.text, /Die Aufgabe ist ein Pflichtfeld/);
+  assert.equal((await c.post('/aufgaben/neu', { title: 'x', due_date: '31.12.2026' })).status, 422);
+  assert.equal((await c.post('/aufgaben/neu', { title: 'x', status: 'quatsch' })).status, 422);
+
+  const ok = await c.post('/aufgaben/neu', {
+    title: 'Freigabe beantragen',
+    outcome: 'Antrag liegt vor',
+    due_date: '2020-01-01',
+  });
+  assert.equal(ok.status, 302);
+  const t = one(c, 'SELECT * FROM tasks');
+  assert.equal(t.code, 'T-001');
+  const detail = await c.get(`/aufgaben/${t.id}`);
+  assert.match(detail.text, /Freigabe beantragen/);
+  assert.match(detail.text, /überfällig/);
+  assert.match(detail.text, /Kein Verantwortlicher/);
+
+  // Fehler beim Bearbeiten erhalten die Eingabe
+  const badEdit = await c.post(`/aufgaben/${t.id}/bearbeiten`, {
+    title: 'Neu',
+    due_date: 'kaputt',
+  });
+  assert.equal(badEdit.status, 422);
+  assert.match(badEdit.text, /value="Neu"/);
+  assert.equal(
+    (
+      await c.post(`/aufgaben/${t.id}/bearbeiten`, {
+        title: 'Freigabe v2',
+        status: 'in Arbeit',
+        due_date: '2020-01-01',
+      })
+    ).status,
+    302,
+  );
+  assert.equal(one(c, 'SELECT title, status FROM tasks').status, 'in Arbeit');
+  assert.ok(
+    all(c, "SELECT * FROM change_log WHERE entity_type = 'task'").some(
+      (h) => h.field === 'Aufgabe' && h.new_value === 'Freigabe v2',
+    ),
+  );
+
+  // Inline-Statuswechsel rendert die Liste neu und behält den Filter aus der URL
+  const inline = await htmx(c, `/aufgaben/${t.id}/status`, 'task-table', '/aufgaben?sicht=heute', {
+    status: 'blockiert',
+  });
+  assert.equal(inline.status, 200);
+  assert.match(inline.text, /Freigabe v2/);
+  assert.doesNotMatch(inline.text, /<html/);
+  assert.equal(one(c, 'SELECT status FROM tasks').status, 'blockiert');
+  const detailSwap = await htmx(
+    c,
+    `/aufgaben/${t.id}/status`,
+    'task-status-slot',
+    `/aufgaben/${t.id}`,
+    {
+      status: 'erledigt',
+    },
+  );
+  assert.equal(detailSwap.status, 204);
+  assert.equal(detailSwap.headers['hx-refresh'], 'true');
+  assert.equal((await c.post(`/aufgaben/${t.id}/status`, { status: 'x' })).status, 404);
+
+  // Archiv: aus der Liste verschwunden, im Archiv sichtbar, wiederherstellbar
+  await c.post(`/aufgaben/${t.id}/archivieren`);
+  assert.doesNotMatch((await c.get('/aufgaben')).text, /Freigabe v2/);
+  assert.match((await c.get('/aufgaben?archiv=1')).text, /Freigabe v2/);
+  await c.post(`/aufgaben/${t.id}/wiederherstellen`);
+  assert.equal(one(c, 'SELECT archived_at FROM tasks').archived_at, null);
+});
+
+test('Aufgaben: Sichten filtern, Sortierung und Gruppierung in der URL', async () => {
+  const c = await setup();
+  await c.post('/stakeholder/neu', { name: 'Anna' });
+  const mk = (title, due, extra = {}) =>
+    c.post('/aufgaben/neu', { title, due_date: due, ...extra });
+  await mk('Alt', '2020-01-01', { responsible_id: '1' });
+  await mk('Ferne Zukunft', '2099-01-01');
+  await mk('Blockiert', '2099-02-01', { status: 'blockiert' });
+  const heute = (await c.get('/aufgaben?sicht=heute')).text;
+  assert.match(heute, /Alt/);
+  assert.doesNotMatch(heute, /Ferne Zukunft/);
+  assert.match((await c.get('/aufgaben?sicht=blockiert')).text, /Blockiert/);
+  const grouped = (await c.get('/aufgaben?sicht=verantwortlich')).text;
+  assert.match(grouped, /Ohne Verantwortlichen/);
+  assert.match(grouped, /Anna/);
+  const sorted = (await c.get('/aufgaben?sort=title&dir=desc')).text;
+  const pos = (id) => sorted.indexOf(`href="/aufgaben/${id}"`);
+  assert.ok(pos(2) < pos(3) && pos(3) < pos(1), 'Titel absteigend: Ferne, Blockiert, Alt');
+  assert.match((await c.get('/aufgaben?verantwortlich=1')).text, /Alt/);
+  assert.doesNotMatch((await c.get('/aufgaben?verantwortlich=1')).text, /Ferne Zukunft/);
+  // Sortier- und Filterwerte außerhalb der Whitelist werden ignoriert
+  assert.equal((await c.get('/aufgaben?sort=;drop&dir=x&status=y&sicht=z')).status, 200);
+});
+
+test('RAID: Risiko anlegen, Risikowert, Klasse, Eskalation, geprüft, Umwandlung', async () => {
+  const c = await setup();
+  const bad = await c.post('/raid/neu', { type: 'risk', title: 'x', probability: '7' });
+  assert.equal(bad.status, 422);
+  assert.equal((await c.post('/raid/neu', { type: 'risk', title: '' })).status, 422);
+  assert.equal((await c.post('/raid/neu', { type: 'fehler', title: 'x' })).status, 422);
+  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM raid_items').n, 0);
+
+  const res = await c.post('/raid/neu', {
+    type: 'risk',
+    title: 'Zulieferer liefert verspätet → Client verzögert sich → M-05 gefährdet',
+    category: 'Zulieferer',
+    probability: '3',
+    impact: '3',
+  });
+  assert.equal(res.status, 302);
+  const r = one(c, 'SELECT * FROM raid_items');
+  assert.equal(r.code, 'R-001');
+  assert.equal(res.headers.location, `/raid/${r.id}`);
+
+  const list = (await c.get('/raid?typ=risk')).text;
+  assert.match(list, /hoch \(9\)/);
+  assert.match(list, /Eskalation an Auftraggeber prüfen/);
+  assert.match(list, /Risiko ohne Maßnahme|1 Hinweis|Hinweise/);
+  assert.match(
+    (await c.get('/raid?typ=risk&klasse=niedrig')).text,
+    /Keine Einträge für diese Auswahl/,
+  );
+  assert.match((await c.get('/raid?typ=risk&klasse=hoch')).text, /R-001/);
+  const detail = (await c.get(`/raid/${r.id}`)).text;
+  assert.match(detail, /W 3 × A 3/);
+  assert.match(detail, /Aufgabe dazu anlegen/);
+
+  // Veraltet: Anlagedatum vor 20 Tagen
+  c.db.prepare("UPDATE raid_items SET created_at = datetime('now', '-20 days')").run();
+  const stale = (await c.get('/raid?typ=risk&stale=1')).text;
+  assert.match(stale, /ungeprüft/);
+  const reviewed = await htmx(c, `/raid/${r.id}/geprueft`, 'raid-table', '/raid?typ=risk&stale=1');
+  assert.equal(reviewed.status, 200);
+  assert.doesNotMatch(reviewed.text, /ungeprüft/);
+  assert.ok(one(c, 'SELECT last_reviewed FROM raid_items').last_reviewed);
+
+  // Inline-Status "eingetreten" zeigt den Umwandeln-Knopf, Umwandlung ist idempotent
+  const inline = await htmx(c, `/raid/${r.id}/status`, 'raid-table', '/raid?typ=risk', {
+    status: 'eingetreten',
+  });
+  assert.match(inline.text, /In Issue umwandeln/);
+  const conv = await c.post(`/raid/${r.id}/umwandeln`);
+  assert.equal(conv.status, 302);
+  const issue = one(c, "SELECT * FROM raid_items WHERE type = 'issue'");
+  assert.equal(issue.code, 'I-001');
+  assert.equal(conv.headers.location, `/raid/${issue.id}`);
+  assert.match((await c.get(conv.headers.location)).text, /Entstanden aus[\s\S]*R-001/);
+  assert.match((await c.get(`/raid/${r.id}`)).text, /Umgewandelt in Issue[\s\S]*I-001/);
+  await c.post(`/raid/${r.id}/umwandeln`);
+  assert.equal(one(c, "SELECT COUNT(*) AS n FROM raid_items WHERE type = 'issue'").n, 1);
+  // Issues lassen sich nicht umwandeln
+  assert.equal((await c.post(`/raid/${issue.id}/umwandeln`)).status, 404);
+});
+
+test('RAID: Annahme, Issue und Abhängigkeit mit typspezifischen Feldern', async () => {
+  const c = await setup();
+  assert.equal(
+    (
+      await c.post('/raid/neu', {
+        type: 'assumption',
+        title: 'Testumgebung steht bereit',
+        basis: 'Aussage IT-Betrieb',
+        status: 'offen',
+      })
+    ).status,
+    422,
+    'Status passt nicht zum Typ',
+  );
+  assert.equal(
+    (await c.post('/raid/neu', { type: 'assumption', title: 'Testumgebung', basis: 'IT' })).status,
+    302,
+  );
+  const dep = await c.post('/raid/neu', {
+    type: 'dependency',
+    title: 'Netzwerkfreischaltung',
+    direction: 'Netzwerkteam → Projekt',
+    due_date: '2020-01-01',
+  });
+  assert.equal(dep.status, 302);
+  assert.equal(
+    (await c.post('/raid/neu', { type: 'dependency', title: 'x', ampel_override: 'gelb' })).status,
+    422,
+  );
+  assert.equal(
+    (
+      await c.post('/raid/neu', {
+        type: 'issue',
+        title: 'Server down',
+        priority: 'hoch',
+        escalate: '1',
+      })
+    ).status,
+    302,
+  );
+  const codes = all(c, 'SELECT code FROM raid_items ORDER BY id').map((r) => r.code);
+  assert.deepEqual(codes, ['A-001', 'D-001', 'I-001']);
+
+  const deps = (await c.get('/raid?typ=dependency')).text;
+  assert.match(deps, /Netzwerkteam → Projekt/);
+  assert.match(deps, /Plan verfehlt/); // Bedarfstermin überschritten -> rot
+  assert.match(deps, /überfällig/);
+  assert.match((await c.get('/raid?typ=issue')).text, /Eskalation nötig/);
+  assert.match((await c.get('/raid?typ=assumption')).text, /Testumgebung/);
+
+  // Schließen setzt closed_on, geschlossene verschwinden aus der Standardliste
+  const issue = one(c, "SELECT id FROM raid_items WHERE type = 'issue'");
+  await c.post(`/raid/${issue.id}/status`, { status: 'geschlossen' });
+  assert.ok(one(c, 'SELECT closed_on FROM raid_items WHERE id = ?', issue.id).closed_on);
+  assert.doesNotMatch((await c.get('/raid?typ=issue')).text, /Server down/);
+  assert.match((await c.get('/raid?typ=issue&status=alle')).text, /Server down/);
+  // Typ lässt sich beim Bearbeiten nicht ändern
+  await c.post(`/raid/${issue.id}/bearbeiten`, { type: 'risk', title: 'Server down 2' });
+  assert.equal(one(c, 'SELECT type, title FROM raid_items WHERE id = ?', issue.id).type, 'issue');
+  // Archivieren
+  await c.post(`/raid/${issue.id}/archivieren`);
+  assert.match((await c.get('/raid?typ=issue&archiv=1')).text, /Server down 2/);
+});
+
+test('Entscheidungen: Frist-Hinweis, Beschluss, überholt durch, Verknüpfung zur Aufgabe', async () => {
+  const c = await setup();
+  assert.equal((await c.post('/entscheidungen/neu', { title: '' })).status, 422);
+  await c.post('/entscheidungen/neu', {
+    title: 'SSO oder eigene Benutzerverwaltung?',
+    due_date: '2020-01-01',
+  });
+  await c.post('/entscheidungen/neu', { title: 'Datenbank wählen' });
+  const e1 = one(c, "SELECT * FROM decisions WHERE code = 'E-001'");
+  const e2 = one(c, "SELECT * FROM decisions WHERE code = 'E-002'");
+  const open = (await c.get('/entscheidungen')).text;
+  assert.match(open, /Tage überfällig/);
+  assert.match(open, /Entscheidung ohne Frist/);
+  assert.match((await c.get('/entscheidungen?faellig=1')).text, /SSO oder eigene/);
+  assert.doesNotMatch((await c.get('/entscheidungen?faellig=1')).text, /Datenbank wählen/);
+
+  // Inline "beschlossen" setzt das Datum
+  await htmx(c, `/entscheidungen/${e1.id}/status`, 'decision-table', '/entscheidungen', {
+    status: 'beschlossen',
+  });
+  assert.ok(one(c, 'SELECT decided_on FROM decisions WHERE id = ?', e1.id).decided_on);
+  assert.doesNotMatch((await c.get('/entscheidungen')).text, /SSO oder eigene/);
+  assert.match((await c.get('/entscheidungen?ansicht=getroffen')).text, /SSO oder eigene/);
+
+  // überholt durch: ungültige und gültige Auswahl
+  const selfRef = await c.post(`/entscheidungen/${e1.id}/bearbeiten`, {
+    title: 'SSO',
+    status: 'überholt',
+    superseded_by_id: String(e1.id),
+  });
+  assert.equal(selfRef.status, 422);
+  assert.match(selfRef.text, /nicht selbst ersetzen/);
+  const ok = await c.post(`/entscheidungen/${e1.id}/bearbeiten`, {
+    title: 'SSO',
+    status: 'überholt',
+    superseded_by_id: String(e2.id),
+    supersede_reason: 'Neue Sicherheitsvorgabe',
+  });
+  assert.equal(ok.status, 302);
+  const detail = (await c.get(`/entscheidungen/${e1.id}`)).text;
+  assert.match(detail, /Überholt durch[\s\S]*E-002/);
+  assert.match((await c.get(`/entscheidungen/${e2.id}`)).text, /Ersetzt[\s\S]*E-001/);
+
+  // Aufgabe aus Entscheidung: Verknüpfung entsteht, beide Seiten zeigen sie
+  const form = await c.get(`/aufgaben/neu?von=decision:${e2.id}`);
+  assert.match(form.text, /wird mit[\s\S]*E-002/);
+  const created = await c.post('/aufgaben/neu', {
+    title: 'Datenbank vergleichen',
+    von: `decision:${e2.id}`,
+  });
+  assert.equal(created.status, 302);
+  assert.match((await c.get(created.headers.location)).text, /Verknüpft mit[\s\S]*E-002/);
+  assert.match((await c.get(`/entscheidungen/${e2.id}`)).text, /Erwähnt in[\s\S]*T-001/);
+  // Unbekannte Quelle wird ignoriert, nichts bricht
+  assert.equal((await c.get('/aufgaben/neu?von=raid_item:999')).status, 200);
+  assert.equal((await c.get('/aufgaben/neu?von=quatsch')).status, 200);
+});
+
+test('Verknüpfungen: setzen, Fehler, entfernen, sichere Rücksprungziele', async () => {
+  const c = await setup();
+  await c.post('/aufgaben/neu', { title: 'Aufgabe A' });
+  await c.post('/raid/neu', { type: 'risk', title: 'Siehe AP-9 und T-001' });
+  const t = one(c, 'SELECT id FROM tasks');
+  const r = one(c, 'SELECT id FROM raid_items');
+
+  const back = `/aufgaben/${t.id}`;
+  const link = await c.post('/verknuepfungen', {
+    from_type: 'task',
+    from_id: String(t.id),
+    code: 'r-001',
+    back,
+  });
+  assert.equal(link.status, 302);
+  assert.equal(link.headers.location, `${back}#verknuepfungen`);
+  assert.match((await c.get(back)).text, /R-001/);
+  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM links').n, 1);
+  // "Erwähnt in" auf der Risikoseite: Gegenrichtung und Text "T-001"
+  const risk = (await c.get(`/raid/${r.id}`)).text;
+  assert.match(risk, /Erwähnt in[\s\S]*T-001/);
+
+  // Fehler: doppelt, unbekannt, Selbstverweis, unbekannter Typ
+  await c.post('/verknuepfungen', {
+    from_type: 'task',
+    from_id: String(t.id),
+    code: 'R-001',
+    back,
+  });
+  await c.post('/verknuepfungen', { from_type: 'task', from_id: String(t.id), code: 'Q-77', back });
+  await c.post('/verknuepfungen', {
+    from_type: 'task',
+    from_id: String(t.id),
+    code: 'T-001',
+    back,
+  });
+  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM links').n, 1);
+  assert.equal(
+    (await c.post('/verknuepfungen', { from_type: 'users', from_id: '1', code: 'R-001' })).status,
+    404,
+  );
+
+  // Kein Open Redirect
+  const evil = await c.post('/verknuepfungen', {
+    from_type: 'task',
+    from_id: String(t.id),
+    code: 'R-001',
+    back: '//evil.example/x',
+  });
+  assert.equal(evil.headers.location, '/#verknuepfungen');
+  const evil2 = await c.post('/verknuepfungen', {
+    from_type: 'task',
+    from_id: String(t.id),
+    code: 'R-001',
+    back: 'https://evil.example',
+  });
+  assert.equal(evil2.headers.location, '/#verknuepfungen');
+
+  // Entfernen
+  const l = one(c, 'SELECT id FROM links');
+  assert.equal((await c.post(`/verknuepfungen/${l.id}/entfernen`, { back })).status, 302);
+  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM links').n, 0);
+  assert.equal((await c.post(`/verknuepfungen/${l.id}/entfernen`, { back })).status, 404);
+
+  // Auch die M2-Seiten zeigen die Verknüpfungen (Arbeitspaket "Erwähnt in")
+  await c.post('/arbeitspakete/neu', { title: 'Server', status: 'offen', progress: '0' });
+  await c.post('/raid/neu', { type: 'risk', title: 'Betrifft AP-1' });
+  const wp = one(c, 'SELECT id FROM work_packages');
+  assert.match((await c.get(`/arbeitspakete/${wp.id}`)).text, /Erwähnt in[\s\S]*R-002/);
+});
+
+test('Mehrere Projekte: Daten und Zähler sind getrennt', async () => {
+  const c = await setup();
+  await c.post('/aufgaben/neu', { title: 'Nur in Demo' });
+  await c.post('/projekte', { name: 'Zweites' });
+  const p2 = one(c, "SELECT id FROM projects WHERE name = 'Zweites'");
+  await c.post(`/projekte/${p2.id}/wechseln`);
+  assert.doesNotMatch((await c.get('/aufgaben')).text, /Nur in Demo/);
+  await c.post('/aufgaben/neu', { title: 'Nur im Zweiten' });
+  assert.equal(one(c, 'SELECT code FROM tasks WHERE project_id = ?', p2.id).code, 'T-001');
+  const first = one(c, "SELECT id FROM tasks WHERE title = 'Nur in Demo'");
+  assert.equal((await c.get(`/aufgaben/${first.id}`)).status, 404);
+});

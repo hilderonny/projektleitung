@@ -1,0 +1,40 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/aufgaben">Aufgaben</a> › {{ item.code }}</div>
+    <h1><span class="code">{{ item.code }}</span> {{ item.title }} {% if item.archived_at %}{{ ui.badge('muted', 'archive', 'archiviert') }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if item.archived_at %}
+    {{ ui.post_btn('/aufgaben/' ~ item.id ~ '/wiederherstellen', 'Wiederherstellen') }}
+    {% else %}
+    {{ ui.confirm_btn('/aufgaben/' ~ item.id ~ '/archivieren', 'Aufgabe „' ~ item.code ~ ' ' ~ item.title ~ '“ archivieren? Sie lässt sich jederzeit wiederherstellen.') }}
+    <a class="btn btn-primary" href="/aufgaben/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    {% endif %}
+  </div>
+</div>
+
+{{ ui.hints(item.hints) }}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Stand</h2>
+    <dl class="kv">
+      <dt>Status</dt><dd>{% if item.archived_at %}{{ ui.status(item.status) }}{% else %}<span id="task-status-slot">{{ ui.status_select('/aufgaben/' ~ item.id ~ '/status', item.status, statusOptions, '#task-status-slot', 'Status ändern') }}</span>{% endif %}</dd>
+      <dt>Verantwortlich</dt><dd>{{ item.responsible or '–' }}</dd>
+      <dt>Fällig am</dt><dd>{{ (item.due_date | datum) or '–' }} {{ ui.overdue_badge(item.overdue) }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Erwartetes Ergebnis</h2>
+    {% if item.outcome %}<p class="prewrap">{{ item.outcome }}</p>{% else %}<p class="muted">Noch nicht beschrieben. Woran erkennt man, dass die Aufgabe erledigt ist?</p>{% endif %}
+    {% if item.notes %}<h3 class="card-sub">Notizen</h3><p class="prewrap">{{ item.notes }}</p>{% endif %}
+  </div>
+</div>
+
+{% set readonly = item.archived_at %}
+{% include "partials/_refs.njk" %}
+{% include "partials/_history.njk" %}
+{% endblock %}

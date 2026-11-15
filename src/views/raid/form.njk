@@ -1,0 +1,88 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/raid?typ={{ type }}">RAID-Log</a> › {% if item %}<a href="/raid/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu: {{ cfg.label }}{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neu: {{ cfg.label }}{% endif %}</h1>
+    {% if not item %}
+    <p>{% if type == 'risk' %}Beschreibe die Kette Ursache → Ereignis → Folge und bewerte Wahrscheinlichkeit und Auswirkung.
+    {% elif type == 'assumption' %}Was hältst du für wahr, ohne es abgesichert zu haben? Und was passiert, wenn es falsch ist?
+    {% elif type == 'issue' %}Was ist jetzt ein Problem? Kein „könnte“, sondern „ist“.
+    {% else %}Was brauchst du von jemand anderem (oder er von dir), und bis wann?{% endif %}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <input type="hidden" name="type" value="{{ type }}">
+  <div class="card">
+    <h2>{{ cfg.label }}</h2>
+    <div class="form-grid">
+      {{ ui.field('title', 'Beschreibung', values, errors, required=true, cls='col-12', hint='Risiko: Ursache → Ereignis → Folge.' if type == 'risk' else '') }}
+
+      {% if type == 'risk' %}
+      {{ ui.field('category', 'Kategorie', values, errors, type='select', options=categoryOptions, cls='col-4') }}
+      {{ ui.field('probability', 'Wahrscheinlichkeit (W)', values, errors, type='select', options=scaleOptions, cls='col-4', hint='1: unter 20 % · 2: bis 50 % · 3: bis 80 % · 4: über 80 %') }}
+      {{ ui.field('impact', 'Auswirkung (A)', values, errors, type='select', options=scaleOptions, cls='col-4', hint='1: kaum spürbar · 2: einzelne Pakete · 3: Meilenstein · 4: Gesamttermin/Budget/Ziel') }}
+      {{ ui.field('measure', 'Maßnahme (vorbeugend / Notfall)', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {% endif %}
+
+      {% if type == 'assumption' %}
+      {{ ui.field('basis', 'Grundlage', values, errors, cls='col-12', hint='Woher stammt die Annahme? z. B. „Aussage IT-Betrieb“.') }}
+      {{ ui.field('consequence', 'Konsequenz, wenn falsch', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {% endif %}
+
+      {% if type == 'issue' %}
+      {{ ui.field('consequence', 'Auswirkung', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {{ ui.field('measure', 'Maßnahme', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('priority', 'Priorität', values, errors, type='select', options=priorityOptions, cls='col-4') }}
+      <div class="field col-8"><label for="f-escalate">Eskalation</label>
+        <label class="check-line"><input id="f-escalate" type="checkbox" name="escalate" value="1"{% if values.escalate == 1 or values.escalate == '1' or values.escalate == 'on' %} checked{% endif %}> Eskalation an den Auftraggeber nötig</label></div>
+      {% endif %}
+
+      {% if type == 'dependency' %}
+      {{ ui.field('direction', 'Von → An', values, errors, cls='col-6', hint='z. B. „Netzwerkteam → Projekt“ oder „L-01 → AP-4“.') }}
+      {{ ui.field('contact', 'Kontaktperson', values, errors, cls='col-6') }}
+      {{ ui.field('promised_date', 'Zugesagt bis', values, errors, type='date', cls='col-4') }}
+      {% endif %}
+
+      {{ ui.field('responsible_id', 'Verantwortlich', values, errors, type='select', options=personOptions, cls='col-4') }}
+      {{ ui.field('due_date', cfg.dueLabel, values, errors, type='date', cls='col-4') }}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4') }}
+      {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12') }}
+    </div>
+  </div>
+
+  {% if item %}
+  <div class="card">
+    <h2>Pflege</h2>
+    <div class="form-grid">
+      {{ ui.field('last_reviewed', 'Zuletzt geprüft', values, errors, type='date', cls='col-4', hint='Nach 14 Tagen ohne Prüfung erscheint eine Warnung.') }}
+      {{ ui.field('result', 'Ergebnis / Abschluss', values, errors, cls='col-8', hint='Wird beim Schließen im Archiv angezeigt.') }}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if type == 'dependency' %}
+  <div class="card">
+    <h2>Ampel</h2>
+    <p class="muted small">Die Ampel wird aus Bedarfstermin und Zusage berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
+    <div class="form-grid">
+      {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
+      {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/raid/{{ item.id }}{% else %}/raid?typ={{ type }}{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}
