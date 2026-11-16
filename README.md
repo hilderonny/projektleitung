@@ -22,6 +22,16 @@ npm start
 
 Danach im Browser `http://127.0.0.1:3000` öffnen. Beim ersten Start legst du dein Projekt an. Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
 
+### Start per Doppelklick (Windows)
+
+Alternativ startet `start.vbs` die Anwendung wie eine Desktop-App, ohne Konsolenfenster (nach `npm install`):
+
+1. `start.vbs` doppelklicken. Es ruft `AppStarten.ps1` unsichtbar auf.
+2. Das Skript startet den Server (`node src\server.js`) im Hintergrund und öffnet nach 2 Sekunden Microsoft Edge im App-Modus (ohne Adressleiste) auf `http://127.0.0.1:3000`. Dafür nutzt Edge ein eigenes, temporäres Profil unter `%TEMP%\EdgeNodeAppProfile`.
+3. Schließt du das Edge-Fenster, beendet das Skript den Server automatisch.
+
+Hinweise: Node.js und Edge müssen installiert sein. Der Port ist fest `3000`; bei abweichendem `PORT` muss `AppStarten.ps1` angepasst werden. Der Server wird beim Schließen hart beendet.
+
 Zum Ausprobieren mit Beispieldaten:
 
 ```
