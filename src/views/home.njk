@@ -151,7 +151,7 @@
       <thead><tr><th scope="col">ID</th><th scope="col">Titel</th><th scope="col">Status</th><th scope="col">Auswirkung</th></tr></thead>
       <tbody>{% for c in dash.changes.rows %}
       <tr><td class="code"><a href="/aenderungen/{{ c.id }}">{{ c.code }}</a></td><td>{{ c.title }}{% if c.tolerance.exceeds %}<div class="small"><strong>Über der Toleranz:</strong> Auftraggeber entscheidet</div>{% endif %}</td><td>{{ ui.status(c.status) }}</td>
-        <td class="small">{{ ui.signed(c.effort_pt, ' PT') }} · {{ ui.signed(c.cost_eur, ' €') }} · {{ ui.signed(c.shift_days, ' Tage') }}</td></tr>
+        <td class="small">{% if c.effort_pt === none and c.cost_eur === none and c.shift_days === none %}<span class="muted">noch nicht bewertet</span>{% else %}{{ ui.signed(c.effort_pt, ' PT') }} · {{ ui.signed(c.cost_eur, ' €') }} · {{ ui.signed(c.shift_days, ' Tage') }}{% endif %}</td></tr>
       {% endfor %}</tbody>
     </table></div>
     {% else %}

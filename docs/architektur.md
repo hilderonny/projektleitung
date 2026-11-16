@@ -7,7 +7,8 @@
 | M2 Stammdaten/Planung | fertig |
 | M3 Steuerung | fertig |
 | M4 Verlauf und Berichte | fertig (Etappen: node:sqlite · Besprechungen, Tagebuch, Abnahmen · Lessons, Kommunikationsplan, Glossar) |
-| M5–M6 | offen |
+| M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
+| M6 | offen |
 
 ## Verzeichnisstruktur
 ```
@@ -43,7 +44,7 @@ Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated
 | Planung | `stakeholders`, `stakeholder_contacts`, `expectations`, `work_packages`, `wp_checklist` (Lieferobjekte + Abnahmekriterien, Spalte `kind`), `wp_dependencies`, `raci_columns`, `raci_cells`, `milestones`, `milestone_history` | 2 |
 | Steuerung | `tasks`, `raid_items` (type = risk/assumption/issue/dependency), `decisions` (Migration 004) · `change_requests`, `suppliers`, `supplier_checklist`, `deliveries`, `defects`, `interfaces`, `interface_questions` (Migration 005) | 3 |
 | Verlauf | `meetings`, `meeting_attendees`, `diary_entries`, `diary_additions`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` (Migration 006) | 4 |
-| Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` | 5 |
+| Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` (Migration 007) | 5 |
 | Suche | `search_index` (FTS5, virtuell) | 6 |
 
 `links(project_id, from_type, from_id, to_type, to_id)` bildet allgemeine Verknüpfungen ab („Verknüpft mit“); „Erwähnt in“ ergibt sich aus der Umkehrabfrage plus Textverweisen auf IDs (`R-007` im Freitext).
@@ -82,6 +83,22 @@ erDiagram
 | CSP `script-src 'self'`, `style-src 'self'` | Vorgabe „keine Inline-Skripte“; htmx mit `includeIndicatorStyles:false`, `allowEval:false` |
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
+
+## Routen (M5)
+`/` Dashboard (Projektampel mit Trend, Karten, Heads-up, Sicherungshinweis) · `/ampel/:dim` (gesamt, termine, budget, umfang, ressourcen, zulieferer) mit `POST …/ueberschreiben|aufheben` · `/luecken` (`?modul`, `?q`) · `/statusberichte` (`?q`, `?ampel`, `?aktuell=1`, `?archiv=1`, Sortierung), `/statusberichte/neu` (`?basis=ID` = neue Version), `/statusberichte/:id`, `/:id/druck`, `POST /:id/archivieren|wiederherstellen` (kein Bearbeiten) · `/review`, `POST /review/start`, `POST /review/:id/punkt|abschliessen`, `GET /review/:id`; der Abschluss leitet auf `/tagebuch/neu?art=woche&review=ID` · `/einarbeitung` mit `/einarbeitung/uebergabe/neu|:id/bearbeiten|archivieren|wiederherstellen` und `/einarbeitung/zugaenge/…` · `/heads-up` (`?ansicht`, `POST /:id/erledigt|bearbeiten|archivieren|wiederherstellen`). `npm run backup` sichert nach `BACKUP_DIR`.
+
+## M5-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| Eine Migration `007_cockpit.sql` mit allen sechs Tabellen. `status_overrides` nutzt `ended_at` statt `archived_at` (aufgehobene bleiben als Verlauf, je Dimension höchstens eine aktive per Partial-Unique-Index). `status_reports.snapshot` (JSON) friert den Datenstand ein, ein Datenbank-Trigger verbietet jede Änderung außer `archived_at` | Gespeicherte Berichte sind unveränderlich, auch gegen Programmierfehler abgesichert |
+| Ampelregeln rein in `status.js` (`termineAmpel`, `budgetAmpel`, `umfangAmpel`, `ressourcenAmpel`, `zuliefererAmpel`, `overallAmpel`, `applyOverride`, `ampelTrend`); `services/cockpit.js` sammelt nur die Signale aus den Modulen | Regeln testbar mit festem „heute“ |
+| Trend vergleicht mit dem neueren von: letztem gespeicherten Statusbericht, letzter abgeschlossener Review (Ampel-Snapshot) | Handbuch: Trend gegenüber letzter Woche |
+| `services/gaps.js` ruft die `listItems` der Module auf und sammelt deren `hints` (plus veraltete RAID-Prüfung, Lieferungs-Nachfrage, fehlende Wochenrückblicke, fällige Berichte, Review/Backup) | Keine neue Fachlogik, jeder Eintrag verlinkt aufs Objekt |
+| Statusbericht `SB-001`: Korrektur = neuer Bericht mit `previous_id` und Version+1; der Datenstand wird beim Speichern serverseitig erzeugt; der Vergleichsstand für „Veränderung seit letztem Bericht“ bleibt bei Korrekturen der des Originals. Druckansicht = eigene Route mit schlankem Layout (`layout-print.njk`) und `@media print` | Nachweisbarkeit, kein Inline-CSS |
+| Review-Assistent: ein offener Durchlauf je Projekt; der Abschluss speichert Datum, Ampel-Snapshot und Tagebuch-Entwurf (`review_runs.draft`), das Tagebuchformular wird per `?review=ID` vorbelegt | Entwurf bleibt editierbar; das Tagebuch bleibt append-only |
+| Einarbeitung: Übersicht wird zur Laufzeit aus den Modulen zusammengestellt, gespeichert werden nur Übergabeprotokoll (`handover`) und Fundorte (`access_notes`). `lib/secrets.js` warnt bei passwortähnlichen Eingaben (Hinweis, keine Sperre, der Wert wird nie in der Meldung wiederholt) | Keine Passwörter speichern |
+| Backup per `VACUUM INTO` (`services/backup.js`, `scripts/backup.js`); das Dashboard liest das Datum aus dem Dateinamen in `BACKUP_DIR` | Konsistent auch bei laufender App |
+| `services/reviewlog.js` (nur `lastCompletedOn`) trennt Cockpit/Lücken vom Review-Service | Vermeidet zyklische Abhängigkeit |
 
 ## Routen (M4)
 `/besprechungen` (Sicht `?sicht=zu-versenden`, Filter Status/Regeltermin) · `/besprechungen/neu|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `GET|POST /besprechungen/:id/uebernehmen` (Protokoll → Aufgaben, Entscheidungen, RAID) · `/tagebuch` (`?art=tag|woche`, `?q`) · `/tagebuch/neu|:id` · `POST /tagebuch/:id/ergaenzen|archivieren|wiederherstellen` (kein Bearbeiten, kein Löschen) · `/abnahmen` (Filter Ergebnis/Meilenstein, `?gruppe=meilenstein`) · `/abnahmen/neu?meilenstein=ID|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `POST /abnahmen/:id/pruefung|kriterien|maengel`, `…/maengel/:iid/behoben`, `…/positionen/:iid/entfernen` · `/lessons` (`?art=lesson|retro`, `?gruppe=meilenstein`) mit den Register-Routen · `/kommunikation` → `/kommunikation/termine` (Regeltermine) · `/kommunikation/berichte` (+ `POST …/:id/versendet`) · `/kommunikation/stakeholder` (+ `GET|POST …/:sid`) · `/glossar` (`?q`, `?buchstabe`). Alle Register-Module haben zusätzlich `/neu`, `/:id`, `/:id/bearbeiten`, `/:id/archivieren`, `/:id/wiederherstellen`.

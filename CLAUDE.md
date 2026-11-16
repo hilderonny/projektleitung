@@ -13,7 +13,7 @@ npm start            # http://127.0.0.1:3000
 npm test             # node:test
 npm run lint         # eslint + prettier --check
 npm run format
-npm run backup       # (M6) konsistente DB-Sicherung
+npm run backup       # konsistente DB-Sicherung nach BACKUP_DIR
 npm run seed:demo    # (M6) Demo-Datenbank (data/demo.db)
 ```
 Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`), `BACKUP_DIR` (`./data/backups`), `LOG_DIR` (`./data/logs`).
@@ -35,11 +35,12 @@ Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`)
 - Lieferungs-IDs hängen am Lieferanten (`L-01.1`), Mängel heißen `MG-001`, Schnittstellenfragen `Q-001`.
 - M4-IDs: Besprechung `BP-001`, Tagebuch `TB-001`, Abnahme `AB-001`, Lessons `LL-001`, Glossar `G-001`, Regeltermin `RT-01`, Bericht `BR-01`.
 - Protokoll → Aufgaben/Entscheidungen/RAID nur über `services/meetings.js` (`createFromProtocol`, eine Transaktion, nutzt die Create-Funktionen der Zielmodule). Das Tagebuch hat bewusst keine Änderungsfunktion (nur `addAddition`, `archive` mit Begründung). Abnahmeergebnis → Meilensteinstatus über `status.milestoneStatusFor` + `milestones.setStatus`.
+- M5: Statusbericht `SB-001`. Ampelregeln (Dimensionen, Gesamt, Trend, Review-/Backup-Fälligkeit) stehen in `status.js`; `services/cockpit.js` sammelt die Signale, `services/gaps.js` die Hinweise der Module. Gespeicherte Statusberichte sind unveränderlich (kein Bearbeiten, DB-Trigger), Korrektur = neue Version. Keine Passwörter: Eingaben laufen durch `lib/secrets.js` (Warnung, keine Sperre).
 - Mehrere `mountRegister`-Aufrufe brauchen je einen eigenen Router (`router.param('id')` gilt je Router).
 
 ## Verzeichnisse
 Siehe `docs/architektur.md`. Annahmen: `docs/annahmen.md`.
 
 ## Stand / Meilensteine
-M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte ✔ · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
+M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte ✔ · M5 Cockpit ✔ · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
 Nicht bauen: Login, Markdown-Import/-Export, Docker, Cloud, Mail, Mehrbenutzer. Nicht pushen.
