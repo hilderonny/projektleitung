@@ -1,0 +1,72 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Überblick</div>
+    <h1>Wöchentliche Review</h1>
+    <p>Einmal pro Woche, 45–60 Minuten: Die Checkliste führt dich durch die Pflege des Projekts und zeigt dir bei jedem Punkt die aktuellen Zahlen.</p>
+  </div>
+</div>
+
+{% if state.state != 'ok' %}
+<div class="callout callout-warn" role="status">{{ ui.icon('clock') }}<span>{{ state.text }}. Zeit für die nächste Review.</span></div>
+{% else %}
+<div class="callout callout-ok" role="status">{{ ui.icon('check-circle') }}<span>{{ state.text }}.</span></div>
+{% endif %}
+
+{% call ui.help('Wozu die Review und wie gehe ich vor?') %}
+<p>Ein Projekt gerät selten an einem großen Problem außer Kontrolle, sondern durch viele kleine Dinge, die niemand nachgehalten hat. Die wöchentliche Review ist deine Routine dagegen: fester Termin, immer dieselben zehn Punkte.</p>
+<p>Gehe die Punkte der Reihe nach durch. Jeder Punkt zeigt die aktuellen Zahlen und führt zur passenden Liste. Hake ab, was du erledigt hast; was offen bleibt, ist kein Fehler, die App zwingt dich zu nichts. Zum Schluss bereitet das Cockpit den <strong>Wochenrückblick für das Projekttagebuch</strong> vor, den du noch anpassen kannst.</p>
+{% endcall %}
+
+{% if run %}
+<div class="card">
+  <div class="card-head"><h2>Review vom {{ run.started_on | datum }}</h2><span class="small muted">läuft</span></div>
+  {% include "review/_list.njk" %}
+  <form method="post" action="/review/{{ run.id }}/abschliessen" class="form-actions">
+    {{ ui.csrf() }}
+    <button class="btn btn-primary" type="submit">{{ ui.icon('check-circle') }}<span>Review abschließen und Wochenrückblick vorbereiten</span></button>
+    <span class="small muted">{% if checkedCount < total %}Nicht abgehakte Punkte bleiben einfach offen.{% endif %}</span>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-head"><h2>Aktuelle Zahlen</h2>
+    <form method="post" action="/review/start">{{ ui.csrf() }}<button class="btn btn-primary" type="submit">{{ ui.icon('clipboard') }}<span>Review starten</span></button></form></div>
+  <ol class="review-items">
+    {% for i in items %}
+    <li class="review-item">
+      <div class="review-body">
+        <span>{{ i.label }}</span>
+        <div class="review-figure">
+          {% if i.figure.level == 'ok' %}{{ ui.badge('ok', 'check-circle', 'in Ordnung') }}
+          {% elif i.figure.level == 'danger' %}{{ ui.badge('danger', 'alert', 'Handlungsbedarf') }}
+          {% else %}{{ ui.badge('warn', 'alert', 'prüfen') }}{% endif %}
+          <span>{{ i.figure.text }}</span>
+        </div>
+      </div>
+      <a class="btn btn-sm" href="{{ i.url }}">{{ i.linkLabel }}</a>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="muted small">Mit „Review starten“ kannst du die Punkte abhaken und die Review am Ende abschließen.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Frühere Reviews</h2>
+  {% if runs.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Abgeschlossen am</th><th scope="col">Gestartet</th><th scope="col">Abgehakt</th><th scope="col">Gesamtampel</th><th scope="col"><span class="visually-hidden">Aktion</span></th></tr></thead>
+    <tbody>{% for r in runs %}
+    <tr><td class="nowrap">{{ r.completed_on | datum }}</td><td class="nowrap">{{ r.started_on | datum }}</td><td>{{ r.checked.length }} von {{ total }}</td>
+      <td>{{ ui.ampel(r.snapshot.gesamt if r.snapshot else none) }}</td>
+      <td><a href="/review/{{ r.id }}">Ansehen</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="muted">Noch keine abgeschlossene Review. Nach dem ersten Abschluss erscheint hier der Verlauf, und die Ampeln im Dashboard zeigen einen Trend gegenüber der letzten Woche.</p>
+  {% endif %}
+</div>
+{% endblock %}

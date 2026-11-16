@@ -18,7 +18,7 @@ const stakeholders = require('./stakeholders');
 const glossary = require('./glossary');
 const workpackages = require('./workpackages');
 const milestones = require('./milestones');
-const review = require('./review');
+const { lastCompletedOn } = require('./reviewlog');
 const backup = require('./backup');
 
 const DONE_WP = ['erledigt', 'abgebrochen'];
@@ -269,7 +269,7 @@ function collect(db, project, today, { modul = '', q = '', backupDir = null } = 
   );
 
   // Pflege des Cockpits selbst: Wochenreview und Datensicherung
-  const rv = status.weeklyReviewState(review.lastCompletedOn(db, pid), today);
+  const rv = status.weeklyReviewState(lastCompletedOn(db, pid), today);
   const pflege = [];
   if (rv.state !== 'ok')
     pflege.push(item('pflege', 'Review', 'Wöchentliche Review', '/review', [rv.text]));

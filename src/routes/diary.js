@@ -2,9 +2,10 @@ const express = require('express');
 const diary = require('../services/diary');
 const history = require('../services/history');
 const references = require('../services/references');
+const review = require('../services/review');
 const { parseForm } = require('../lib/validate');
 const { todayIso } = require('../lib/format');
-const { oneOf, str } = require('../lib/url');
+const { oneOf, str, idParam } = require('../lib/url');
 const { notFound } = require('../lib/http');
 
 const router = express.Router();
@@ -49,6 +50,11 @@ const formModel = (extra) => ({
 });
 
 router.get(`${BASE}/neu`, (req, res) => {
+  // Vorbelegung aus einer abgeschlossenen Wochenreview (Review-Assistent), bleibt editierbar
+  const run = idParam(req.query.review)
+    ? review.getRun(req.app.locals.db, req.project.id, idParam(req.query.review))
+    : null;
+  const prefill = run?.draft || {};
   res.render(
     'tagebuch/form',
     formModel({
@@ -58,7 +64,9 @@ router.get(`${BASE}/neu`, (req, res) => {
         kind: oneOf(req.query.art, diary.KINDS, 'tag'),
         entry_date: str(req.query.datum, 10) || todayIso(),
         ampel: '',
+        ...prefill,
       },
+      fromReview: Boolean(run?.draft),
     }),
   );
 });

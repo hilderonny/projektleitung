@@ -9,6 +9,10 @@
   </div>
 </div>
 
+{% if fromReview %}
+<div class="callout" role="status">{{ ui.icon('info') }}<span>Vorbereitet aus der Wochenreview und den Daten der letzten 7 Tage. Bitte prüfen, ergänzen und streichen, bevor du speicherst: Danach lässt sich der Eintrag nur noch ergänzen.</span></div>
+{% endif %}
+
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
 {% endif %}
