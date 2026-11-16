@@ -6,7 +6,8 @@
 | M1 Gerüst | fertig |
 | M2 Stammdaten/Planung | fertig |
 | M3 Steuerung | fertig |
-| M4–M6 | offen |
+| M4 Verlauf und Berichte | fertig (Etappen: node:sqlite · Besprechungen, Tagebuch, Abnahmen · Lessons, Kommunikationsplan, Glossar) |
+| M5–M6 | offen |
 
 ## Verzeichnisstruktur
 ```
@@ -41,7 +42,7 @@ Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated
 | Kern | `projects`, `project_criteria`, `project_constraints`, `project_versions`, `id_counters`, `change_log`, `schema_migrations`, `settings` | 1 |
 | Planung | `stakeholders`, `stakeholder_contacts`, `expectations`, `work_packages`, `wp_checklist` (Lieferobjekte + Abnahmekriterien, Spalte `kind`), `wp_dependencies`, `raci_columns`, `raci_cells`, `milestones`, `milestone_history` | 2 |
 | Steuerung | `tasks`, `raid_items` (type = risk/assumption/issue/dependency), `decisions` (Migration 004) · `change_requests`, `suppliers`, `supplier_checklist`, `deliveries`, `defects`, `interfaces`, `interface_questions` (Migration 005) | 3 |
-| Verlauf | `meetings`, `diary_entries`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` | 4 |
+| Verlauf | `meetings`, `meeting_attendees`, `diary_entries`, `diary_additions`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` (Migration 006) | 4 |
 | Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` | 5 |
 | Suche | `search_index` (FTS5, virtuell) | 6 |
 
@@ -60,6 +61,10 @@ erDiagram
   meetings ||--o{ tasks : erzeugt
   meetings ||--o{ decisions : erzeugt
   meetings ||--o{ raid_items : erzeugt
+  meetings ||--o{ meeting_attendees : Teilnehmer
+  milestones ||--o{ acceptances : Abnahmen
+  acceptances ||--o{ acceptance_items : "Kriterien und Mängel"
+  diary_entries ||--o{ diary_additions : "Ergänzungen"
   projects ||--o{ change_log : Verlauf
 ```
 
@@ -77,6 +82,22 @@ erDiagram
 | CSP `script-src 'self'`, `style-src 'self'` | Vorgabe „keine Inline-Skripte“; htmx mit `includeIndicatorStyles:false`, `allowEval:false` |
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
+
+## Routen (M4)
+`/besprechungen` (Sicht `?sicht=zu-versenden`, Filter Status/Regeltermin) · `/besprechungen/neu|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `GET|POST /besprechungen/:id/uebernehmen` (Protokoll → Aufgaben, Entscheidungen, RAID) · `/tagebuch` (`?art=tag|woche`, `?q`) · `/tagebuch/neu|:id` · `POST /tagebuch/:id/ergaenzen|archivieren|wiederherstellen` (kein Bearbeiten, kein Löschen) · `/abnahmen` (Filter Ergebnis/Meilenstein, `?gruppe=meilenstein`) · `/abnahmen/neu?meilenstein=ID|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `POST /abnahmen/:id/pruefung|kriterien|maengel`, `…/maengel/:iid/behoben`, `…/positionen/:iid/entfernen` · `/lessons` (`?art=lesson|retro`, `?gruppe=meilenstein`) mit den Register-Routen · `/kommunikation` → `/kommunikation/termine` (Regeltermine) · `/kommunikation/berichte` (+ `POST …/:id/versendet`) · `/kommunikation/stakeholder` (+ `GET|POST …/:sid`) · `/glossar` (`?q`, `?buchstabe`). Alle Register-Module haben zusätzlich `/neu`, `/:id`, `/:id/bearbeiten`, `/:id/archivieren`, `/:id/wiederherstellen`.
+
+## M4-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| `better-sqlite3` ersetzt durch das in Node enthaltene `node:sqlite`; die Hülle in `src/db/index.js` liefert `transaction()` (verschachtelt über Savepoints), `pragma()`, Array-/Named-Parameter und einfache Zeilenobjekte | Keine native Zusatzbibliothek, Services und Tests blieben unverändert; FTS5 ist enthalten (M6) |
+| Eine Migration `006_verlauf.sql` für alle Verlaufstabellen. Zusätzlich zur Planung: `meeting_attendees` (Stakeholder-Teilnehmer je Protokoll, Freitext bleibt am Protokoll) und `diary_additions` (Ergänzungen/Korrekturen zu Tagebucheinträgen) | Teilnehmer aus den Stakeholdern brauchen eine Zuordnungstabelle; „nur ergänzbar“ heißt: Zusätze mit Zeitstempel in eigener Tabelle, der Eintrag selbst wird nie geändert |
+| Protokoll → Aufgaben, Entscheidungen, RAID: `meetings.parseProtocolRows` prüft **alle** Zeilen mit den Schemas der Zielmodule (nichts wird geschrieben), `applyProtocolRows` legt alles in einer Transaktion über `tasks.create`, `decisions.create`, `raid.create` an und verknüpft über `references.linkByCode` (Objekt → Protokoll, Verlauf an beiden Seiten) | Alles oder nichts, keine duplizierte Fachlogik. Das Formular nutzt parallele Felder (`t_title[]` …) und ein `<template>`, das `public/js/app.js` per `data-action="add-row"` klont (kein Inline-JS) |
+| Tagebuch ohne Änderungsfunktion im Service und ohne Bearbeiten-Route; Archivieren verlangt eine Begründung (`archive_reason`) | Handbuch: „nicht nachträglich umgeschrieben, sondern ergänzt“. Das ist als Regel testbar (Route liefert 404, Service hat kein `update`) |
+| Abnahme setzt den Meilensteinstatus ausschließlich über `status.milestoneStatusFor` und `milestones.setStatus` (Verlauf am Meilenstein und an der Abnahme) | Eine zentrale Zuordnung (Annahme 36), keine zweite Statuslogik. Der Meilenstein einer Abnahme steht nach dem Anlegen fest |
+| Fällige Berichte, fehlende Wochenrückblicke und die Protokollfrist (`reportDue`, `missingWeekReviews`, `protocolState`) stehen in `services/status.js`, rein und mit injiziertem „heute“ | Eine Stelle, deterministisch testbar; M5 (Cockpit) kann dieselben Regeln nutzen (`comm.dueReports`) |
+| Neue Objekttypen in der REGISTRY: `meeting`, `diary_entry`, `acceptance`, `lesson`, `comm_event`, `comm_report`, `glossary_term`; `titleFn(row, db)` für zusammengesetzte Titel; `references.extractRefs` erkennt IDs im Text (Tagebuch-Verweise) | „Verknüpft mit / Erwähnt in“ funktionieren für alle neuen Seiten ohne Sonderfall |
+| Kommunikationsplan: drei Ansichten mit je eigenem Router (`mountRegister` braucht pro Router ein `router.param('id')`) | Wiederverwendung des Register-Musters für Regeltermine und Berichte; Stakeholder-Kommunikation ist eine Zeile je Stakeholder (`comm_stakeholder`), Änderungen stehen im Verlauf des Stakeholders |
+| Glossar und Lessons ohne Sonderstrukturen (normale Tabellen, Suche als einfache Textsuche über `matchesText`) | Die globale FTS5-Suche (M6) kann sie ohne Umbau aufnehmen |
 
 ## Routen (M3)
 `/aufgaben` (Sichten per `?sicht=heute|14tage|blockiert|verantwortlich`) · `/raid?typ=risk|assumption|issue|dependency` (`POST /raid/:id/geprueft`, `/raid/:id/umwandeln`) · `/entscheidungen?ansicht=offen|getroffen|ersetzt|alle` · `/aenderungen` (mit Summen) · `/lieferanten` (+ `/lieferanten/checkliste/:iid/umschalten`) · `/lieferungen` (`POST …/:id/nachgefragt`) · `/maengel` · `/schnittstellen` (`POST …/:id/spezifikation`) · `/fragen` · `POST /verknuepfungen`, `/verknuepfungen/:id/entfernen`. Jedes Register-Modul hat zusätzlich `/neu`, `/:id`, `/:id/bearbeiten`, `/:id/status`, `/:id/archivieren`, `/:id/wiederherstellen`. Filter, Sortierung (`sort`, `dir`) und Sicht stehen in der URL.

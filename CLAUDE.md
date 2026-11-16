@@ -33,10 +33,13 @@ Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`)
 - Keine Passwörter speichern (nur Fundorte).
 - Register-Module (Aufgaben, RAID, Entscheidungen, …) bauen auf `services/register.js` + `routes/crud.js` (`mountRegister`) auf. Bei htmx-Statuswechsel wird `_table.njk` neu gerendert (`tableId` = Ziel-ID). Neue Objekttypen mit Detailseite in `services/references.js` (REGISTRY) eintragen, damit „Verknüpft mit / Erwähnt in“ sie kennt, und `partials/_refs.njk` + `_history.njk` einbinden.
 - Lieferungs-IDs hängen am Lieferanten (`L-01.1`), Mängel heißen `MG-001`, Schnittstellenfragen `Q-001`.
+- M4-IDs: Besprechung `BP-001`, Tagebuch `TB-001`, Abnahme `AB-001`, Lessons `LL-001`, Glossar `G-001`, Regeltermin `RT-01`, Bericht `BR-01`.
+- Protokoll → Aufgaben/Entscheidungen/RAID nur über `services/meetings.js` (`createFromProtocol`, eine Transaktion, nutzt die Create-Funktionen der Zielmodule). Das Tagebuch hat bewusst keine Änderungsfunktion (nur `addAddition`, `archive` mit Begründung). Abnahmeergebnis → Meilensteinstatus über `status.milestoneStatusFor` + `milestones.setStatus`.
+- Mehrere `mountRegister`-Aufrufe brauchen je einen eigenen Router (`router.param('id')` gilt je Router).
 
 ## Verzeichnisse
 Siehe `docs/architektur.md`. Annahmen: `docs/annahmen.md`.
 
 ## Stand / Meilensteine
-M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
+M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte ✔ · M5 Cockpit · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
 Nicht bauen: Login, Markdown-Import/-Export, Docker, Cloud, Mail, Mehrbenutzer. Nicht pushen.
