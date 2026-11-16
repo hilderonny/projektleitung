@@ -1,0 +1,49 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/abnahmen">Abnahmen</a> › {% if item %}<a href="/abnahmen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neue Abnahme{% endif %}</h1>
+    {% if not item %}<p>Die Abnahmekriterien des Meilensteins werden beim Anlegen als Prüfliste übernommen.</p>{% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Gegenstand</h2>
+    <div class="form-grid">
+      {% if item %}
+      <div class="field col-6"><span class="label-like">Meilenstein</span><div>{% if milestone %}<a href="/meilensteine/{{ milestone.id }}">{{ milestone.code }} {{ milestone.title }}</a>{% endif %}</div><div class="hint">Der Meilenstein steht nach dem Anlegen fest.</div></div>
+      {% else %}
+      {{ ui.field('milestone_id', 'Meilenstein', values, errors, type='select', options=milestoneOptions, required=true, cls='col-6') }}
+      {% endif %}
+      {{ ui.field('acceptance_date', 'Datum', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('contractor', 'Auftragnehmer / Lieferer', values, errors, cls='col-6') }}
+      {{ ui.field('acceptor', 'Abnehmende Person(en)', values, errors, cls='col-6') }}
+      {{ ui.field('participants', 'Teilnehmer', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {{ ui.field('basis', 'Grundlage', values, errors, type='textarea', rows=2, cls='col-12', hint='z. B. Leistungsbeschreibung, Meilensteinplan, Testkonzept') }}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ergebnis</h2>
+    <p class="muted small">Das Ergebnis setzt den Status des Meilensteins: abgenommen und „mit Mängeln“ → <em>abgenommen</em>, offen → <em>in Abnahme</em>, nicht abgenommen → <em>in Arbeit</em>.</p>
+    <div class="form-grid">
+      {{ ui.field('result', 'Ergebnis', values, errors, type='select', options=resultOptions, cls='col-4') }}
+      {{ ui.field('reservation_until', 'Nachbesserung bis', values, errors, type='date', cls='col-4', hint='Bei „mit Mängeln“') }}
+      {{ ui.field('new_date', 'Neutermin', values, errors, type='date', cls='col-4', hint='Bei „nicht abgenommen“') }}
+      {{ ui.field('reject_reason', 'Begründung (nicht abgenommen)', values, errors, type='textarea', rows=2, cls='col-12') }}
+      {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/abnahmen/{{ item.id }}{% else %}/abnahmen{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

@@ -67,6 +67,22 @@
   {% endif %}
 </div>
 
+<div class="card" id="abnahme">
+  <h2>Abnahme und Retro</h2>
+  {% if acceptances.length %}
+  <ul class="list-plain ref-list">
+    {% for a in acceptances %}<li><a href="/abnahmen/{{ a.id }}"><span class="code">{{ a.code }}</span> Abnahme {{ (a.acceptance_date | datum) or 'ohne Datum' }}</a> {{ ui.status(a.result) }}{% if a.stats.criteria %} <span class="small muted">{{ a.stats.met }} von {{ a.stats.criteria }} Kriterien erfüllt</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">Noch keine Abnahme. Sie prüft die Abnahmekriterien oben und setzt den Meilensteinstatus.</p>{% endif %}
+  {% if not m.archived_at %}
+  <p>
+    <a class="btn{% if not acceptances.length %} btn-primary{% endif %}" href="/abnahmen/neu?meilenstein={{ m.id }}">{{ ui.icon('stamp') }}Abnahme durchführen</a>
+    <a class="btn" href="/lessons/neu?art=retro&amp;meilenstein={{ m.id }}">{{ ui.icon('bulb') }}Retro anlegen</a>
+  </p>
+  {% if m.status == 'abgenommen' and not retroCount %}<p class="small muted">{{ ui.icon('info') }} Nach einer Abnahme gehören 30 Minuten Retro und Lessons Learned dazu.</p>{% endif %}
+  {% endif %}
+</div>
+
 <div class="card">
   <h2>Terminhistorie</h2>
   {% if shifts.length %}

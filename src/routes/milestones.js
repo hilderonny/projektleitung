@@ -4,6 +4,7 @@ const sh = require('../services/stakeholders');
 const wps = require('../services/workpackages');
 const history = require('../services/history');
 const references = require('../services/references');
+const acceptances = require('../services/acceptances');
 const { parseForm } = require('../lib/validate');
 const { todayIso } = require('../lib/format');
 const { qs, oneOf, currentQuery } = require('../lib/url');
@@ -134,6 +135,8 @@ function showModel(req, extra = {}) {
       ...wps.workPackageOptions(db, req.project.id, taken),
     ],
     shifts: ms.listHistory(db, req.project.id, m.id),
+    acceptances: acceptances.forMilestone(db, req.project.id, m.id, todayIso()),
+    retroCount: acceptances.retroCount(db, req.project.id, m.id),
     refs: references.forEntity(db, req.project.id, 'milestone', m.id),
     refEntity: { type: 'milestone', id: m.id },
     changes: history.getHistory(db, 'milestone', m.id, 40),
