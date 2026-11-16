@@ -36,8 +36,7 @@
 </div>
 
 {% if errors.length %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }}
-  <div>Es wurde <strong>nichts</strong> angelegt. Bitte diese Zeilen prüfen (Eingaben bleiben erhalten):
+<div class="callout callout-flex callout-warn" role="alert">{{ ui.icon('alert') }}<div>Es wurde <strong>nichts</strong> angelegt. Bitte diese Zeilen prüfen (Eingaben bleiben erhalten):
     <ul>{% for e in errors %}<li>{{ e.kind }}, Zeile {{ e.row }}: {{ e.message }}</li>{% endfor %}</ul></div>
 </div>
 {% endif %}

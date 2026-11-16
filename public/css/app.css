@@ -1314,3 +1314,11 @@ progress {
   border-color: var(--info);
   font-weight: 600;
 }
+.callout-flex {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+}
+.hint-list {
+  margin-bottom: var(--s3);
+}

@@ -15,8 +15,7 @@
 </div>
 
 {% if gaps.length %}
-<div class="callout callout-warn" role="note">{{ ui.icon('alert') }}
-  <div>Wochenrückblick fehlt für: {% for g in gaps %}<strong>{{ g.label }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}. <a href="/tagebuch/neu?art=woche">Jetzt ausfüllen</a></div>
+<div class="callout callout-flex callout-warn" role="note">{{ ui.icon('alert') }}<div>Wochenrückblick fehlt für: {% for g in gaps %}<strong>{{ g.label }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}. <a href="/tagebuch/neu?art=woche">Jetzt ausfüllen</a></div>
 </div>
 {% endif %}
 

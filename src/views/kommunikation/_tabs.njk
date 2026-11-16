@@ -18,8 +18,7 @@
 ], activeTab) }}
 
 {% if dueReports.length %}
-<div class="callout callout-warn" role="note">{{ ui.icon('alert') }}
-  <div><strong>{{ 'Ein Bericht ist' if dueReports.length == 1 else dueReports.length ~ ' Berichte sind' }} fällig:</strong>
+<div class="callout callout-flex callout-warn" role="note">{{ ui.icon('alert') }}<div><strong>{{ 'Ein Bericht ist' if dueReports.length == 1 else dueReports.length ~ ' Berichte sind' }} fällig:</strong>
     {% for r in dueReports %}<a href="/kommunikation/berichte/{{ r.id }}">{{ r.title }}</a> ({{ r.due.text }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>
 </div>
 {% endif %}

@@ -20,8 +20,7 @@
 ], query.art or 'alle') }}
 
 {% if missingRetro.length %}
-<div class="callout callout-warn" role="note">{{ ui.icon('alert') }}
-  <div>Für {{ 'diesen abgenommenen Meilenstein' if missingRetro.length == 1 else 'diese abgenommenen Meilensteine' }} gibt es noch keine Retro:
+<div class="callout callout-flex callout-warn" role="note">{{ ui.icon('alert') }}<div>Für {{ 'diesen abgenommenen Meilenstein' if missingRetro.length == 1 else 'diese abgenommenen Meilensteine' }} gibt es noch keine Retro:
     {% for m in missingRetro %}<a href="/lessons/neu?art=retro&amp;meilenstein={{ m.id }}"><strong>{{ m.code }}</strong> {{ m.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
 </div>
 {% endif %}

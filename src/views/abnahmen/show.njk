@@ -20,8 +20,7 @@
 {{ ui.hints(item.hints) }}
 
 {% if item.needsRetro %}
-<div class="callout" role="note">{{ ui.icon('info') }}
-  <div>Der Meilenstein ist abgenommen. <strong>Nächster Schritt:</strong> 30 Minuten Retro im Team und Lessons Learned festhalten.
+<div class="callout callout-flex" role="note">{{ ui.icon('info') }}<div>Der Meilenstein ist abgenommen. <strong>Nächster Schritt:</strong> 30 Minuten Retro im Team und Lessons Learned festhalten.
     <a href="/lessons/neu?art=retro&amp;meilenstein={{ item.milestone_id }}">Retro zu {{ item.milestone.code }} anlegen</a></div>
 </div>
 {% endif %}
