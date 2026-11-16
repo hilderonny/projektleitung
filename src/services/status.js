@@ -361,7 +361,324 @@ function milestoneStatusFor(result, current) {
   return target;
 }
 
+// --- M5: Cockpit (Gesamt- und Dimensionsampeln, Trend, Review, Sicherung) ---
+
+const DIMENSIONS = {
+  gesamt: { key: 'gesamt', label: 'Gesamt' },
+  termine: { key: 'termine', label: 'Termine' },
+  budget: { key: 'budget', label: 'Budget' },
+  umfang: { key: 'umfang', label: 'Umfang/Qualität' },
+  ressourcen: { key: 'ressourcen', label: 'Ressourcen/Team' },
+  zulieferer: { key: 'zulieferer', label: 'Zulieferer' },
+};
+const DIMENSION_KEYS = Object.keys(DIMENSIONS).filter((k) => k !== 'gesamt');
+
+const AMPEL_RANK = { rot: 0, gelb: 1, gruen: 2 };
+const RANK_AMPEL = ['rot', 'gelb', 'gruen'];
+
+// Schlechteste Ampel einer Liste (null-Werte = "nicht bewertet" zählen nicht); ohne Wert null.
+function worstAmpel(values) {
+  const ranks = values.filter((v) => v in AMPEL_RANK).map((v) => AMPEL_RANK[v]);
+  return ranks.length ? RANK_AMPEL[Math.min(...ranks)] : null;
+}
+
+const dim = (value, reasons) => ({ value, reasons });
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// Termine: schlechteste Meilenstein-Ampel; überfällige Arbeitspakete ziehen mindestens auf gelb.
+function termineAmpel({ milestoneAmpels = [], overdueWorkPackages = 0 } = {}) {
+  const reasons = [];
+  const red = milestoneAmpels.filter((v) => v === 'rot').length;
+  const yellow = milestoneAmpels.filter((v) => v === 'gelb').length;
+  if (red) reasons.push(`${count(red, 'Meilenstein', 'Meilensteine')} rot`);
+  if (yellow) reasons.push(`${count(yellow, 'Meilenstein', 'Meilensteine')} gelb`);
+  let value = worstAmpel(milestoneAmpels);
+  if (overdueWorkPackages > 0) {
+    reasons.push(
+      `${count(overdueWorkPackages, 'Arbeitspaket', 'Arbeitspakete')} über dem Endtermin`,
+    );
+    value = worstAmpel([value, 'gelb']);
+  }
+  if (value === 'gruen') reasons.push('Alle Meilensteine im Plan');
+  if (value === null) reasons.push('Keine Meilensteine mit Termin');
+  return dim(value, reasons);
+}
+
+// Budget: genehmigte Zusatzkosten gegen das Budget (mehr als die halbe Toleranz = gelb, über der
+// Toleranz = rot; bewertete, noch offene Anträge können gelb auslösen) und der Aufwand in
+// Personentagen (Prognose über Plan = gelb, über Toleranz = rot).
+function budgetAmpel({
+  budgetTotal,
+  approvedCost = 0,
+  pendingCost = 0,
+  tolerancePct,
+  effortPlan,
+  effortForecast,
+} = {}) {
+  const tol = tolerancePct ?? DEFAULT_TOLERANCE_PCT;
+  const reasons = [];
+  const parts = [];
+  if (budgetTotal > 0) {
+    const pct = (approvedCost / budgetTotal) * 100;
+    const withPending = ((approvedCost + pendingCost) / budgetTotal) * 100;
+    if (pct > tol) {
+      parts.push('rot');
+      reasons.push(`Genehmigte Mehrkosten ${round1(pct)} % über der Toleranz (${tol} %)`);
+    } else if (pct > tol / 2) {
+      parts.push('gelb');
+      reasons.push(
+        `Genehmigte Mehrkosten ${round1(pct)} %, mehr als die halbe Toleranz (${tol} %)`,
+      );
+    } else if (withPending > tol) {
+      parts.push('gelb');
+      reasons.push(`Mit den bewerteten Anträgen wäre die Toleranz (${tol} %) überschritten`);
+    } else {
+      parts.push('gruen');
+      reasons.push('Budget im Plan');
+    }
+  }
+  if (effortPlan > 0 && effortForecast != null) {
+    const over = (effortForecast / effortPlan - 1) * 100;
+    if (over > tol) {
+      parts.push('rot');
+      reasons.push(`Aufwandsprognose ${round1(over)} % über Plan (Toleranz ${tol} %)`);
+    } else if (over > 0) {
+      parts.push('gelb');
+      reasons.push(`Aufwandsprognose ${round1(over)} % über Plan`);
+    } else {
+      parts.push('gruen');
+      reasons.push('Aufwand im Plan');
+    }
+  }
+  if (!parts.length) reasons.push('Kein Budget und kein Planaufwand erfasst');
+  return dim(worstAmpel(parts), reasons);
+}
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+// Umfang/Qualität: Änderungsanträge, Abnahmen und Schnittstellen.
+function umfangAmpel({
+  hasData = false,
+  crOverTolerance = 0,
+  crUnevaluated = 0,
+  rejectedAcceptances = 0,
+  acceptanceDefectsOverdue = 0,
+  acceptanceDefectsOpen = 0,
+  interfaceAmpels = [],
+} = {}) {
+  const reasons = [];
+  const parts = [];
+  if (rejectedAcceptances) {
+    parts.push('rot');
+    reasons.push(`${count(rejectedAcceptances, 'Abnahme', 'Abnahmen')} nicht abgenommen`);
+  }
+  if (acceptanceDefectsOverdue) {
+    parts.push('rot');
+    reasons.push(
+      `${count(acceptanceDefectsOverdue, 'Abnahmemangel', 'Abnahmemängel')} über der Nachbesserungsfrist`,
+    );
+  }
+  const redIf = interfaceAmpels.filter((v) => v === 'rot').length;
+  const yellowIf = interfaceAmpels.filter((v) => v === 'gelb').length;
+  if (redIf) {
+    parts.push('rot');
+    reasons.push(`${count(redIf, 'Schnittstelle', 'Schnittstellen')} rot`);
+  }
+  if (yellowIf) {
+    parts.push('gelb');
+    reasons.push(`${count(yellowIf, 'Schnittstelle', 'Schnittstellen')} gelb`);
+  }
+  if (crOverTolerance) {
+    parts.push('gelb');
+    reasons.push(
+      `${count(crOverTolerance, 'Änderungsantrag', 'Änderungsanträge')} über der Toleranz (Auftraggeber entscheidet)`,
+    );
+  }
+  if (crUnevaluated) {
+    parts.push('gelb');
+    reasons.push(
+      `${count(crUnevaluated, 'Änderungsantrag', 'Änderungsanträge')} zu lange unbewertet`,
+    );
+  }
+  if (acceptanceDefectsOpen && !acceptanceDefectsOverdue) {
+    parts.push('gelb');
+    reasons.push(
+      `${count(acceptanceDefectsOpen, 'offener Abnahmemangel', 'offene Abnahmemängel')}`,
+    );
+  }
+  if (!parts.length && hasData) {
+    parts.push('gruen');
+    reasons.push('Keine Auffälligkeiten bei Änderungen, Abnahmen und Schnittstellen');
+  }
+  if (!parts.length) reasons.push('Noch keine Änderungen, Abnahmen oder Schnittstellen erfasst');
+  return dim(worstAmpel(parts), reasons);
+}
+
+// Ressourcen/Team: Aufgabenlage, blockierte/unbesetzte Arbeitspakete, Personalrisiken.
+function ressourcenAmpel({
+  openTasks = 0,
+  overdueTasks = 0,
+  blockedWorkPackages = 0,
+  unassignedWorkPackages = 0,
+  resourceRisksHigh = 0,
+  resourceRisksMedium = 0,
+  hasData = false,
+} = {}) {
+  const reasons = [];
+  const parts = [];
+  if (resourceRisksHigh) {
+    parts.push('rot');
+    reasons.push(`${count(resourceRisksHigh, 'hohes Personalrisiko', 'hohe Personalrisiken')}`);
+  }
+  if (overdueTasks >= 3 && overdueTasks / Math.max(openTasks, 1) >= 0.3) {
+    parts.push('rot');
+    reasons.push(`${overdueTasks} von ${openTasks} offenen Aufgaben überfällig`);
+  } else if (overdueTasks) {
+    parts.push('gelb');
+    reasons.push(`${count(overdueTasks, 'Aufgabe', 'Aufgaben')} überfällig`);
+  }
+  if (blockedWorkPackages) {
+    parts.push('gelb');
+    reasons.push(`${count(blockedWorkPackages, 'Arbeitspaket', 'Arbeitspakete')} blockiert`);
+  }
+  if (unassignedWorkPackages) {
+    parts.push('gelb');
+    reasons.push(
+      `${count(unassignedWorkPackages, 'Arbeitspaket', 'Arbeitspakete')} ohne Verantwortlichen`,
+    );
+  }
+  if (resourceRisksMedium && !resourceRisksHigh) {
+    parts.push('gelb');
+    reasons.push(
+      `${count(resourceRisksMedium, 'mittleres Personalrisiko', 'mittlere Personalrisiken')}`,
+    );
+  }
+  if (!parts.length && hasData) {
+    parts.push('gruen');
+    reasons.push('Aufgaben und Arbeitspakete ohne Auffälligkeit');
+  }
+  if (!parts.length) reasons.push('Noch keine Aufgaben oder Arbeitspakete erfasst');
+  return dim(worstAmpel(parts), reasons);
+}
+
+// Zulieferer: schlechteste Ampel der Lieferanten (= ihrer Lieferungen) und der Abhängigkeiten.
+function zuliefererAmpel({ supplierAmpels = [], dependencyAmpels = [] } = {}) {
+  const reasons = [];
+  for (const [label, list] of [
+    ['Lieferant', supplierAmpels],
+    ['Abhängigkeit', dependencyAmpels],
+  ]) {
+    const red = list.filter((v) => v === 'rot').length;
+    const yellow = list.filter((v) => v === 'gelb').length;
+    if (red) reasons.push(`${red} × ${label} rot`);
+    if (yellow) reasons.push(`${yellow} × ${label} gelb`);
+  }
+  const value = worstAmpel([...supplierAmpels, ...dependencyAmpels]);
+  if (value === 'gruen') reasons.push('Lieferungen und Abhängigkeiten im Plan');
+  if (value === null) reasons.push('Noch keine Lieferungen oder Abhängigkeiten mit Termin');
+  return dim(value, reasons);
+}
+
+// Gesamtampel = schlechteste der fünf (wirksamen) Dimensionsampeln.
+function overallAmpel(values) {
+  const value = worstAmpel(values);
+  return dim(value, [
+    value ? 'Schlechteste der fünf Dimensionen' : 'Noch keine Dimension bewertet',
+  ]);
+}
+
+// Manuelle Überschreibung (mit Begründung) vor dem berechneten Wert.
+function applyOverride(computed, override) {
+  if (!override) {
+    return { ...computed, manual: false, computed: computed.value, overrideReason: '' };
+  }
+  return {
+    value: override.ampel,
+    reasons: computed.reasons,
+    manual: true,
+    computed: computed.value,
+    overrideReason: override.reason,
+    overrideId: override.id,
+    overrideSince: override.created_at,
+  };
+}
+
+const TREND = {
+  besser: { key: 'besser', symbol: '↑', label: 'besser' },
+  gleich: { key: 'gleich', symbol: '→', label: 'gleich' },
+  schlechter: { key: 'schlechter', symbol: '↓', label: 'schlechter' },
+};
+
+// Trend gegenüber dem Vergleichsstand (letzter Statusbericht oder abgeschlossene Review).
+function ampelTrend(current, previous) {
+  if (!(current in AMPEL_RANK) || !(previous in AMPEL_RANK)) return null;
+  const diff = AMPEL_RANK[current] - AMPEL_RANK[previous];
+  return diff > 0 ? TREND.besser : diff < 0 ? TREND.schlechter : TREND.gleich;
+}
+
+// Veränderung eines Risikos seit dem letzten Bericht (Spalte "Veränderung" der Vorlage)
+function riskChange(previous, current) {
+  if (previous === undefined) return { key: 'neu', label: 'neu' };
+  if (current === null || previous === null || current === previous)
+    return { key: 'gleich', label: 'unverändert' };
+  return current > previous
+    ? { key: 'hoeher', label: '↑ höher' }
+    : { key: 'niedriger', label: '↓ niedriger' };
+}
+
+// Wochenreview: spätestens alle 7 Tage (Handbuch: wöchentlich)
+const REVIEW_INTERVAL_DAYS = 7;
+function weeklyReviewState(lastCompletedOn, today) {
+  if (!lastCompletedOn)
+    return { state: 'nie', days: null, text: 'Noch keine Wochenreview abgeschlossen' };
+  const days = diffDays(lastCompletedOn, today);
+  if (days > REVIEW_INTERVAL_DAYS)
+    return {
+      state: 'ueberfaellig',
+      days,
+      text: `Letzte Wochenreview am ${formatDate(lastCompletedOn)} (vor ${days} Tagen, empfohlen: alle ${REVIEW_INTERVAL_DAYS} Tage)`,
+    };
+  return {
+    state: 'ok',
+    days,
+    text: `Letzte Wochenreview am ${formatDate(lastCompletedOn)}`,
+  };
+}
+
+// Datensicherung: älter als 7 Tage (oder nie) = Hinweis
+const BACKUP_MAX_DAYS = 7;
+function backupState(lastBackupOn, today) {
+  if (!lastBackupOn)
+    return { state: 'keine', days: null, text: 'Noch keine Datensicherung vorhanden' };
+  const days = diffDays(lastBackupOn, today);
+  const when = days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
+  if (days > BACKUP_MAX_DAYS)
+    return {
+      state: 'alt',
+      days,
+      text: `Letzte Datensicherung ${when} (${formatDate(lastBackupOn)})`,
+    };
+  return { state: 'ok', days, text: `Letzte Datensicherung ${when} (${formatDate(lastBackupOn)})` };
+}
+
 module.exports = {
+  DIMENSIONS,
+  DIMENSION_KEYS,
+  AMPEL_RANK,
+  worstAmpel,
+  termineAmpel,
+  budgetAmpel,
+  umfangAmpel,
+  ressourcenAmpel,
+  zuliefererAmpel,
+  overallAmpel,
+  applyOverride,
+  ampelTrend,
+  riskChange,
+  REVIEW_INTERVAL_DAYS,
+  weeklyReviewState,
+  BACKUP_MAX_DAYS,
+  backupState,
   OBJECTION_WORKDAYS,
   protocolState,
   missingWeekReviews,
