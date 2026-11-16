@@ -1,0 +1,71 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/besprechungen">Besprechungen</a> › {% if item %}<a href="/besprechungen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neues Protokoll{% endif %}</h1>
+    {% if not item %}<p>Erst die Eckdaten, die Aufgaben und Entscheidungen übernimmst du danach mit einem Klick aus dem Protokoll.</p>{% endif %}
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <h2>Eckdaten</h2>
+    <div class="form-grid">
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('event_id', 'Regeltermin', values, errors, type='select', options=eventOptions, cls='col-4', hint='Verknüpft das Protokoll mit dem Kommunikationsplan.') }}
+      {{ ui.field('meeting_date', 'Datum', values, errors, type='date', required=true, cls='col-3') }}
+      {{ ui.field('start_time', 'Beginn', values, errors, type='time', cls='col-3') }}
+      {{ ui.field('end_time', 'Ende', values, errors, type='time', cls='col-3') }}
+      {{ ui.field('next_date', 'Nächster Termin', values, errors, type='date', cls='col-3') }}
+      {{ ui.field('location', 'Ort / Medium', values, errors, cls='col-4') }}
+      {{ ui.field('leader', 'Leitung', values, errors, cls='col-4') }}
+      {{ ui.field('recorder', 'Protokoll', values, errors, cls='col-4') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Teilnehmer</h2>
+    {% if people.length %}
+    <table class="table compact attendees">
+      <thead><tr><th scope="col">Stakeholder</th><th scope="col">Anwesend</th><th scope="col">Entschuldigt</th></tr></thead>
+      <tbody>
+      {% for p in people %}
+        <tr><td>{{ p.label }}</td>
+          <td>{{ ui.check('attendee', p.value, 'anwesend', presentSet.has(p.value | string)) }}</td>
+          <td>{{ ui.check('excused', p.value, 'entschuldigt', excusedSet.has(p.value | string)) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Noch keine Stakeholder angelegt. Teilnehmer lassen sich auch als Freitext eintragen.</p>
+    {% endif %}
+    <div class="form-grid">
+      {{ ui.field('participants_text', 'Weitere Teilnehmer (Freitext)', values, errors, type='textarea', rows=2, cls='col-6', hint='Zum Beispiel externe Gäste ohne Stakeholder-Eintrag.') }}
+      {{ ui.field('excused_text', 'Weitere Entschuldigte', values, errors, type='textarea', rows=2, cls='col-6') }}
+      {{ ui.field('distribution', 'Verteiler', values, errors, cls='col-12') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Inhalt</h2>
+    <div class="form-grid">
+      {{ ui.field('agenda', 'Agenda', values, errors, type='textarea', rows=4, cls='col-12', hint='Ein Punkt pro Zeile.') }}
+      {{ ui.field('results', 'Ergebnisse und Diskussion', values, errors, type='textarea', rows=10, cls='col-12', hint='Je Thema die Kernpunkte und den Beschluss. IDs wie E-021 oder R-007 werden automatisch verknüpft angezeigt.') }}
+      {{ ui.field('open_points', 'Offene Punkte für das nächste Mal', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4', hint='„Versendet“ setzt das Versanddatum auf heute.') }}
+      {{ ui.field('sent_on', 'Versendet am', values, errors, type='date', cls='col-4') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/besprechungen/{{ item.id }}{% else %}/besprechungen{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

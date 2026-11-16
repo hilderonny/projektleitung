@@ -1,0 +1,38 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Verlauf</div>
+    <h1>Besprechungen</h1>
+    <p>Protokolle mit Teilnehmern, Ergebnissen und den daraus entstandenen Aufgaben, Entscheidungen und Risiken.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/besprechungen/neu">{{ ui.icon('plus') }}Neues Protokoll</a></div>
+</div>
+
+{{ ui.tabs([
+  {href: '/besprechungen', label: 'Alle (' ~ counts.alle ~ ')', key: 'alle'},
+  {href: '/besprechungen?sicht=zu-versenden', label: 'Protokoll zu versenden (' ~ counts['zu-versenden'] ~ ')', key: 'zu-versenden'}
+], query.sicht or 'alle') }}
+
+{% call ui.help('Wie schreibe ich ein gutes Protokoll?') %}
+<p>Ein Protokoll hält fest, was <strong>beschlossen</strong> und was <strong>vereinbart</strong> wurde, nicht jedes Wort. Versende es innerhalb von 24 Stunden; wer nicht widerspricht (üblich: 3 Arbeitstage), hat zugestimmt.</p>
+<p>Aus dem Protokoll legst du mit <strong>„Aus dem Protokoll übernehmen“</strong> in einem Schritt Aufgaben, Entscheidungen und Risiken an. Sie sind danach mit dem Protokoll verknüpft, so lässt sich später nachvollziehen, woher sie stammen.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/besprechungen" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Titel, Ergebnisse …"></div>
+    <div class="field"><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">alle</option>{% for st in statusOptions %}<option value="{{ st }}"{% if query.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-termin">Regeltermin</label>
+      <select id="f-termin" name="termin">{% for o in eventOptions %}<option value="{{ o.value }}"{% if query.termin == o.value and o.value != '' %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sicht" value="{{ query.sicht }}"><input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.status or query.termin or query.archiv %}<a class="btn btn-quiet" href="/besprechungen{% if query.sicht %}?sicht={{ query.sicht }}{% endif %}">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="meeting-table">{% include "besprechungen/_table.njk" %}</div>
+</div>
+{% endblock %}

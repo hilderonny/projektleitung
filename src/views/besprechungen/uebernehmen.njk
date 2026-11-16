@@ -1,0 +1,89 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+
+{# Eine Zeile je Eintrag. Die Felder haben in allen Zeilen denselben Namen (parallele Listen);
+   leere Zeilen werden ignoriert. #}
+{% macro task_row(r) %}
+<tr>
+  <td><label class="visually-hidden">Aufgabe</label><input type="text" name="t_title" value="{{ r.title }}" aria-label="Aufgabe / erwartetes Ergebnis"></td>
+  <td><select name="t_resp" aria-label="Verantwortlich">{% for o in people %}<option value="{{ o.value }}"{% if r.responsible_id == o.value | string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></td>
+  <td><input type="date" name="t_due" value="{{ r.due_date }}" aria-label="Fällig am"></td>
+</tr>
+{% endmacro %}
+{% macro decision_row(r) %}
+<tr>
+  <td><input type="text" name="d_title" value="{{ r.title }}" aria-label="Frage / Entscheidung"></td>
+  <td><select name="d_decider" aria-label="Entscheider">{% for o in people %}<option value="{{ o.value }}"{% if r.decider_id == o.value | string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></td>
+  <td><input type="text" name="d_text" value="{{ r.decision }}" aria-label="Beschluss (leer = noch offen)"></td>
+</tr>
+{% endmacro %}
+{% macro raid_row(r) %}
+<tr>
+  <td><select name="r_type" aria-label="Typ">{% for o in raidTypes %}<option value="{{ o.value }}"{% if r.type == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></td>
+  <td><input type="text" name="r_title" value="{{ r.title }}" aria-label="Beschreibung"></td>
+  <td><select name="r_resp" aria-label="Verantwortlich">{% for o in people %}<option value="{{ o.value }}"{% if r.responsible_id == o.value | string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></td>
+  <td><input type="date" name="r_due" value="{{ r.due_date }}" aria-label="Frist"></td>
+</tr>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/besprechungen">Besprechungen</a> › <a href="/besprechungen/{{ item.id }}">{{ item.code }}</a> › Übernehmen</div>
+    <h1>Aus dem Protokoll übernehmen</h1>
+    <p>{{ item.code }} {{ item.title }} vom {{ item.meeting_date | datum }}</p>
+  </div>
+</div>
+
+{% if errors.length %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }}
+  <div>Es wurde <strong>nichts</strong> angelegt. Bitte diese Zeilen prüfen (Eingaben bleiben erhalten):
+    <ul>{% for e in errors %}<li>{{ e.kind }}, Zeile {{ e.row }}: {{ e.message }}</li>{% endfor %}</ul></div>
+</div>
+{% endif %}
+
+{% call ui.help('So funktioniert die Übernahme') %}
+<p>Trage in die Tabellen ein, was aus der Besprechung folgt. Leere Zeilen werden ignoriert. Mit „Weitere Zeile“ kommen neue hinzu. Beim Speichern wird <strong>alles oder nichts</strong> angelegt, jeweils mit Rückverweis auf dieses Protokoll.</p>
+<p>Bei Entscheidungen gilt: Steht ein Beschluss im Feld „Beschluss“, wird die Entscheidung als <em>beschlossen</em> mit dem Datum der Besprechung angelegt, sonst als <em>vorgeschlagen</em>. Weitere Angaben ergänzt du danach in den jeweiligen Modulen.</p>
+{% endcall %}
+
+<form method="post" action="/besprechungen/{{ item.id }}/uebernehmen" novalidate>
+  {{ ui.csrf() }}
+
+  <div class="card">
+    <h2>Aufgaben</h2>
+    <p class="muted small">Ein Verantwortlicher, ein Datum, ein Ergebnis.</p>
+    <table class="table compact row-table">
+      <thead><tr><th scope="col">Aufgabe / erwartetes Ergebnis</th><th scope="col">Verantwortlich</th><th scope="col">Fällig am</th></tr></thead>
+      <tbody id="rows-tasks">{% for r in rows.tasks %}{{ task_row(r) }}{% endfor %}</tbody>
+    </table>
+    <template id="tpl-tasks">{{ task_row({title: '', responsible_id: '', due_date: ''}) }}</template>
+    <button class="btn btn-quiet btn-sm" type="button" data-action="add-row" data-template="tpl-tasks" data-target="rows-tasks">{{ ui.icon('plus') }}Weitere Zeile</button>
+  </div>
+
+  <div class="card">
+    <h2>Entscheidungen</h2>
+    <table class="table compact row-table">
+      <thead><tr><th scope="col">Frage / Entscheidung</th><th scope="col">Entscheider</th><th scope="col">Beschluss (leer = noch offen)</th></tr></thead>
+      <tbody id="rows-decisions">{% for r in rows.decisions %}{{ decision_row(r) }}{% endfor %}</tbody>
+    </table>
+    <template id="tpl-decisions">{{ decision_row({title: '', decider_id: '', decision: ''}) }}</template>
+    <button class="btn btn-quiet btn-sm" type="button" data-action="add-row" data-template="tpl-decisions" data-target="rows-decisions">{{ ui.icon('plus') }}Weitere Zeile</button>
+  </div>
+
+  <div class="card">
+    <h2>Neue Risiken, Annahmen, Issues, Abhängigkeiten</h2>
+    <table class="table compact row-table">
+      <thead><tr><th scope="col">Typ</th><th scope="col">Beschreibung</th><th scope="col">Verantwortlich</th><th scope="col">Frist</th></tr></thead>
+      <tbody id="rows-raid">{% for r in rows.raid %}{{ raid_row(r) }}{% endfor %}</tbody>
+    </table>
+    <template id="tpl-raid">{{ raid_row({type: 'risk', title: '', responsible_id: '', due_date: ''}) }}</template>
+    <button class="btn btn-quiet btn-sm" type="button" data-action="add-row" data-template="tpl-raid" data-target="rows-raid">{{ ui.icon('plus') }}Weitere Zeile</button>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Anlegen und verknüpfen</button>
+    <a class="btn" href="/besprechungen/{{ item.id }}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}
