@@ -19,6 +19,7 @@ function createApp({ db, config, logger }) {
   });
   env.addFilter('datum', fmt.formatDate);
   env.addFilter('datumzeit', fmt.formatDateTime);
+  env.addFilter('wochentag', fmt.weekdayShort);
   env.addFilter('zahl', fmt.formatNumber);
   env.addFilter('euro', (n) =>
     n === null || n === undefined || n === '' ? '' : `${fmt.formatNumber(n, 2)} €`,
@@ -82,6 +83,16 @@ function createApp({ db, config, logger }) {
   app.use(require('./routes/raci'));
   app.use(require('./routes/milestones'));
   app.use(require('./routes/tasks'));
+  app.use(require('./routes/meetings'));
+  app.use(require('./routes/diary'));
+  app.use(require('./routes/acceptances'));
+  app.use(require('./routes/lessons'));
+  const commRoutes = require('./routes/comm');
+  app.use(commRoutes.hub);
+  app.use(commRoutes.events);
+  app.use(commRoutes.reports);
+  app.use(commRoutes.stakeholders);
+  app.use(require('./routes/glossary'));
   app.use(require('./routes/raid'));
   app.use(require('./routes/decisions'));
   app.use(require('./routes/changes'));

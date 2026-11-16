@@ -40,12 +40,36 @@ const groups = [
       },
     ],
   },
-  { title: 'Verlauf', items: [] },
+  {
+    title: 'Verlauf',
+    items: [
+      { label: 'Besprechungen', href: '/besprechungen', icon: 'message', ready: true },
+      { label: 'Projekttagebuch', href: '/tagebuch', icon: 'book', ready: true },
+      { label: 'Abnahmen', href: '/abnahmen', icon: 'stamp', ready: true },
+      { label: 'Lessons Learned', href: '/lessons', icon: 'bulb', ready: true },
+      {
+        label: 'Kommunikationsplan',
+        href: '/kommunikation/termine',
+        icon: 'megaphone',
+        ready: true,
+        also: ['/kommunikation'],
+      },
+      { label: 'Glossar', href: '/glossar', icon: 'glossary', ready: true },
+    ],
+  },
 ];
 
 // "+ Neu"-Menü
 const quickCreate = [
   { label: 'Aufgabe', href: '/aufgaben/neu' },
+  { label: 'Besprechungsprotokoll', href: '/besprechungen/neu' },
+  { label: 'Tagebucheintrag', href: '/tagebuch/neu' },
+  { label: 'Abnahme', href: '/abnahmen/neu' },
+  { label: 'Lessons Learned', href: '/lessons/neu' },
+  { label: 'Retro', href: '/lessons/neu?art=retro' },
+  { label: 'Regeltermin', href: '/kommunikation/termine/neu' },
+  { label: 'Bericht (Kommunikationsplan)', href: '/kommunikation/berichte/neu' },
+  { label: 'Glossarbegriff', href: '/glossar/neu' },
   { label: 'Risiko', href: '/raid/neu?typ=risk' },
   { label: 'Issue', href: '/raid/neu?typ=issue' },
   { label: 'Entscheidung', href: '/entscheidungen/neu' },
