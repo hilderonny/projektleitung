@@ -1,0 +1,46 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Überblick</div>
+    <h1>Heads-up</h1>
+    <p>Kurze Notizen für das Dashboard: Dinge, die man wissen sollte, die aber in keine Tabelle passen.</p>
+  </div>
+</div>
+
+{% call ui.help('Was gehört hierher?') %}
+<p>Urlaube des Kernteams, geplante Wartungsfenster, die politische Stimmung. Setze ein <strong>Ablaufdatum</strong>, dann verschwindet die Notiz danach von selbst aus dem Dashboard. Erledigte Notizen bleiben hier als Verlauf erhalten.</p>
+<p>Keine Passwörter oder vertraulichen Zugangsdaten eintragen.</p>
+{% endcall %}
+
+<div class="card">
+  <h2>Neue Notiz</h2>
+  {% if errors and (errors | length) %}<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen.</div>{% endif %}
+  <form method="post" action="/heads-up" novalidate>
+    {{ ui.csrf() }}
+    <div class="form-grid">
+      {{ ui.field('text', 'Notiz', values, errors, required=true, cls='col-8', hint='Ein Satz genügt.') }}
+      {{ ui.field('valid_until', 'Gültig bis (optional)', values, errors, type='date', cls='col-4') }}
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Notiz anlegen</button></div>
+  </form>
+</div>
+
+<div class="card">
+  {{ ui.tabs([
+    {'href': '/heads-up', 'label': 'Aktiv (' ~ counts.aktiv ~ ')', 'key': 'aktiv'},
+    {'href': '/heads-up?ansicht=erledigt', 'label': 'Erledigt (' ~ counts.erledigt ~ ')', 'key': 'erledigt'},
+    {'href': '/heads-up?ansicht=abgelaufen', 'label': 'Abgelaufen (' ~ counts.abgelaufen ~ ')', 'key': 'abgelaufen'},
+    {'href': '/heads-up?ansicht=alle', 'label': 'Alle (' ~ counts.alle ~ ')', 'key': 'alle'}
+  ], query.ansicht) }}
+  <form method="get" action="/heads-up" class="filters" data-autosubmit>
+    <input type="hidden" name="ansicht" value="{{ query.ansicht }}">
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="Text …"></div>
+    <div class="field"><label for="f-archiv">Bestand</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <button class="btn" type="submit">Filtern</button>
+  </form>
+  <div id="headsup-table">{% include "headsup/_table.njk" %}</div>
+</div>
+{% endblock %}

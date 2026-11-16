@@ -5,6 +5,9 @@ const groups = [
     items: [
       { label: 'Startseite', href: '/', icon: 'home', ready: true, exact: true },
       { label: 'Lücken & Hinweise', href: '/luecken', icon: 'alert', ready: true },
+      { label: 'Wochenreview', href: '/review', icon: 'clipboard', ready: true },
+      { label: 'Einarbeitung', href: '/einarbeitung', icon: 'key', ready: true },
+      { label: 'Heads-up', href: '/heads-up', icon: 'bell', ready: true },
       { label: 'Hilfe', href: '/hilfe', icon: 'help', ready: true },
     ],
   },
@@ -67,6 +70,7 @@ const quickCreate = [
   { label: 'Besprechungsprotokoll', href: '/besprechungen/neu' },
   { label: 'Tagebucheintrag', href: '/tagebuch/neu' },
   { label: 'Statusbericht', href: '/statusberichte/neu' },
+  { label: 'Heads-up-Notiz', href: '/heads-up' },
   { label: 'Abnahme', href: '/abnahmen/neu' },
   { label: 'Lessons Learned', href: '/lessons/neu' },
   { label: 'Retro', href: '/lessons/neu?art=retro' },

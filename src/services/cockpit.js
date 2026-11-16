@@ -18,7 +18,7 @@ const meetings = require('./meetings');
 const stakeholders = require('./stakeholders');
 const comm = require('./comm');
 const headsup = require('./headsup');
-const review = require('./review');
+const { lastCompletedOn } = require('./reviewlog');
 const backup = require('./backup');
 const gaps = require('./gaps');
 
@@ -308,7 +308,8 @@ function build(db, project, today, { backupDir = null } = {}) {
       .filter((s) => s.contact.state === 'ueberfaellig').length,
     headsUp: headsup.listActive(db, pid, today),
     gaps: { total: gapInfo.total, hints: gapInfo.hintTotal },
-    review: status.weeklyReviewState(review.lastCompletedOn(db, pid), today),
+    review: status.weeklyReviewState(lastCompletedOn(db, pid), today),
+    lastReviewOn: lastCompletedOn(db, pid),
     backup: backupDir ? status.backupState(lastBackup, today) : null,
   };
 }

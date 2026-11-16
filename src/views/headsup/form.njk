@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/heads-up">Heads-up</a> › Bearbeiten</div>
+    <h1>Notiz bearbeiten</h1>
+  </div>
+</div>
+{% if errors and (errors | length) %}<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen.</div>{% endif %}
+<form method="post" action="/heads-up/{{ note.id }}/bearbeiten" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {{ ui.field('text', 'Notiz', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('valid_until', 'Gültig bis (optional)', values, errors, type='date', cls='col-4') }}
+    </div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Speichern</button><a class="btn" href="/heads-up">Abbrechen</a></div>
+</form>
+{% endblock %}

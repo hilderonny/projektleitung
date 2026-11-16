@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <div class="breadcrumb">Überblick · Stand {{ dash.today | datum }}</div>
+    <div class="breadcrumb">Überblick · Stand {{ dash.today | datum }}{% if dash.lastReviewOn %} · zuletzt aktualisiert (Wochenreview) {{ dash.lastReviewOn | datum }}{% endif %}</div>
     <h1>{{ project.name }}</h1>
     <p>{% if project.main_goal %}{{ project.main_goal }}{% else %}Noch kein Hauptziel erfasst.{% endif %}</p>
   </div>
