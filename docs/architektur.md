@@ -31,7 +31,7 @@ data/                    SQLite, Logs, Backups (nicht im Git)
 ```
 
 ## Schichten
-Route (parsen, zod-validieren, Service aufrufen, rendern/redirect) → Service (Regeln, Transaktionen, Verlauf, IDs) → SQL (better-sqlite3, synchron, Prepared Statements). Templates erhalten fertig berechnete Werte (z. B. `ampel`, `ueberfaellig`).
+Route (parsen, zod-validieren, Service aufrufen, rendern/redirect) → Service (Regeln, Transaktionen, Verlauf, IDs) → SQL (`node:sqlite` über die Hülle in `db/index.js`, synchron, Prepared Statements). Templates erhalten fertig berechnete Werte (z. B. `ampel`, `ueberfaellig`).
 
 ## Datenmodell (Übersicht, wächst mit Meilensteinen)
 Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated_at`, `archived_at` (NULL = aktiv). Fachliche ID (`R-001`) steht in `code` (UNIQUE je Projekt).
@@ -66,7 +66,7 @@ erDiagram
 ## Designentscheidungen
 | Entscheidung | Begründung |
 |---|---|
-| better-sqlite3 (synchron) | Einzelnutzer, einfachste Transaktionen, schnell, FTS5 enthalten |
+| `node:sqlite` (synchron) statt better-sqlite3 | Keine native Zusatzbibliothek (kein Build, keine Prebuilds), FTS5 enthalten. `src/db/index.js` ergänzt `transaction()` (verschachtelt über Savepoints), `pragma()`, Array-Parameter und ignoriert unbenutzte Named-Parameter; Zeilen sind einfache Objekte |
 | Express 5 + Nunjucks + htmx | Vorgabe; SSR hält Logik serverseitig, htmx genügt für Inline-Edits |
 | Fachliche IDs in `code`, numerischer PK intern | Umbenennung/Verweise stabil, IDs nie wiederverwendet (Zähler in `id_counters`, auch nach Archivierung) |
 | Ein `raid_items`-Typ-Tabelle statt vier | Gleiche Felder (Status, Verantwortlicher, Frist, geprüft), einfache Umwandlung Risiko → Issue und gemeinsame Listen |

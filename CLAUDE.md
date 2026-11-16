@@ -4,7 +4,7 @@
 Lokale Einzelnutzer-Webanwendung für einen Projektleiter (Client-Server-Implementierungsprojekt, wenig PL-Erfahrung). Sie ersetzt die Markdown-Sammlung in `projekt-handbuch/` (**fachliche Spezifikation, nie verändern**). Die vollständige Aufgabenbeschreibung steht in `prompt-claude-code.md`.
 
 ## Techstack
-Node.js (LTS, getestet mit 24) · Express 5 · Nunjucks (SSR) · htmx 2 (lokal in `public/vendor/`) · SQLite via `better-sqlite3` (FTS5) · `zod` · `helmet` · Tests mit `node:test` + `supertest` · ESLint + Prettier. Kein SPA, kein Frontend-Build, keine CDNs.
+Node.js (LTS, getestet mit 24) · Express 5 · Nunjucks (SSR) · htmx 2 (lokal in `public/vendor/`) · SQLite über das eingebaute `node:sqlite` (FTS5, Hülle in `src/db/index.js`) · `zod` · `helmet` · Tests mit `node:test` + `supertest` · ESLint + Prettier. Kein SPA, kein Frontend-Build, keine CDNs.
 
 ## Befehle
 ```
