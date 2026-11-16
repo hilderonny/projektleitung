@@ -802,7 +802,7 @@ dialog::backdrop {
 }
 @media (max-width: 900px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
     position: static;
@@ -1658,7 +1658,9 @@ mark {
     flex: 1 1 100%;
   }
   .topbar-search input {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
     max-width: none;
   }
 }

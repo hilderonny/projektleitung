@@ -1554,7 +1554,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       form(overrides.overrideSchema, {
         ampel: 'gelb',
         reason:
-          'Technische Leitung ist stark ausgelastet, auch wenn die Aufgabenlage noch grün wirkt.',
+          'Die Überlastung der Technischen Leitung ist bekannt; Aufgaben gehen an den Lieferanten, die Vertretung ist eingearbeitet.',
       }),
       ampeln.ressourcen.computed,
     );
