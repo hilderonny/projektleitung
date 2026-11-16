@@ -1,0 +1,182 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Überblick · Stand {{ o.today | datum }}</div>
+    <h1>Einarbeitung und Vertretung</h1>
+    <p>Eine Vertretung soll sich in ca. {{ o.totalMinutes }} Minuten einarbeiten und das Projekt danach einige Tage oder Wochen handlungsfähig führen können. Diese Seite stellt dafür alles aus den aktuellen Daten zusammen.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" data-action="print">{{ ui.icon('printer') }}<span>Drucken</span></button>
+    <a class="btn btn-primary" href="/einarbeitung/uebergabe/neu">{{ ui.icon('plus') }}<span>Übergabeprotokoll anlegen</span></a>
+  </div>
+</div>
+
+<div class="callout callout-warn">{{ ui.icon('key') }}<span><strong>Keine Passwörter, Zugangsdaten oder Tokens speichern.</strong> Hier stehen nur Hinweise, wo Zugänge liegen und wer sie vergibt.</span></div>
+
+{% call ui.help('Wie nutze ich diese Seite?') %}
+<p><strong>Für die Vertretung:</strong> Lies die Punkte von oben nach unten. Der Abschnitt „Das Wichtigste in drei Sätzen“ genügt für den ersten Überblick, die Tabelle „Fällig in den nächsten 4 Wochen“ sagt dir, was in deiner Zeit ansteht.</p>
+<p><strong>Für die Projektleitung vor der Abwesenheit:</strong> Lege ein Übergabeprotokoll an (Zeitraum, Erreichbarkeit, offene Zusagen) und pflege die Fundorte der Zugänge. Alles andere entsteht automatisch aus deinen Daten.</p>
+{% endcall %}
+
+<section class="card" aria-labelledby="e-start">
+  <h2 id="e-start">1. Schnell-Einstieg: Lesereihenfolge</h2>
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">#</th><th scope="col">Seite</th><th scope="col">Zweck</th><th scope="col">Stand</th><th scope="col" class="num">Zeit</th></tr></thead>
+    <tbody>{% for r in o.reading %}
+    <tr><td>{{ r.n }}</td><td><a href="{{ r.url }}">{{ r.title }}</a></td><td>{{ r.purpose }}</td><td class="muted">{{ r.figure }}</td><td class="num">{{ r.min }} Min.</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <p class="small muted">Danach bei Bedarf: <a href="/raci">RACI</a>, <a href="/arbeitspakete">Arbeitspakete</a>, <a href="/meilensteine">Meilensteine</a>, <a href="/schnittstellen">Schnittstellen</a>, <a href="/glossar">Glossar</a>.</p>
+</section>
+
+<section class="card" aria-labelledby="e-drei">
+  <h2 id="e-drei">2. Das Wichtigste in drei Sätzen</h2>
+  <ol>
+    <li><strong>Ziel des Projekts:</strong> {% if o.facts.goal %}{{ o.facts.goal }}{% else %}Noch kein Hauptziel erfasst (<a href="/projekt/bearbeiten">im Projektauftrag ergänzen</a>).{% endif %}</li>
+    <li><strong>Größtes Risiko derzeit:</strong> {% if o.facts.risk %}<a href="/raid/{{ o.facts.risk.id }}"><span class="code">{{ o.facts.risk.code }}</span> {{ o.facts.risk.title }}</a>{% if o.facts.risk.value %} (Risikowert {{ o.facts.risk.value }}){% endif %}{% else %}Kein offenes Risiko erfasst.{% endif %}</li>
+    <li><strong>Nächster Meilenstein / wichtigste Entscheidung:</strong>
+      {% if o.facts.milestone %}<a href="/meilensteine/{{ o.facts.milestone.id }}"><span class="code">{{ o.facts.milestone.code }}</span> {{ o.facts.milestone.title }}</a> am {{ (o.facts.milestone.forecast_date or o.facts.milestone.plan_date) | datum }}{% else %}kein offener Meilenstein{% endif %};
+      {% if o.facts.decision %}<a href="/entscheidungen/{{ o.facts.decision.id }}"><span class="code">{{ o.facts.decision.code }}</span> {{ o.facts.decision.title }}</a>{% if o.facts.decision.due_date %} (bis {{ o.facts.decision.due_date | datum }}){% endif %}{% else %}keine offene Entscheidung{% endif %}.</li>
+  </ol>
+  <p>Gesamtampel: {{ ui.ampel_full(o.facts.gesamt) }} <a class="small" href="/">zur Startseite</a></p>
+</section>
+
+<section class="card" aria-labelledby="e-termine">
+  <h2 id="e-termine">3. Wiederkehrende Termine</h2>
+  {% if o.events.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">ID</th><th scope="col">Termin</th><th scope="col">Rhythmus</th><th scope="col">Teilnehmer</th><th scope="col">Ziel</th><th scope="col">Protokoll</th></tr></thead>
+    <tbody>{% for e in o.events %}
+    <tr><td class="code"><a href="/kommunikation/termine/{{ e.id }}">{{ e.code }}</a></td><td>{{ e.title }}</td><td>{{ e.rhythm or '–' }}</td><td>{{ e.participants or '–' }}</td><td>{{ e.purpose or '–' }}</td><td>{{ e.storage or '–' }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="muted">Noch keine Regeltermine. Teambesprechung, Lenkungskreis oder Lieferanten-Jour-fixe legst du im <a href="/kommunikation/termine/neu">Kommunikationsplan</a> an, sie erscheinen dann hier.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="e-faellig">
+  <h2 id="e-faellig">4. Fällig in den nächsten {{ o.daysRange // 7 }} Wochen</h2>
+  <p class="small muted">Aufgaben, Meilensteine, Entscheidungen, Lieferungen, Abhängigkeiten, Issues und Berichte, zuerst das Überfällige. Täglich: Projektpostfach prüfen, Blocker im Team klären. Wöchentlich: die <a href="/review">Review-Checkliste</a> abarbeiten.</p>
+  {% if o.upcoming.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Bis</th><th scope="col">Art</th><th scope="col">Was</th><th scope="col">Mit wem</th></tr></thead>
+    <tbody>{% for u in o.upcoming %}
+    <tr><td class="nowrap">{{ u.date | datum }} {{ ui.overdue_badge(u.overdue) }}</td><td>{{ u.kind }}</td><td><a href="{{ u.url }}"><span class="code">{{ u.code }}</span> {{ u.title }}</a></td><td>{{ u.who or '–' }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">In den nächsten {{ o.daysRange // 7 }} Wochen ist nichts mit Termin erfasst.</p>{% endif %}
+</section>
+
+<section class="card" aria-labelledby="e-befugnis">
+  <h2 id="e-befugnis">5. Befugnisse der Vertretung</h2>
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Darf selbst entscheiden</th><th scope="col">Nur nach Rücksprache mit der Projektleitung</th><th scope="col">Nur durch den Auftraggeber</th></tr></thead>
+    <tbody><tr>
+      <td><ul><li>Aufgaben priorisieren und zuweisen</li><li>Besprechungen einberufen</li><li>Protokolle und Berichte versenden</li></ul></td>
+      <td><ul><li>Termine einzelner Arbeitspakete verschieben{% if o.toleranceDays != none %} (bis zu {{ o.toleranceDays }} Tage, Toleranz aus dem Projektauftrag){% endif %}</li><li>Zusagen an Lieferanten</li></ul></td>
+      <td><ul><li>Änderungen an Budget, Gesamttermin und Umfang</li><li>Vertragliche Änderungen</li><li>Abnahme von Meilensteinen</li></ul></td>
+    </tr></tbody>
+  </table></div>
+  <p class="small muted">Vorlage aus dem Handbuch. Abweichende Absprachen gehören ins Übergabeprotokoll.</p>
+</section>
+
+<section class="card" aria-labelledby="e-eskal">
+  <h2 id="e-eskal">6. Eskalationswege</h2>
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Situation</th><th scope="col">Erste Stelle</th><th scope="col">Zweite Stelle</th><th scope="col">Frist</th></tr></thead>
+    <tbody>{% for r in o.escalation.rows %}
+    <tr><td>{{ r.situation }}</td><td>{{ r.first or '– (nicht hinterlegt, bitte im Übergabeprotokoll ergänzen)' }}</td><td>{{ r.second or '–' }}</td><td>{{ r.deadline }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if o.escalation.suppliers.length %}
+  <h3 class="card-sub">Lieferanten mit offenen Lieferungen</h3>
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Lieferant</th><th scope="col">Ansprechpartner</th><th scope="col">Eskalationskontakt</th></tr></thead>
+    <tbody>{% for s in o.escalation.suppliers %}<tr><td>{{ s.name }}</td><td>{{ s.first or '–' }}</td><td>{{ s.second or '–' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="e-zusagen">
+  <h2 id="e-zusagen">7. Offene Zusagen und Besonderheiten</h2>
+  {% if o.commitments.manual.length %}
+  <h3 class="card-sub">Aus dem Übergabeprotokoll</h3>
+  <ul>{% for l in o.commitments.manual %}<li>{{ l }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if o.commitments.derived.length %}
+  <h3 class="card-sub">Aus den Daten</h3>
+  <ul>{% for c in o.commitments.derived %}<li>{{ c.kind }} <a href="{{ c.url }}"><span class="code">{{ c.code }}</span> {{ c.title }}</a>: {{ c.note }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if not o.commitments.manual.length and not o.commitments.derived.length %}
+  <p class="muted">Nichts erfasst. Hier gehört alles hin, was nirgends sonst dokumentiert ist, zum Beispiel „Herr X wurde Zugang zur Testumgebung bis Monatsende versprochen“. Trage es im Übergabeprotokoll unter „Offene Zusagen und Besonderheiten“ ein.</p>
+  {% endif %}
+</section>
+
+<section class="card" id="uebergabe" aria-labelledby="e-uebergabe">
+  <div class="card-head"><h2 id="e-uebergabe">8. Übergabeprotokoll</h2><a class="btn btn-sm" href="/einarbeitung/uebergabe/neu">{{ ui.icon('plus') }}<span>Neues Protokoll</span></a></div>
+  {% if o.latest %}
+  {% set h = o.latest %}
+  {% if h.secrets.length %}<div class="callout callout-danger" role="alert">{{ ui.icon('key') }}<span>Das Protokoll enthält vermutlich ein Passwort oder Token (Felder: {{ h.secrets | join(', ') }}). Bitte entfernen und nur den Fundort notieren.</span></div>{% endif %}
+  <dl class="kv">
+    <dt>Vertretungszeitraum</dt><dd>{{ (h.period_from | datum) or '–' }} bis {{ (h.period_to | datum) or '–' }}</dd>
+    <dt>Vertretung</dt><dd>{{ h.deputy or '–' }}</dd>
+    <dt>Übergeben am</dt><dd>{{ (h.handed_over_on | datum) or '–' }}</dd>
+    <dt>Stand des Projektstatus</dt><dd>{{ (h.status_date | datum) or '–' }}</dd>
+    <dt>Erreichbarkeit im Notfall</dt><dd>{{ h.emergency_contact or '–' }}</dd>
+    <dt>Besonders beachten</dt><dd>{{ h.special_notes or '–' }}</dd>
+    <dt>Bestätigung Vertretung</dt><dd>{{ h.confirmation or '–' }}</dd>
+  </dl>
+  <p><a class="btn btn-sm" href="/einarbeitung/uebergabe/{{ h.id }}/bearbeiten">{{ ui.icon('edit') }}<span>Bearbeiten</span></a>
+    {{ ui.confirm_btn('/einarbeitung/uebergabe/' ~ h.id ~ '/archivieren', 'Übergabeprotokoll archivieren? Es lässt sich wiederherstellen.') }}</p>
+  {% if o.handovers.length > 1 %}
+  <h3 class="card-sub">Frühere Protokolle</h3>
+  <ul class="list-plain">{% for p in o.handovers %}{% if not loop.first %}
+    <li>{{ (p.handed_over_on | datum) or 'ohne Datum' }}, {{ (p.period_from | datum) or '–' }} bis {{ (p.period_to | datum) or '–' }}, {{ p.deputy or 'ohne Vertretung' }} · <a href="/einarbeitung/uebergabe/{{ p.id }}/bearbeiten">ansehen</a></li>{% endif %}{% endfor %}</ul>
+  {% endif %}
+  {% else %}
+  {% call ui.empty('clipboard', 'Noch kein Übergabeprotokoll') %}
+  <p>Bevor du dich vertreten lässt, hältst du hier fest: Zeitraum, Erreichbarkeit im Notfall, was besonders zu beachten ist und welche informellen Zusagen laufen. Die Vertretung bestätigt es.</p>
+  <p><a class="btn btn-primary" href="/einarbeitung/uebergabe/neu">Übergabeprotokoll anlegen</a></p>
+  {% endcall %}
+  {% endif %}
+</section>
+
+<section class="card" id="zugaenge" aria-labelledby="e-zugang">
+  <div class="card-head"><h2 id="e-zugang">9. Wichtige Orte und Zugänge (nur Fundorte)</h2><a class="btn btn-sm" href="/einarbeitung/zugaenge/neu">{{ ui.icon('plus') }}<span>Fundort hinzufügen</span></a></div>
+  {% if o.access.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Ressource</th><th scope="col">Ort / Link</th><th scope="col">Zugang über</th><th scope="col">Hinweise</th><th scope="col"><span class="visually-hidden">Aktionen</span></th></tr></thead>
+    <tbody>{% for a in o.access %}
+    <tr><td><strong>{{ a.system }}</strong>{% if a.secrets.length %}<div class="small">{{ ui.badge('danger', 'key', 'sieht nach Passwort aus') }}</div>{% endif %}</td>
+      <td>{{ a.location or '–' }}</td><td>{{ a.contact or '–' }}</td><td>{{ a.notes or '–' }}</td>
+      <td class="nowrap"><a class="btn btn-quiet btn-sm" href="/einarbeitung/zugaenge/{{ a.id }}/bearbeiten">{{ ui.icon('edit') }}<span>Bearbeiten</span></a>
+        {{ ui.confirm_btn('/einarbeitung/zugaenge/' ~ a.id ~ '/archivieren', 'Fundort „' ~ a.system ~ '“ archivieren?') }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {% call ui.empty('key', 'Noch keine Fundorte') %}
+  <p>Trage ein, <em>wo</em> Zugänge liegen, nicht die Zugänge selbst, zum Beispiel „Ticket-System, Passwortmanager Tresor Projekt, vergeben durch IT-Betrieb“. Typisch sind Repository, Ticket-System, Projektpostfach, Dokumentenablage und die Testumgebungen.</p>
+  <p><a class="btn btn-primary" href="/einarbeitung/zugaenge/neu">Ersten Fundort anlegen</a></p>
+  {% endcall %}
+  {% endif %}
+  <p class="small"><a href="/einarbeitung?archiv=1#archiv">Archivierte Einträge anzeigen</a></p>
+</section>
+
+{% if archiv %}
+<section class="card" id="archiv">
+  <h2>Archiv</h2>
+  {% if archivedAccess.length %}
+  <h3 class="card-sub">Fundorte</h3>
+  <ul class="list-plain">{% for a in archivedAccess %}<li>{{ a.system }} {{ ui.post_btn('/einarbeitung/zugaenge/' ~ a.id ~ '/wiederherstellen', 'Wiederherstellen') }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if archivedHandovers.length %}
+  <h3 class="card-sub">Übergabeprotokolle</h3>
+  <ul class="list-plain">{% for h in archivedHandovers %}<li>{{ (h.handed_over_on | datum) or 'ohne Datum' }}, {{ h.deputy or 'ohne Vertretung' }} {{ ui.post_btn('/einarbeitung/uebergabe/' ~ h.id ~ '/wiederherstellen', 'Wiederherstellen') }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if not archivedAccess.length and not archivedHandovers.length %}<p class="muted">Nichts archiviert.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
