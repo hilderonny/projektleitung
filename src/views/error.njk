@@ -1,9 +1,17 @@
 {% extends "layout.njk" %}
 {% block content %}
 <div class="error-page">
-  <div class="code">{{ status }}</div>
+  <div class="code" aria-hidden="true">{{ status }}</div>
   <h1>{{ title }}</h1>
   <p class="muted">{{ message }}</p>
-  <p><a class="btn btn-primary" href="/">Zur Startseite</a></p>
+  {% if status == 500 %}
+  <p class="small muted">Zeitpunkt: {{ time }}{% if errorId %} · Fehler-ID: <strong>{{ errorId }}</strong>{% endif %}<br>
+  Technische Einzelheiten stehen im Protokoll (Ordner <code>data/logs</code>, Datei <code>app.log</code>) unter dieser Fehler-ID.</p>
+  {% endif %}
+  <p class="error-actions">
+    {% if status == 403 %}<a class="btn btn-primary" href="{{ back or '/' }}">Seite neu laden</a>{% elif status == 400 or status == 413 %}<a class="btn btn-primary" href="{{ back or '/' }}">Zurück zur Seite</a>{% endif %}
+    <a class="btn{% if status != 403 and status != 400 and status != 413 %} btn-primary{% endif %}" href="/">Zur Startseite</a>
+    {% if project %}<a class="btn" href="/suche">Suche</a>{% endif %}
+  </p>
 </div>
 {% endblock %}

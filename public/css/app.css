@@ -1631,3 +1631,63 @@ body.print-view {
   margin-right: var(--s2);
   flex: none;
 }
+
+/* Globale Suche (M6) */
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.topbar-search input {
+  width: 15rem;
+  max-width: 40vw;
+}
+.search-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.search-hits > li {
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--border);
+}
+.search-hits > li:first-child {
+  border-top: 0;
+}
+.search-title {
+  font-weight: 600;
+}
+.search-snippet {
+  color: var(--text-muted);
+  margin-top: var(--s1);
+}
+mark {
+  background: var(--warn-bg);
+  color: inherit;
+  font-weight: 600;
+  border-radius: 2px;
+  padding: 0 2px;
+  outline: 1px solid var(--warn);
+}
+.search-exact {
+  border-color: var(--accent);
+}
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar-search {
+    order: 5;
+    flex: 1 1 100%;
+  }
+  .topbar-search input {
+    width: 100%;
+    max-width: none;
+  }
+}
+.error-actions {
+  display: flex;
+  gap: var(--s2);
+  justify-content: center;
+  flex-wrap: wrap;
+}

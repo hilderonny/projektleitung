@@ -55,6 +55,11 @@
         {% endif %}
         <div class="spacer"></div>
         {% if project %}
+        <form class="topbar-search" method="get" action="/suche" role="search">
+          <label class="visually-hidden" for="global-search">Suche im Projekt</label>
+          <input id="global-search" type="search" name="q" placeholder="Suchen … ( / )" maxlength="200" autocomplete="off">
+          <button class="btn btn-quiet" type="submit" aria-label="Suchen">{{ ui.icon('search') }}</button>
+        </form>
         <details class="menu" id="quick-create">
           <summary class="btn btn-primary" aria-label="Neu anlegen (Taste n)">{{ ui.icon('plus') }}<span>Neu</span></summary>
           <div class="menu-panel">
@@ -65,6 +70,7 @@
       </header>
 
       <main id="inhalt" class="content" tabindex="-1">
+        <div id="htmx-error" aria-live="assertive"></div>
         {% block content %}{% endblock %}
       </main>
     </div>

@@ -1,0 +1,5 @@
+{# Fehlermeldung für htmx-Anfragen (Ziel: #htmx-error im Layout) #}
+<div class="callout callout-danger" role="alert">
+  <strong>{{ title }}.</strong> {{ message }}
+  {% if errorId %}<span class="small">(Fehler-ID {{ errorId }}, {{ time }})</span>{% endif %}
+</div>

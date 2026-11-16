@@ -3,7 +3,9 @@ const express = require('express');
 const helmet = require('helmet');
 const nunjucks = require('nunjucks');
 const fmt = require('./lib/format');
+const { markHtml } = require('./lib/highlight');
 const { buildNav, quickCreate } = require('./nav');
+const { notFoundHandler, errorHandler } = require('./middleware/errors');
 const { cookiesAndFlash, csrf, projectContext } = require('./middleware/context');
 
 function createApp({ db, config, logger }) {
@@ -24,6 +26,8 @@ function createApp({ db, config, logger }) {
   env.addFilter('euro', (n) =>
     n === null || n === undefined || n === '' ? '' : `${fmt.formatNumber(n, 2)} €`,
   );
+  // Suchtreffer: erst escapen, dann Platzhalter zu <mark> (siehe lib/highlight.js)
+  env.addFilter('mark', (s) => new nunjucks.runtime.SafeString(markHtml(s)));
   env.addFilter('zeilen', (s) =>
     String(s ?? '')
       .split(/\r?\n/)
@@ -77,6 +81,7 @@ function createApp({ db, config, logger }) {
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use(require('./routes/home'));
   app.use(require('./routes/cockpit'));
+  app.use(require('./routes/search'));
   app.use(require('./routes/statusreports'));
   app.use(require('./routes/review'));
   app.use(require('./routes/handover'));
@@ -109,36 +114,8 @@ function createApp({ db, config, logger }) {
   app.use(interfaceRoutes.qRouter);
   app.use(require('./routes/links').router);
 
-  app.use((req, res) => {
-    res.status(404).render('error', {
-      status: 404,
-      title: 'Seite nicht gefunden',
-      message: 'Diese Seite gibt es nicht (mehr).',
-    });
-  });
-
-  app.use((err, req, res, _next) => {
-    const status = err.status || 500;
-    if (status >= 500) logger?.error(`${req.method} ${req.originalUrl}: ${err.stack || err}`);
-    else logger?.warn(`${req.method} ${req.originalUrl}: ${err.message}`);
-    const message =
-      status >= 500
-        ? 'Es ist ein unerwarteter Fehler aufgetreten. Details stehen im Protokoll (data/logs/app.log).'
-        : err.publicMessage || err.message;
-    if (req.get('hx-request')) return res.status(status).type('text').send(message);
-    res.status(status).render('error', {
-      status,
-      title:
-        status === 403
-          ? 'Aktion nicht erlaubt'
-          : status === 404
-            ? 'Nicht gefunden'
-            : status >= 500
-              ? 'Fehler'
-              : 'Anfrage fehlgeschlagen',
-      message,
-    });
-  });
+  app.use(notFoundHandler);
+  app.use(errorHandler(logger));
 
   return app;
 }

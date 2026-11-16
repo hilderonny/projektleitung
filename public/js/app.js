@@ -8,6 +8,15 @@
     if (meta) e.detail.headers['X-CSRF-Token'] = meta.content;
   });
 
+  // Fehlerantworten (4xx/5xx) mit Meldungsfragment trotzdem anzeigen (Ziel #htmx-error)
+  document.addEventListener('htmx:beforeSwap', function (e) {
+    var xhr = e.detail.xhr;
+    if (xhr && xhr.status >= 400 && xhr.getResponseHeader('HX-Retarget')) {
+      e.detail.shouldSwap = true;
+      e.detail.isError = false;
+    }
+  });
+
   // Theme-Umschalter: hell -> dunkel -> System
   function currentTheme() {
     return document.documentElement.getAttribute('data-theme') || 'system';
