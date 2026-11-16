@@ -14,9 +14,9 @@ npm test             # node:test
 npm run lint         # eslint + prettier --check
 npm run format
 npm run backup       # konsistente DB-Sicherung nach BACKUP_DIR
-npm run seed:demo    # (M6) Demo-Datenbank (data/demo.db)
+npm run seed:demo    # Demo-Datenbank data/demo.db (-- --force überschreibt); Start: DB_PATH=data/demo.db npm start
 ```
-Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`), `BACKUP_DIR` (`./data/backups`), `LOG_DIR` (`./data/logs`).
+Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`), `BACKUP_DIR` (`./data/backups`), `LOG_DIR` (`./data/logs`), `DEMO_DB_PATH` (`./data/demo.db`).
 
 ## Konventionen
 - UI vollständig deutsch, Datum Anzeige `TT.MM.JJJJ`, Speicherung ISO `JJJJ-MM-TT`. Code/Bezeichner/Commits englisch, Kommentare knapp deutsch.
@@ -37,10 +37,11 @@ Konfiguration per Umgebungsvariablen: `PORT` (3000), `DB_PATH` (`./data/app.db`)
 - Protokoll → Aufgaben/Entscheidungen/RAID nur über `services/meetings.js` (`createFromProtocol`, eine Transaktion, nutzt die Create-Funktionen der Zielmodule). Das Tagebuch hat bewusst keine Änderungsfunktion (nur `addAddition`, `archive` mit Begründung). Abnahmeergebnis → Meilensteinstatus über `status.milestoneStatusFor` + `milestones.setStatus`.
 - M5: Statusbericht `SB-001`. Ampelregeln (Dimensionen, Gesamt, Trend, Review-/Backup-Fälligkeit) stehen in `status.js`; `services/cockpit.js` sammelt die Signale, `services/gaps.js` die Hinweise der Module. Gespeicherte Statusberichte sind unveränderlich (kein Bearbeiten, DB-Trigger), Korrektur = neue Version. Keine Passwörter: Eingaben laufen durch `lib/secrets.js` (Warnung, keine Sperre).
 - Mehrere `mountRegister`-Aufrufe brauchen je einen eigenen Router (`router.param('id')` gilt je Router).
+- M6: Globale Suche über FTS5 (`search_index`, Migration 008, per **Trigger** aktuell). **Neuer Objekttyp mit Detailseite → `references.js` (REGISTRY), `nav.js` UND die Suche pflegen** (neue Migration mit Triggern; ein Test erinnert daran). Suchtreffer nie ungeprüft als HTML ausgeben (Filter `mark`, `lib/highlight.js`). Zeitleiste in `services/timeline.js` (rein, „heute“ injiziert). Fehlerseiten in `middleware/errors.js` (500 mit Fehler-ID, Stacktrace nur im Log). Demo-Daten nur über `scripts/seed-demo.js` (Services, nie rohes SQL für Fachdaten, nie `app.db`). Benutzerhandbuch `docs/benutzerhandbuch.md` wird in der App gerendert (`/hilfe/handbuch`); bei Änderungen an Bedienung mitpflegen.
 
 ## Verzeichnisse
 Siehe `docs/architektur.md`. Annahmen: `docs/annahmen.md`.
 
 ## Stand / Meilensteine
-M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte ✔ · M5 Cockpit ✔ · M6 Feinschliff. Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
+M1 Gerüst ✔ · M2 Stammdaten/Planung ✔ · M3 Steuerung ✔ · M4 Verlauf/Berichte ✔ · M5 Cockpit ✔ · M6 Feinschliff ✔ (Suche, Zeitleiste, Demo-Seed, Fehlerseiten, Benutzerhandbuch, README). Aktueller Stand steht im letzten Git-Commit und in `docs/architektur.md` (Abschnitt „Fortschritt“).
 Nicht bauen: Login, Markdown-Import/-Export, Docker, Cloud, Mail, Mehrbenutzer. Nicht pushen.

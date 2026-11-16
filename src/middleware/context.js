@@ -64,7 +64,7 @@ function csrf(req, res, next) {
 
 // Aktives Projekt bestimmen (Cookie 'pid'), Projektliste für den Umschalter bereitstellen
 function projectContext(db) {
-  const open = ['/projekte/neu', '/projekte', '/hilfe', '/health'];
+  const open = ['/projekte/neu', '/projekte', '/hilfe', '/hilfe/handbuch', '/health'];
   return (req, res, next) => {
     const list = projects.listProjects(db);
     res.locals.projectList = list;

@@ -79,7 +79,7 @@ mountRegister(router, {
   newTitle: 'Neuer Mangel',
   notFound: 'Diesen Mangel gibt es nicht.',
   msg: {
-    created: 'Mangel erfasst.',
+    created: 'Mangel angelegt.',
     saved: 'Mangel gespeichert.',
     archived: 'Mangel archiviert. Er lässt sich unter „Archiv“ wiederherstellen.',
     restored: 'Mangel wiederhergestellt.',

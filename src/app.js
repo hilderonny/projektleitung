@@ -81,6 +81,7 @@ function createApp({ db, config, logger }) {
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use(require('./routes/home'));
   app.use(require('./routes/cockpit'));
+  app.use(require('./routes/help'));
   app.use(require('./routes/search'));
   app.use(require('./routes/timeline'));
   app.use(require('./routes/statusreports'));

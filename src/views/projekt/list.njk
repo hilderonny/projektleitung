@@ -6,6 +6,10 @@
   <div class="actions"><a class="btn btn-primary" href="/projekte/neu">{{ ui.icon('plus') }}Neues Projekt</a></div>
 </div>
 
+{% call ui.help('Was ist ein Projekt in dieser Anwendung?') %}
+<p>Alle Daten (Aufgaben, Risiken, Berichte …) gehören zu genau einem Projekt. Du kannst mehrere Projekte nebeneinander führen und oben links zwischen ihnen wechseln. Archivierte Projekte bleiben erhalten und lassen sich wiederherstellen; gelöscht wird nichts.</p>
+{% endcall %}
+
 <div class="card">
   <h2>Aktiv</h2>
   {% if active.length %}

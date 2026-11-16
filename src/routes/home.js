@@ -44,6 +44,4 @@ router.get('/', (req, res) => {
   });
 });
 
-router.get('/hilfe', (req, res) => res.render('hilfe', { title: 'Hilfe' }));
-
 module.exports = router;

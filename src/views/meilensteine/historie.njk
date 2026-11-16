@@ -11,6 +11,10 @@
 {% set activeTab = 'historie' %}
 {% include "meilensteine/_tabs.njk" %}
 
+{% call ui.help('Wozu die Terminhistorie?') %}
+<p>Wenn sich ein Termin verschiebt, vergisst man später schnell, wann und warum. Die App hält deshalb jede Verschiebung von Plan- oder Prognosetermin fest, immer mit Begründung. So kannst du dem Auftraggeber jederzeit erklären, wie sich der Zeitplan entwickelt hat. Eine Übersicht über alle Meilensteine in der Zeit findest du in der <a href="/zeitleiste">Zeitleiste</a>.</p>
+{% endcall %}
+
 <div class="card">
   {% if history.length %}
   <div class="table-wrap"><table class="table">

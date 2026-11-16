@@ -213,7 +213,7 @@ mountRegister(qRouter, {
   newTitle: 'Neue Schnittstellenfrage',
   notFound: 'Diese Frage gibt es nicht.',
   msg: {
-    created: 'Frage erfasst.',
+    created: 'Frage angelegt.',
     saved: 'Frage gespeichert.',
     archived: 'Frage archiviert. Sie lässt sich unter „Archiv“ wiederherstellen.',
     restored: 'Frage wiederhergestellt.',

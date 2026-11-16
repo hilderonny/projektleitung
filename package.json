@@ -8,13 +8,13 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "backup": "node scripts/backup.js",
-    "seed:demo": "node scripts/seed-demo.js"
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "seed:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js"
   },
   "dependencies": {
     "express": "^5.3.0",

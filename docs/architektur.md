@@ -8,7 +8,7 @@
 | M3 Steuerung | fertig |
 | M4 Verlauf und Berichte | fertig (Etappen: node:sqlite · Besprechungen, Tagebuch, Abnahmen · Lessons, Kommunikationsplan, Glossar) |
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
-| M6 | offen |
+| M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
 
 ## Verzeichnisstruktur
 ```
@@ -16,17 +16,19 @@ projekt-handbuch/        Fachliche Spezifikation (read-only)
 src/
   server.js              Einstieg: Config, DB, Migrationen, listen auf 127.0.0.1
   app.js                 createApp({db, config}) – Middleware, Routen, Fehlerseiten
-  config.js              Umgebungsvariablen
+  config.js              Umgebungsvariablen (PORT, DB_PATH, BACKUP_DIR, LOG_DIR, DEMO_DB_PATH)
   logger.js              Konsole + Datei mit Zeitstempel
+  help.js                Texte der Hilfe-Seite (Bereichsbeschreibungen, Begriffe)
   db/                    index.js (open, PRAGMAs), migrate.js
-  services/              Fachlogik (ids, history, links, references, register, status, …)
+  services/              Fachlogik (ids, history, links, references, register, status, search, timeline, …)
   routes/                HTTP-Handler je Modul (crud.js: gemeinsame Register-Routen)
-  middleware/            csrf, projekt-kontext, flash
+  middleware/            context.js (csrf, projekt-kontext, flash), errors.js (Fehlerseiten)
+  lib/                   validate, format, url, secrets, highlight (Suchtreffer), markdown (Handbuch)
   views/                 Nunjucks: layout.njk, partials/, macros/, Modulordner
   nav.js                 Navigationsgruppen
 migrations/              NNN_*.sql
 public/                  css/app.css, js/app.js, vendor/htmx.min.js, icons.svg
-scripts/                 backup.js, seed-demo.js
+scripts/                 backup.js, seed-demo.js (Demo-Datenbank)
 test/                    node:test
 docs/                    architektur, annahmen, benutzerhandbuch
 data/                    SQLite, Logs, Backups (nicht im Git)
@@ -45,7 +47,7 @@ Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated
 | Steuerung | `tasks`, `raid_items` (type = risk/assumption/issue/dependency), `decisions` (Migration 004) · `change_requests`, `suppliers`, `supplier_checklist`, `deliveries`, `defects`, `interfaces`, `interface_questions` (Migration 005) | 3 |
 | Verlauf | `meetings`, `meeting_attendees`, `diary_entries`, `diary_additions`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` (Migration 006) | 4 |
 | Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` (Migration 007) | 5 |
-| Suche | `search_index` (FTS5, virtuell) | 6 |
+| Suche | `search_index` (FTS5, virtuell; Trigger je Objekttabelle, Migration 008) | 6 |
 
 `links(project_id, from_type, from_id, to_type, to_id)` bildet allgemeine Verknüpfungen ab („Verknüpft mit“); „Erwähnt in“ ergibt sich aus der Umkehrabfrage plus Textverweisen auf IDs (`R-007` im Freitext).
 
@@ -83,6 +85,20 @@ erDiagram
 | CSP `script-src 'self'`, `style-src 'self'` | Vorgabe „keine Inline-Skripte“; htmx mit `includeIndicatorStyles:false`, `allowEval:false` |
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
+
+## Routen (M6)
+`/suche` (`?q`, `?typ`, `?archiv=1`) · `/zeitleiste` (`?typ` mehrfach, `?von`, `?bis`) · `/hilfe` (Einstieg) und `/hilfe/handbuch` (Benutzerhandbuch, aus `docs/benutzerhandbuch.md` gerendert) · Fehlerseiten 404/403/400/413/500. `npm run seed:demo` erzeugt `data/demo.db` (`DEMO_DB_PATH`, `--force`).
+
+## M6-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| **Suchindex per Trigger** (`008_search.sql`: eine virtuelle FTS5-Tabelle `search_index` mit `project_id`, `type`, `ref_id`, `archived`, `code`, `title`, `body`; je Objekttabelle drei Trigger; einmalige Befüllung in der Migration) statt Hook in `register.js` | Nicht alle Schreibwege laufen über `register.js` (Protokollübernahme, Seed, Statusänderungen); der Index kann nicht am Datenstand vorbeigehen. Die Migration wurde aus der REGISTRY erzeugt; ein Test stellt sicher, dass jede REGISTRY-Tabelle Trigger hat |
+| `services/search.js`: Eingabe → Wörter aus Buchstaben/Ziffern → `"wort"*` mit UND (Umlaut-Alternative `ae/oe/ue`); ID-Treffer zuerst über `references.resolveCode`; Treffertexte mit Steuerzeichen markiert, `lib/highlight.js` escaped und erzeugt erst danach `<mark>` (Nunjucks-Filter `mark`) | Kein SQL- oder HTML-Einschleusen; Details in Annahmen 61–63 |
+| **Neue Objekttypen:** `references.js` (REGISTRY), `nav.js` und die Suche gemeinsam pflegen; für die Suche eine neue Migration mit Triggern für die neue Tabelle | Ein Typ ohne Trigger wäre nicht auffindbar (der Test `Index: jede REGISTRY-Tabelle …` schlägt dann an) |
+| `services/timeline.js`: `collect` liest über Services/Tabellen, `compose` und `milestoneGrid` sind rein mit injiziertem „heute“. Darstellung als serverseitige Tabelle (Meilensteine × Monate) plus Ereignisliste, nur mit CSS-Klassen | Kein Frontend-Build, keine Inline-Styles, zugänglich, Status immer mit Symbol und Text |
+| `scripts/seed-demo.js` exportiert `seedDemo(db, {today})` und `createDemoDatabase`; Aufbau nur über Services und `parseForm` | IDs, Verlauf, Verknüpfungen und Suchindex entstehen wie im Betrieb; Tests nutzen dieselbe Funktion auf einer In-Memory-Datenbank |
+| `middleware/errors.js`: eine Stelle für alle Fehlerseiten; htmx-Fehler als Fragment (`HX-Retarget: #htmx-error`) | Kein doppelter Code in `app.js`; kein Stacktrace im Browser, Fehler-ID verbindet Seite und Protokoll |
+| Benutzerhandbuch als Markdown-Datei in `docs/`, zur Laufzeit mit `lib/markdown.js` gerendert (mtime-Cache) | Ein Stand für Datei und Anwendung, keine neue Abhängigkeit; der Renderer escaped zuerst und erlaubt nur sichere Links |
 
 ## Routen (M5)
 `/` Dashboard (Projektampel mit Trend, Karten, Heads-up, Sicherungshinweis) · `/ampel/:dim` (gesamt, termine, budget, umfang, ressourcen, zulieferer) mit `POST …/ueberschreiben|aufheben` · `/luecken` (`?modul`, `?q`) · `/statusberichte` (`?q`, `?ampel`, `?aktuell=1`, `?archiv=1`, Sortierung), `/statusberichte/neu` (`?basis=ID` = neue Version), `/statusberichte/:id`, `/:id/druck`, `POST /:id/archivieren|wiederherstellen` (kein Bearbeiten) · `/review`, `POST /review/start`, `POST /review/:id/punkt|abschliessen`, `GET /review/:id`; der Abschluss leitet auf `/tagebuch/neu?art=woche&review=ID` · `/einarbeitung` mit `/einarbeitung/uebergabe/neu|:id/bearbeiten|archivieren|wiederherstellen` und `/einarbeitung/zugaenge/…` · `/heads-up` (`?ansicht`, `POST /:id/erledigt|bearbeiten|archivieren|wiederherstellen`). `npm run backup` sichert nach `BACKUP_DIR`.
@@ -149,4 +165,4 @@ erDiagram
 `GET /` Startseite/Dashboard-Rahmen · `GET/POST /projekt` (Stammdaten anzeigen/bearbeiten) · `POST /projekt/kriterien…`, `/projekt/rahmen…` · `GET/POST /projekte`, `/projekte/neu`, `POST /projekte/:id/wechseln|archivieren|wiederherstellen` · `GET /hilfe` · `GET /health`. Weitere Routen werden je Meilenstein ergänzt.
 
 ## Teststrategie
-`node:test` + `supertest` gegen `createApp` mit In-Memory-DB (Migrationen laufen real). Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator. `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
+`node:test` + `supertest` gegen `createApp` mit In-Memory-DB (Migrationen laufen real). Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.

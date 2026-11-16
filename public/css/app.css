@@ -154,9 +154,6 @@ a:hover {
 .nowrap {
   white-space: nowrap;
 }
-.mono {
-  font-family: var(--font-mono);
-}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -898,9 +895,6 @@ dialog::backdrop {
 .table th[aria-sort] a {
   color: var(--accent-strong);
 }
-.table td.empty-cell {
-  color: var(--text-muted);
-}
 .row-archived td {
   opacity: 0.7;
 }
@@ -1126,28 +1120,11 @@ progress {
 .inline-add.raci-col {
   grid-template-columns: 2fr 2fr auto;
 }
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .card-sub {
   margin-top: var(--s5);
 }
 .card-sub h3 {
   margin-bottom: var(--s2);
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  font-size: 0.85rem;
 }
 .callout-ok {
   border-color: color-mix(in srgb, var(--ok) 40%, transparent);
@@ -1781,4 +1758,77 @@ mark {
   .tl-today-label {
     grid-column: auto;
   }
+}
+
+/* Hilfe und Benutzerhandbuch (M6) */
+.plain-list {
+  list-style: none;
+  margin: 0 0 var(--s3);
+  padding: 0;
+}
+.plain-list li {
+  padding: var(--s1) 0;
+}
+.manual {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+.manual-toc {
+  position: sticky;
+  top: 5rem;
+}
+.manual-body {
+  max-width: 60rem;
+  line-height: 1.6;
+}
+.manual-body h1 {
+  margin-top: 0;
+}
+.manual-body h2 {
+  margin-top: var(--s6);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+}
+.manual-body pre {
+  background: var(--surface-2);
+  padding: var(--s3);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.manual-body code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.manual-body blockquote {
+  margin: var(--s3) 0;
+  padding: var(--s1) var(--s4);
+  border-left: 4px solid var(--accent);
+  background: var(--surface-2);
+}
+@media (max-width: 1100px) {
+  .manual {
+    grid-template-columns: 1fr;
+  }
+  .manual-toc {
+    position: static;
+  }
+}
+@media print {
+  .manual {
+    display: block;
+  }
+  .manual-toc {
+    display: none;
+  }
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }

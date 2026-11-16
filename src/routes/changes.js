@@ -81,7 +81,7 @@ mountRegister(router, {
   newTitle: 'Neuer Änderungsantrag',
   notFound: 'Diesen Änderungsantrag gibt es nicht.',
   msg: {
-    created: 'Änderungsantrag erfasst.',
+    created: 'Änderungsantrag angelegt.',
     saved: 'Änderungsantrag gespeichert.',
     archived: 'Änderungsantrag archiviert. Er lässt sich unter „Archiv“ wiederherstellen.',
     restored: 'Änderungsantrag wiederhergestellt.',
