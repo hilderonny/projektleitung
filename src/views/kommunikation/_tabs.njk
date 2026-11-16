@@ -1,0 +1,25 @@
+{% import "macros/ui.njk" as ui with context %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Verlauf</div>
+    <h1>Kommunikationsplan</h1>
+    <p>Wer erfährt was, wann, von wem und auf welchem Weg?</p>
+  </div>
+  <div class="actions">
+    {% if activeTab == 'termine' %}<a class="btn btn-primary" href="/kommunikation/termine/neu">{{ ui.icon('plus') }}Neuer Regeltermin</a>{% endif %}
+    {% if activeTab == 'berichte' %}<a class="btn btn-primary" href="/kommunikation/berichte/neu">{{ ui.icon('plus') }}Neuer Bericht</a>{% endif %}
+  </div>
+</div>
+
+{{ ui.tabs([
+  {href: '/kommunikation/termine', label: 'Regeltermine', key: 'termine'},
+  {href: '/kommunikation/berichte', label: 'Berichtswesen' ~ (' (' ~ dueReports.length ~ ' fällig)' if dueReports.length else ''), key: 'berichte'},
+  {href: '/kommunikation/stakeholder', label: 'Je Stakeholder' ~ (' (' ~ gapCount ~ ' mit Lücken)' if gapCount else ''), key: 'stakeholder'}
+], activeTab) }}
+
+{% if dueReports.length %}
+<div class="callout callout-warn" role="note">{{ ui.icon('alert') }}
+  <div><strong>{{ 'Ein Bericht ist' if dueReports.length == 1 else dueReports.length ~ ' Berichte sind' }} fällig:</strong>
+    {% for r in dueReports %}<a href="/kommunikation/berichte/{{ r.id }}">{{ r.title }}</a> ({{ r.due.text }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>
+</div>
+{% endif %}

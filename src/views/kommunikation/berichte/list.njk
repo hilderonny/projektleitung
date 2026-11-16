@@ -1,0 +1,24 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+{% include "kommunikation/_tabs.njk" %}
+
+{% call ui.help('Wie funktioniert das Berichtswesen?') %}
+<p>Hier legst du fest, <strong>welche Berichte</strong> an <strong>wen</strong> in welchem <strong>Rhythmus</strong> gehen (zum Beispiel der Statusbericht alle 2–4 Wochen an Auftraggeber und Lenkungskreis). Trage nach jedem Versand mit „Versendet“ das Datum ein: Der nächste Versand ergibt sich aus letztem Versand plus Rhythmus, und fällige Berichte werden oben angezeigt.</p>
+<p>Ohne festen Rhythmus („bei Bedarf“, „je Meilenstein“) wird ein Bericht nie als fällig gemeldet. Mit „Abstand (Tage)“ lässt sich der Standardabstand des Rhythmus überschreiben.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/kommunikation/berichte" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Bericht, Empfänger …"></div>
+    <div class="field"><label for="f-sicht">Anzeige</label>
+      <select id="f-sicht" name="sicht"><option value="">alle</option><option value="faellig"{% if query.sicht == 'faellig' %} selected{% endif %}>nur fällige</option></select></div>
+    <div class="field"><label for="f-archiv">Bestand</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.sicht or query.archiv %}<a class="btn btn-quiet" href="/kommunikation/berichte">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="report-table">{% include "kommunikation/berichte/_table.njk" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/kommunikation/stakeholder">Kommunikationsplan</a> › {{ row.stakeholder.code }}</div>
+    <h1>Kommunikation: <span class="code">{{ row.stakeholder.code }}</span> {{ row.label }}</h1>
+    <p>Was braucht diese Person, wann und auf welchem Weg?</p>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="/kommunikation/stakeholder/{{ row.stakeholder.id }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {{ ui.field('info_need', 'Info-Bedarf', values, errors, type='textarea', rows=3, cls='col-12', hint='z. B. Status, Entscheidungsbedarf, Risiken') }}
+      {{ ui.field('channel', 'Kanal', values, errors, cls='col-4', hint='z. B. persönlich + Bericht, Mail') }}
+      {{ ui.field('rhythm', 'Rhythmus', values, errors, cls='col-4', hint='z. B. alle 2 Wochen') }}
+      {{ ui.field('responsible_id', 'Verantwortlich', values, errors, type='select', options=personOptions, cls='col-4') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="/kommunikation/stakeholder">Abbrechen</a>
+  </div>
+</form>
+
+<div class="card">
+  <h2>Änderungsverlauf (Kommunikation)</h2>
+  {% if changes.length %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Wann</th><th>Feld</th><th>Alt</th><th>Neu</th></tr></thead>
+    <tbody>{% for c in changes %}<tr><td class="nowrap">{{ c.changed_at | datumzeit }}</td><td>{{ c.field }}</td><td class="muted">{{ c.old_value | truncate(60) }}</td><td>{{ c.new_value | truncate(60) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Noch keine Änderungen.</p>{% endif %}
+</div>
+{% endblock %}

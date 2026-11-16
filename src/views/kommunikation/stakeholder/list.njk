@@ -1,0 +1,45 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+{% include "kommunikation/_tabs.njk" %}
+
+{% call ui.help('Kommunikation je Stakeholder') %}
+<p>Zu jedem Stakeholder legst du fest, <strong>was</strong> er wissen muss (Info-Bedarf), auf welchem <strong>Kanal</strong>, wie <strong>oft</strong> und wer die Kommunikation <strong>verantwortet</strong>. Die Stakeholder selbst pflegst du unter <a href="/stakeholder">Stakeholder</a>; dort steht auch, wann der letzte Kontakt war.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/kommunikation/stakeholder" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="Name, Kanal, Info-Bedarf …"></div>
+    <div class="field"><label for="f-luecken">Anzeige</label>
+      <select id="f-luecken" name="luecken"><option value="">alle</option><option value="1"{% if query.luecken == '1' %} selected{% endif %}>nur mit Lücken</option></select></div>
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.luecken %}<a class="btn btn-quiet" href="/kommunikation/stakeholder">Zurücksetzen</a>{% endif %}
+  </form>
+
+  {% if rows.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Stakeholder</th><th scope="col">Info-Bedarf</th><th scope="col">Kanal</th><th scope="col">Rhythmus</th><th scope="col">Verantwortlich</th><th scope="col"><span class="visually-hidden">Aktion</span></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="/stakeholder/{{ r.stakeholder.id }}"><span class="code">{{ r.stakeholder.code }}</span> <strong>{{ r.label }}</strong></a>
+          {% if r.hints.length %}<div class="small muted" title="{{ r.hints | join(' ') }}">{{ ui.icon('alert') }} {{ r.hints.length }} {{ 'Hinweis' if r.hints.length == 1 else 'Hinweise' }}</div>{% endif %}</td>
+        <td>{{ (r.comm.info_need | truncate(80)) if r.comm and r.comm.info_need else '–' }}</td>
+        <td>{{ r.comm.channel if r.comm and r.comm.channel else '–' }}</td>
+        <td>{{ r.comm.rhythm if r.comm and r.comm.rhythm else '–' }}</td>
+        <td>{{ r.responsible or '–' }}</td>
+        <td class="nowrap"><a class="btn btn-quiet btn-sm" href="/kommunikation/stakeholder/{{ r.stakeholder.id }}">{{ ui.icon('edit') }}<span>{{ 'Bearbeiten' if r.comm else 'Festlegen' }}</span></a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% elif totalStakeholders == 0 %}
+  {% call ui.empty('users', 'Noch keine Stakeholder') %}
+    <p>Lege zuerst die Beteiligten an. Danach legst du hier für jeden fest, wie er informiert wird, zum Beispiel „Auftraggeber: Status, Entscheidungsbedarf, Risiken · persönlich + Bericht · alle 2 Wochen · Projektleitung“.</p>
+    <p><a class="btn btn-primary" href="/stakeholder/neu">Ersten Stakeholder anlegen</a></p>
+  {% endcall %}
+  {% else %}
+  <p class="muted">Kein Stakeholder passt zur Auswahl.</p>
+  {% endif %}
+</div>
+{% endblock %}

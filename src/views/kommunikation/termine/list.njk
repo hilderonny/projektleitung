@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+{% include "kommunikation/_tabs.njk" %}
+
+{% call ui.help('Wozu Regeltermine?') %}
+<p>Regeltermine sind die festen Besprechungen im Projekt (Teambesprechung, Lenkungskreis, Lieferanten-Jour-fixe …). Lege fest, <strong>wer teilnimmt</strong>, <strong>wozu</strong> der Termin da ist und <strong>wer protokolliert</strong>. Aus dem Regeltermin legst du mit einem Klick ein <a href="/besprechungen">Protokoll</a> an; so siehst du, wann er zuletzt stattgefunden hat.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="{{ '/kommunikation/termine' }}" class="filters" data-autosubmit>
+    <div class="field"><label for="f-q">Suche</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="ID, Termin, Teilnehmer …"></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="sort" value="{{ query.sort }}"><input type="hidden" name="dir" value="{{ query.dir }}">
+    <button class="btn" type="submit">Filtern</button>
+    {% if query.q or query.archiv %}<a class="btn btn-quiet" href="/kommunikation/termine">Zurücksetzen</a>{% endif %}
+  </form>
+  <div id="event-table">{% include "kommunikation/termine/_table.njk" %}</div>
+</div>
+{% endblock %}
