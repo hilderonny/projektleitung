@@ -28,19 +28,7 @@ Zum Ausprobieren mit Beispieldaten:
 npm run seed:demo
 ```
 
-Start mit der Demo-Datenbank in Git Bash / Linux / macOS:
-
-```
-DB_PATH=data/demo.db npm start
-```
-
-Start mit der Demo-Datenbank in der PowerShell:
-
-```
-$env:DB_PATH="data/demo.db"; npm start
-```
-
-(Die Umgebungsvariable gilt nur für das aktuelle PowerShell-Fenster. Ohne `DB_PATH` arbeitet die Anwendung wieder mit deiner echten Datenbank.)
+Das legt ein **Demo-Projekt** als ganz normales Projekt neben deinen eigenen an. Es erscheint nach einem Neustart (bzw. sofort nach einem Neuladen) im Projektumschalter oben links. Ein vorhandenes Demo-Projekt wird nur mit `npm run seed:demo -- --force` ersetzt; deine anderen Projekte bleiben unberührt.
 
 ## Befehle
 
@@ -48,11 +36,11 @@ $env:DB_PATH="data/demo.db"; npm start
 |---|---|
 | `npm start` | Anwendung starten (`http://127.0.0.1:3000`) |
 | `npm run dev` | Start mit automatischem Neustart bei Codeänderungen |
-| `npm test` | Tests (`node:test` und `supertest`, In-Memory-Datenbank) |
+| `npm test` | Tests (`node:test` und `supertest`, Datenbanken im Arbeitsspeicher) |
 | `npm run lint` | ESLint und `prettier --check` |
 | `npm run format` | Code mit Prettier formatieren |
-| `npm run backup` | konsistente Datensicherung nach `BACKUP_DIR` |
-| `npm run seed:demo` | Demo-Datenbank `data/demo.db` erzeugen (`-- --force` überschreibt eine vorhandene) |
+| `npm run backup` | konsistente Sicherung **aller** Projekte nach `BACKUP_DIR/<Projekt-ID>/` (`-- <Projekt-ID>` sichert nur eines) |
+| `npm run seed:demo` | Demo-Projekt anlegen (`-- --force` ersetzt ein vorhandenes Demo-Projekt) |
 
 ## Konfiguration
 
@@ -61,25 +49,34 @@ Per Umgebungsvariablen (alle optional):
 | Variable | Standard | Bedeutung |
 |---|---|---|
 | `PORT` | `3000` | Port der Anwendung |
-| `DB_PATH` | `./data/app.db` | Datenbankdatei |
-| `BACKUP_DIR` | `./data/backups` | Zielordner für Sicherungen |
-| `LOG_DIR` | `./data/logs` | Ordner für das Protokoll `app.log` |
-| `DEMO_DB_PATH` | `./data/demo.db` | Zieldatei von `npm run seed:demo` |
+| `DATA_DIR` | `./data` | Datenordner (alle Projekte, Sicherungen, Protokoll) |
+| `BACKUP_DIR` | `<DATA_DIR>/backups` | Zielordner für Sicherungen |
+| `LOG_DIR` | `<DATA_DIR>/logs` | Ordner für das Protokoll `app.log` |
 
 Die Anwendung bindet immer nur an `127.0.0.1`; das ist bewusst nicht einstellbar.
 
 ## Datenablage
 
-Alles liegt im Ordner `data/` (nicht im Git):
+Jedes Projekt hat eine **eigene Datenbank**. Alles liegt im Ordner `data/` (nicht im Git):
 
 ```
-data/app.db         Deine Projektdaten (SQLite)
-data/demo.db        Demo-Datenbank (nur nach npm run seed:demo)
-data/backups/       Sicherungen app-JJJJMMTT-HHMMSS.db
-data/logs/app.log   Protokoll (Fehler mit Fehler-ID)
+data/app.db                          Projektliste (Registry, nur ein Cache)
+data/projects/<Projekt-ID>/project.db   alle Daten eines Projekts (SQLite)
+data/backups/<Projekt-ID>/           Sicherungen project-JJJJMMTT-HHMMSS.db
+data/logs/app.log                    Protokoll (Fehler mit Fehler-ID)
 ```
 
-`npm run seed:demo` fasst `app.db` nie an. Existiert `demo.db` schon, bricht das Skript ab; mit `npm run seed:demo -- --force` wird sie neu aufgebaut (Termine liegen dabei immer relativ zu „heute“).
+Die Projekt-ID ist eine zufällige, 16-stellige Kennung (Kleinbuchstaben und Ziffern); der Projektname steht nicht im Pfad. Die `app.db` lässt sich jederzeit löschen: Beim Start wird sie aus den Projektordnern neu aufgebaut.
+
+## Daten auf einen anderen Rechner übertragen
+
+Der Ordner `data/` ist nicht an den Rechner gebunden (keine absoluten Pfade):
+
+1. Anwendung beenden (<kbd>Strg</kbd>+<kbd>C</kbd>); dabei werden die Datenbanken sauber abgeschlossen. Alternativ `npm run backup` verwenden und die Sicherungsdateien kopieren.
+2. Auf dem anderen Rechner das Repository klonen und `npm install` ausführen (Node.js ≥ 22.13).
+3. Den Ordner `data/` in das Repository kopieren (oder `DATA_DIR` darauf zeigen lassen) und `npm start` ausführen.
+
+Der Programmstand auf dem anderen Rechner muss mindestens so neu sein wie der, mit dem die Daten zuletzt gespeichert wurden. Ein Projekt aus einer neueren Programmversion wird nicht geöffnet, sondern in der Projektliste als „Nicht lesbar“ gemeldet (dann `git pull`). Ältere Projekte werden beim ersten Öffnen automatisch auf den neuen Stand gebracht.
 
 ## Backup und Wiederherstellung
 
@@ -89,14 +86,14 @@ Sichern (auch bei laufender Anwendung möglich):
 npm run backup
 ```
 
-Wiederherstellen (eine Datei zurückkopieren):
+Wiederherstellen (eine Datei zurückkopieren), hier für ein Projekt mit der Projekt-ID `<id>`:
 
 1. Anwendung beenden.
-2. Vorhandene `data/app.db` umbenennen und die Dateien `app.db-wal` und `app.db-shm` im selben Ordner löschen.
-3. Die gewünschte Sicherung aus `data/backups/` als `data/app.db` kopieren.
+2. Vorhandene `data/projects/<id>/project.db` umbenennen und die Dateien `project.db-wal` und `project.db-shm` im selben Ordner löschen.
+3. Die gewünschte Sicherung aus `data/backups/<id>/` als `data/projects/<id>/project.db` kopieren.
 4. Anwendung starten.
 
-Die Startseite und die Wochenreview erinnern, wenn die letzte Sicherung älter als 7 Tage ist.
+Die Startseite und die Wochenreview erinnern, wenn die letzte Sicherung **des aktiven Projekts** älter als 7 Tage ist.
 
 ## Sicherheitsmodell
 
@@ -115,20 +112,20 @@ Die Anwendung ist für **eine Person auf einem Rechner** gedacht.
 ```
 projekt-handbuch/   fachliche Spezifikation (read-only)
 src/
-  server.js         Einstieg: Konfiguration, Datenbank, Migrationen, Start
+  server.js         Einstieg: Konfiguration, Datenbank-Manager, Start
   app.js            Express-App: Middleware, Routen, Fehlerseiten
   routes/           HTTP-Handler je Modul (Validierung, Rendern)
   services/         Fachlogik (Ampeln in status.js, Suche, Zeitleiste, Verlauf, IDs …)
-  db/               Hülle um node:sqlite, Migrationen
+  db/               Hülle um node:sqlite, Manager (Registry + je Projekt eine Datenbank), Migrationen
   middleware/       Kontext (Projekt, Flash, CSRF), Fehlerseiten
   views/            Nunjucks-Templates, Makros, Partials
   lib/              Hilfsfunktionen (Validierung, Formatierung, Markdown, Secrets)
-migrations/         NNN_*.sql, nur vorwärts
+migrations/         app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
 public/             css/, js/, vendor/htmx.min.js, icons.svg
 scripts/            backup.js, seed-demo.js
 test/               Tests
 docs/               benutzerhandbuch.md, architektur.md, annahmen.md
-data/               Datenbank, Sicherungen, Protokolle (nicht im Git)
+data/               Projektdatenbanken, Sicherungen, Protokolle (nicht im Git)
 ```
 
 Weiteres zu Schichten, Datenmodell und Routen steht in [docs/architektur.md](docs/architektur.md).

@@ -8,36 +8,47 @@
 | M3 Steuerung | fertig |
 | M4 Verlauf und Berichte | fertig (Etappen: node:sqlite · Besprechungen, Tagebuch, Abnahmen · Lessons, Kommunikationsplan, Glossar) |
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
+| M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
 
 ## Verzeichnisstruktur
 ```
 projekt-handbuch/        Fachliche Spezifikation (read-only)
 src/
-  server.js              Einstieg: Config, DB, Migrationen, listen auf 127.0.0.1
+  server.js              Einstieg: Config, DB-Manager (Scan), listen auf 127.0.0.1; beim Beenden Checkpoint
   app.js                 createApp({db, config}) – Middleware, Routen, Fehlerseiten
-  config.js              Umgebungsvariablen (PORT, DB_PATH, BACKUP_DIR, LOG_DIR, DEMO_DB_PATH)
+  config.js              Umgebungsvariablen (PORT, DATA_DIR, BACKUP_DIR, LOG_DIR)
   logger.js              Konsole + Datei mit Zeitstempel
   help.js                Texte der Hilfe-Seite (Bereichsbeschreibungen, Begriffe)
-  db/                    index.js (open, PRAGMAs), migrate.js
+  db/                    index.js (open, PRAGMAs), migrate.js (+ SCHEMA_NEWER), manager.js (Registry + Projekt-DBs), meta.js
   services/              Fachlogik (ids, history, links, references, register, status, search, timeline, …)
   routes/                HTTP-Handler je Modul (crud.js: gemeinsame Register-Routen)
   middleware/            context.js (csrf, projekt-kontext, flash), errors.js (Fehlerseiten)
   lib/                   validate, format, url, secrets, highlight (Suchtreffer), markdown (Handbuch)
   views/                 Nunjucks: layout.njk, partials/, macros/, Modulordner
   nav.js                 Navigationsgruppen
-migrations/              NNN_*.sql
+migrations/              app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
 public/                  css/app.css, js/app.js, vendor/htmx.min.js, icons.svg
-scripts/                 backup.js, seed-demo.js (Demo-Datenbank)
+scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt)
 test/                    node:test
 docs/                    architektur, annahmen, benutzerhandbuch
-data/                    SQLite, Logs, Backups (nicht im Git)
+data/                    app.db (Registry), projects/<uid>/project.db, backups/<uid>/, logs/ (nicht im Git)
 ```
 
 ## Schichten
 Route (parsen, zod-validieren, Service aufrufen, rendern/redirect) → Service (Regeln, Transaktionen, Verlauf, IDs) → SQL (`node:sqlite` über die Hülle in `db/index.js`, synchron, Prepared Statements). Templates erhalten fertig berechnete Werte (z. B. `ampel`, `ueberfaellig`).
 
+## Datenhaltung (M7)
+```
+data/app.db                              Registry: project_registry (uid, name, client, manager, Zeitraum, archived_at, …)
+data/projects/<uid>/project.db           alle Fachdaten eines Projekts (project_id = 1), Tabelle meta (uid, demo)
+data/backups/<uid>/project-….db          Sicherungen je Projekt
+```
+Die Registry ist ein Cache; maßgeblich sind die Projekt-DBs. Der Scan beim Start (`manager.scan()`) ergänzt, aktualisiert und entfernt Einträge anhand der Ordner. Der Datenordner ist portabel.
+
 ## Datenmodell (Übersicht, wächst mit Meilensteinen)
+Gilt je Projekt-DB (Migrationslinie `migrations/project/`, zusätzlich `009_meta.sql` mit der Tabelle `meta`).
+
 Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated_at`, `archived_at` (NULL = aktiv). Fachliche ID (`R-001`) steht in `code` (UNIQUE je Projekt).
 
 | Gruppe | Tabellen | M |
@@ -86,8 +97,26 @@ erDiagram
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
 
+## Routen (M7)
+`/projekte` (Liste mit Registry-Daten, Fehlerzeile „Nicht lesbar“) · `/projekte/neu` · `POST /projekte` · `POST /projekte/:uid/wechseln|archivieren|wiederherstellen` (`:uid` = 16 Hexzeichen, sonst 404). Cookie `pid` enthält die UID.
+
+## M7-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| Eine Datenbank je Projekt (`data/projects/<uid>/project.db`), `data/app.db` nur als Registry | Backup, Weitergabe, Löschen und Fehlerfolgen je Projekt; physische Trennung statt nur `project_id` |
+| `project_id` bleibt, in jeder Projekt-DB `1` | Services, SQL, Trigger und Tests bleiben unverändert (rund 180 Spalten, 229 Aufrufe) |
+| Projekt-DB ist die Wahrheit, Registry ein wiederherstellbarer Cache (Scan beim Start, `refresh` nach Änderungen) | Absturz beim Anlegen, verlorene oder kopierte `app.db` kosten keine Daten |
+| UID = 16 Hexzeichen, serverseitig erzeugt; Pfade nur über `manager.isUid` | Kein Projektname im Pfad, kein Path-Traversal, Groß-/Kleinschreibung unter Windows/Linux unkritisch |
+| Zwei Migrationslinien (`migrations/app`, `migrations/project`); die alten Dateien 001–008 unverändert verschoben | „Nur vorwärts, nie ändern“ gilt je Linie; `009_meta.sql` ist neu |
+| Migration beim ersten Öffnen im Prozess; defektes Projekt = Fehlerzeile statt Absturz | Ein beschädigtes Projekt blockiert die anderen nicht |
+| `SCHEMA_NEWER`: Daten aus einer neueren Programmversion werden nicht geöffnet oder verändert | Portabilität zwischen Rechnern mit unterschiedlichem Repository-Stand |
+| `manager.close()` mit `wal_checkpoint(TRUNCATE)` beim Beenden | `data/` lässt sich kopieren, ohne `-wal`-Dateien zu vergessen |
+| Backup je Projekt in `BACKUP_DIR/<uid>/project-….db`, Registry wird nicht gesichert | Sicherungsalter und Hinweise gelten je Projekt; Registry ist wiederherstellbar |
+| Demo ist ein normales Projekt (`meta.demo = 1`), `--force` ersetzt nur dieses | Kein eigener Datenordner, keine Umgebungsvariable zum Umschalten |
+| Keine projektübergreifenden Funktionen (Suche, Portfolio) | Bewusst nicht gewünscht; die Registry cached deshalb keine Ampeln |
+
 ## Routen (M6)
-`/suche` (`?q`, `?typ`, `?archiv=1`) · `/zeitleiste` (`?typ` mehrfach, `?von`, `?bis`) · `/hilfe` (Einstieg) und `/hilfe/handbuch` (Benutzerhandbuch, aus `docs/benutzerhandbuch.md` gerendert) · Fehlerseiten 404/403/400/413/500. `npm run seed:demo` erzeugt `data/demo.db` (`DEMO_DB_PATH`, `--force`).
+`/suche` (`?q`, `?typ`, `?archiv=1`) · `/zeitleiste` (`?typ` mehrfach, `?von`, `?bis`) · `/hilfe` (Einstieg) und `/hilfe/handbuch` (Benutzerhandbuch, aus `docs/benutzerhandbuch.md` gerendert) · Fehlerseiten 404/403/400/413/500. `npm run seed:demo` legt das Demo-Projekt als normales Projekt im Datenordner an (`--force` ersetzt nur das vorhandene Demo-Projekt).
 
 ## M6-Entscheidungen
 | Entscheidung | Begründung |
@@ -96,7 +125,7 @@ erDiagram
 | `services/search.js`: Eingabe → Wörter aus Buchstaben/Ziffern → `"wort"*` mit UND (Umlaut-Alternative `ae/oe/ue`); ID-Treffer zuerst über `references.resolveCode`; Treffertexte mit Steuerzeichen markiert, `lib/highlight.js` escaped und erzeugt erst danach `<mark>` (Nunjucks-Filter `mark`) | Kein SQL- oder HTML-Einschleusen; Details in Annahmen 61–63 |
 | **Neue Objekttypen:** `references.js` (REGISTRY), `nav.js` und die Suche gemeinsam pflegen; für die Suche eine neue Migration mit Triggern für die neue Tabelle | Ein Typ ohne Trigger wäre nicht auffindbar (der Test `Index: jede REGISTRY-Tabelle …` schlägt dann an) |
 | `services/timeline.js`: `collect` liest über Services/Tabellen, `compose` und `milestoneGrid` sind rein mit injiziertem „heute“. Darstellung als serverseitige Tabelle (Meilensteine × Monate) plus Ereignisliste, nur mit CSS-Klassen | Kein Frontend-Build, keine Inline-Styles, zugänglich, Status immer mit Symbol und Text |
-| `scripts/seed-demo.js` exportiert `seedDemo(db, {today})` und `createDemoDatabase`; Aufbau nur über Services und `parseForm` | IDs, Verlauf, Verknüpfungen und Suchindex entstehen wie im Betrieb; Tests nutzen dieselbe Funktion auf einer In-Memory-Datenbank |
+| `scripts/seed-demo.js` exportiert `seedDemo(db, {today})` und `createDemoProject(manager)`; Aufbau nur über Services und `parseForm` | IDs, Verlauf, Verknüpfungen und Suchindex entstehen wie im Betrieb; Tests nutzen dieselbe Funktion auf einer In-Memory-Datenbank |
 | `middleware/errors.js`: eine Stelle für alle Fehlerseiten; htmx-Fehler als Fragment (`HX-Retarget: #htmx-error`) | Kein doppelter Code in `app.js`; kein Stacktrace im Browser, Fehler-ID verbindet Seite und Protokoll |
 | Benutzerhandbuch als Markdown-Datei in `docs/`, zur Laufzeit mit `lib/markdown.js` gerendert (mtime-Cache) | Ein Stand für Datei und Anwendung, keine neue Abhängigkeit; der Renderer escaped zuerst und erlaubt nur sichere Links |
 
@@ -165,4 +194,4 @@ erDiagram
 `GET /` Startseite/Dashboard-Rahmen · `GET/POST /projekt` (Stammdaten anzeigen/bearbeiten) · `POST /projekt/kriterien…`, `/projekt/rahmen…` · `GET/POST /projekte`, `/projekte/neu`, `POST /projekte/:id/wechseln|archivieren|wiederherstellen` · `GET /hilfe` · `GET /health`. Weitere Routen werden je Meilenstein ergänzt.
 
 ## Teststrategie
-`node:test` + `supertest` gegen `createApp` mit In-Memory-DB (Migrationen laufen real). Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
+`node:test` + `supertest` gegen `createApp` mit einem Manager im Speichermodus (`createClient`, `appForDb`; Migrationen laufen real, je Projekt eine In-Memory-DB). `test/manager.test.js` und `test/portability.test.js` prüfen Registry, Scan, `SCHEMA_NEWER` und das Kopieren des Datenordners auf echten Dateien. Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.

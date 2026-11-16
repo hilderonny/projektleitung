@@ -27,7 +27,7 @@ Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) 
 
 > Tipp: Du musst nicht alles sofort ausfüllen. Die Anwendung weist dich unter „Lücken & Hinweise“ darauf hin, was fehlt, ohne dich zu blockieren.
 
-Wenn du erst einmal alles ausprobieren möchtest, starte mit der Demo-Datenbank (siehe [Demo-Daten](#demo-daten)).
+Wenn du erst einmal alles ausprobieren möchtest, lege das Demo-Projekt an (siehe [Demo-Daten](#demo-daten)).
 
 ## Aufbau der Navigation
 
@@ -195,7 +195,7 @@ Unter „Heads-up“ stehen kurze Notizen, die in keine Tabelle passen („Urlau
 
 ## Datensicherung und Wiederherstellung
 
-Alle Daten liegen in einer einzigen Datei (`data/app.db`, bei der Demo `data/demo.db`).
+Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.db`). Die Projektliste in `data/app.db` ist nur ein Hilfsverzeichnis und wird beim Start bei Bedarf neu aufgebaut.
 
 **Sichern:**
 
@@ -203,38 +203,28 @@ Alle Daten liegen in einer einzigen Datei (`data/app.db`, bei der Demo `data/dem
 npm run backup
 ```
 
-Die Sicherung landet im Ordner `data/backups` (oder `BACKUP_DIR`) als `app-JJJJMMTT-HHMMSS.db`. Sie ist auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung mehr als sieben Tage alt ist. Kopiere Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
+Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopiere Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
 
 **Wiederherstellen (eine Datei zurückkopieren):**
 
 1. Anwendung beenden (<kbd>Strg</kbd>+<kbd>C</kbd> im Terminal).
-2. Aktuelle `data/app.db` zur Sicherheit umbenennen. Vorhandene Dateien `app.db-wal` und `app.db-shm` im selben Ordner löschen.
-3. Die gewünschte Sicherung nach `data/app.db` kopieren.
+2. Die aktuelle `data/projects/<Projekt-ID>/project.db` zur Sicherheit umbenennen. Vorhandene Dateien `project.db-wal` und `project.db-shm` im selben Ordner löschen.
+3. Die gewünschte Sicherung nach `data/projects/<Projekt-ID>/project.db` kopieren.
 4. Anwendung wieder starten.
 
 Eine Wiederherstellung innerhalb der Anwendung gibt es nicht.
 
+**Daten auf einen anderen Rechner mitnehmen:** Anwendung beenden und den ganzen Ordner `data/` kopieren. Auf dem anderen Rechner das Repository klonen, `npm install` ausführen, den Ordner `data/` hineinkopieren und starten. Die Anwendung muss dort mindestens denselben Stand haben; ein Projekt aus einer neueren Version erscheint in der Projektliste als „Nicht lesbar“ (dann das Repository aktualisieren).
+
 ## Demo-Daten
 
-Zum Ausprobieren gibt es eine fertige Demo-Datenbank mit einem Beispielprojekt:
+Zum Ausprobieren gibt es ein fertiges Demo-Projekt:
 
 ```
 npm run seed:demo
 ```
 
-Danach starten:
-
-```
-DB_PATH=data/demo.db npm start
-```
-
-In der PowerShell:
-
-```
-$env:DB_PATH="data/demo.db"; npm start
-```
-
-Alle Termine der Demo liegen relativ zu **heute**; wenn du die Demo später neu erzeugst (`npm run seed:demo -- --force`), stimmen Ampeln und „überfällig“ wieder. Deine echte Datenbank `data/app.db` wird nie verändert.
+Es wird als normales Projekt neben deinen eigenen angelegt und erscheint im Projektumschalter oben links (nach dem Neuladen der Seite). Alle Termine der Demo liegen relativ zu **heute**; wenn du die Demo später neu erzeugst (`npm run seed:demo -- --force`), stimmen Ampeln und „überfällig“ wieder. Deine eigenen Projekte werden dabei nie verändert. Wenn du die Demo nicht mehr brauchst, archivierst du sie unter „Projekte“.
 
 ## Häufige Fragen
 
@@ -260,5 +250,5 @@ Alle Termine der Demo liegen relativ zu **heute**; wenn du die Demo später neu 
 - **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person auf einem Rechner gedacht und nur über `127.0.0.1` erreichbar.
 - **Kein Versand von E-Mails.** Du verschickst Berichte und Protokolle selbst und vermerkst es.
 - **Keine Ist-Kosten.** Die Anwendung kennt Budget, Toleranz und Zusatzkosten aus Änderungsanträgen, aber keine gebuchten Kosten.
-- **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Datenbankdatei.
+- **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Projektdatenbank.
 - **Keine automatische Wiederherstellung** aus der Anwendung heraus (siehe Datensicherung).
