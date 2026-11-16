@@ -121,7 +121,7 @@ Achte selbstständig auf Dein Kontextfenster und beurteile, ob mehrere Meilenste
 | **M3** | Steuerung: Aufgaben, RAID-Log (inkl. Risikobewertung, Umwandlung Risiko → Issue), Entscheidungslog, Änderungsliste, Lieferanten/Lieferungen/Mängel, Schnittstellen | Alle Listen mit Filter, Sortierung, Inline-Statuswechsel; Verknüpfungen und Änderungsverlauf funktionieren |
 | **M4** | Verlauf und Berichte: Projekttagebuch, Besprechungsprotokolle mit „Aufgaben/Entscheidungen/Risiken direkt anlegen“, Abnahmen, Lessons Learned, Kommunikationsplan, Glossar | Ein Protokoll erzeugt verknüpfte Aufgaben, Entscheidungen und RAID-Einträge in einem Schritt |
 | **M5** | Cockpit: Dashboard mit Ampel-Logik und Overrides, Seite „Lücken & Hinweise“, Statusbericht-Generator mit Druckansicht, wöchentlicher Review-Assistent, Übergabe-/Vertretungsseite | Dashboard zeigt alle Kennzahlen aus den echten Daten; Statusbericht lässt sich erzeugen, speichern und drucken |
-| **M6** | Feinschliff: globale Suche (FTS5), Zeitleiste, Backup, Demo-Seed, Barrierefreiheit und Tastaturbedienung, leere Zustände und Hilfetexte, Fehlerseiten, Benutzerhandbuch, Aufräumen | Gesamttest mit Demo-Daten durchgeklickt, README und Benutzerhandbuch vollständig |
+| **M6** | Feinschliff: globale Suche (FTS5), Zeitleiste, Demo-Seed, leere Zustände und Hilfetexte, Fehlerseiten, Benutzerhandbuch, Aufräumen | Gesamttest mit Demo-Daten durchgeklickt, README und Benutzerhandbuch vollständig |
 
 ## Arbeitsweise und Abgrenzung
 
