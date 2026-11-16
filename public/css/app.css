@@ -1223,3 +1223,94 @@ progress {
 .wrap-any {
   overflow-wrap: anywhere;
 }
+
+/* M4: Verlauf und Berichte */
+.check-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 400;
+}
+.attendees td {
+  vertical-align: middle;
+}
+.row-table input[type='text'],
+.row-table input[type='date'],
+.row-table select {
+  width: 100%;
+  min-width: 8rem;
+}
+.section-gap {
+  margin-top: var(--s5);
+}
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+}
+.entry.entry-week {
+  border-left: 4px solid var(--info);
+}
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2);
+  margin-bottom: var(--s1);
+}
+.entry-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.entry-note {
+  border-top: 1px dashed var(--border-strong);
+  margin-top: var(--s2);
+  padding-top: var(--s2);
+  font-size: 0.92rem;
+}
+.letter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: 0 0 var(--s3);
+}
+.letter-nav a {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.criteria-table td input[type='text'] {
+  width: 100%;
+}
+.section-gap-sm {
+  margin-top: var(--s2);
+}
+.label-like {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.glossary-list {
+  margin: 0;
+}
+.glossary-list dt {
+  font-weight: 600;
+  margin-top: var(--s3);
+}
+.glossary-list dd {
+  margin: 2px 0 0;
+}
+.letter-nav a[aria-current='true'] {
+  background: var(--info-bg);
+  border-color: var(--info);
+  font-weight: 600;
+}

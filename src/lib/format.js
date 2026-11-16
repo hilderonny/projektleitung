@@ -52,7 +52,44 @@ function diffDays(fromIso, toIso) {
   );
 }
 
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const weekdayShort = (iso) => WEEKDAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+
+// ISO-Kalenderwoche: { year, week } (Woche beginnt Montag, KW 1 enthält den 4. Januar)
+function isoWeek(iso) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3); // Donnerstag der Woche
+  const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const week = 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return { year: d.getUTCFullYear(), week };
+}
+
+// Freitag der ISO-Woche (Stichtag für den Wochenrückblick)
+function weekFriday(year, week) {
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + (week - 1) * 7);
+  monday.setUTCDate(monday.getUTCDate() + 4);
+  return monday.toISOString().slice(0, 10);
+}
+
+// n Arbeitstage (Mo–Fr) weiter; Feiertage bleiben unberücksichtigt
+function addWorkdays(iso, n) {
+  let cur = iso;
+  let left = n;
+  while (left > 0) {
+    cur = addDays(cur, 1);
+    const wd = new Date(`${cur}T00:00:00Z`).getUTCDay();
+    if (wd !== 0 && wd !== 6) left--;
+  }
+  return cur;
+}
+
 module.exports = {
+  weekdayShort,
+  isoWeek,
+  weekFriday,
+  addWorkdays,
   formatDate,
   formatDateTime,
   formatNumber,

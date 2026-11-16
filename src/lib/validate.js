@@ -18,6 +18,10 @@ const isoDate = z
     message: 'Bitte ein gültiges Datum eingeben.',
   });
 
+// Pflichtdatum (leer ist ein Fehler)
+const requiredDate = (label = 'Das Datum') =>
+  isoDate.refine((d) => d !== null, { message: `${label} ist ein Pflichtfeld.` });
+
 const number = (min = 0) =>
   z
     .string()
@@ -65,6 +69,7 @@ module.exports = {
   text,
   required,
   isoDate,
+  requiredDate,
   number,
   integer,
   optionalId,

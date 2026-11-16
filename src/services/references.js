@@ -3,6 +3,7 @@
 //  - Erwähnt in: eingehende Verknüpfungen plus Textverweise auf die ID in Freitextfeldern anderer Objekte.
 const { addLink, removeLink: dropLink } = require('./links');
 const { logEvent } = require('./history');
+const { formatDate } = require('../lib/format');
 
 // Registry: type -> Tabelle, Anzeigename, URL, Freitextspalten für Textverweise.
 // Wird mit jedem Modul erweitert; `title` darf eine Spaltenliste sein (erste befüllte gewinnt).
@@ -129,15 +130,89 @@ Object.assign(REGISTRY, {
   },
 });
 
-const pickTitle = (spec, row) => spec.title.map((c) => row[c]).find(Boolean) || '';
+// Etappe 3 (M4): Besprechungen, Tagebuch, Abnahmen. titleFn(row, db) ersetzt die Titelspalten,
+// wenn der Titel aus mehreren Werten besteht.
+Object.assign(REGISTRY, {
+  meeting: {
+    table: 'meetings',
+    label: 'Besprechung',
+    url: (id) => `/besprechungen/${id}`,
+    title: ['title'],
+    text: ['title', 'agenda', 'results', 'open_points', 'participants_text', 'distribution'],
+  },
+  diary_entry: {
+    table: 'diary_entries',
+    label: 'Tagebucheintrag',
+    url: (id) => `/tagebuch/${id}`,
+    title: ['body'],
+    titleFn: (r) =>
+      `${formatDate(r.entry_date)} ${r.kind === 'woche' ? 'Wochenrückblick' : 'Tageseintrag'}`,
+    text: ['body', 'achieved', 'missed', 'new_risks', 'decisions_note', 'next_week'],
+  },
+  acceptance: {
+    table: 'acceptances',
+    label: 'Abnahme',
+    url: (id) => `/abnahmen/${id}`,
+    title: ['notes'],
+    titleFn: (r, db) => {
+      const m = db.prepare('SELECT code, title FROM milestones WHERE id = ?').get(r.milestone_id);
+      return m ? `${m.code} ${m.title}` : '';
+    },
+    text: ['basis', 'notes', 'reject_reason', 'participants'],
+  },
+});
 
-function toRef(type, row) {
+// Etappe 3 (M4): Lessons Learned, Kommunikationsplan, Glossar
+Object.assign(REGISTRY, {
+  lesson: {
+    table: 'lessons',
+    label: 'Lessons Learned',
+    url: (id) => `/lessons/${id}`,
+    title: ['title'],
+    text: [
+      'title',
+      'what_happened',
+      'went_well',
+      'went_bad',
+      'cause',
+      'learned',
+      'recommendation',
+      'next_steps',
+    ],
+  },
+  comm_event: {
+    table: 'comm_events',
+    label: 'Regeltermin',
+    url: (id) => `/kommunikation/termine/${id}`,
+    title: ['title'],
+    text: ['title', 'purpose', 'participants'],
+  },
+  comm_report: {
+    table: 'comm_reports',
+    label: 'Bericht',
+    url: (id) => `/kommunikation/berichte/${id}`,
+    title: ['title'],
+    text: ['title', 'recipients', 'template'],
+  },
+  glossary_term: {
+    table: 'glossary',
+    label: 'Glossar',
+    url: (id) => `/glossar/${id}`,
+    title: ['term'],
+    text: ['term', 'definition', 'remark'],
+  },
+});
+
+const pickTitle = (spec, row, db) =>
+  spec.titleFn ? spec.titleFn(row, db) : spec.title.map((c) => row[c]).find(Boolean) || '';
+
+function toRef(type, row, db) {
   const spec = REGISTRY[type];
   return {
     type,
     id: row.id,
     code: row.code,
-    title: pickTitle(spec, row),
+    title: pickTitle(spec, row, db),
     label: spec.label,
     url: spec.url(row.id),
     archived: Boolean(row.archived_at),
@@ -150,7 +225,7 @@ function describe(db, projectId, type, id) {
   const row = db
     .prepare(`SELECT * FROM ${spec.table} WHERE id = ? AND project_id = ?`)
     .get(id, projectId);
-  return row ? toRef(type, row) : null;
+  return row ? toRef(type, row, db) : null;
 }
 
 // Findet ein Objekt über seine fachliche ID ("R-007", "ap-2.1"), Groß-/Kleinschreibung egal.
@@ -163,7 +238,7 @@ function resolveCode(db, projectId, rawCode) {
     const row = db
       .prepare(`SELECT * FROM ${spec.table} WHERE project_id = ? AND code = ?`)
       .get(projectId, code);
-    if (row) return toRef(type, row);
+    if (row) return toRef(type, row, db);
   }
   return null;
 }
@@ -173,6 +248,20 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // ID als eigenständiges Wort: "AP-2" darf nicht in "AP-2.1" oder "XAP-2" treffen.
 function mentionRegex(code) {
   return new RegExp(`(?<![\\w-])${escapeRe(code)}(?![\\w-]|\\.\\d)`, 'i');
+}
+
+// Objekte, deren ID im Text vorkommt ("→ R-001 auf W=3 angehoben"): nur bekannte IDs, ohne Doppelte
+const CODE_IN_TEXT = /(?<![\w-])([A-Za-z]{1,3}-\d+(?:\.\d+)*)(?![\w-])/g;
+
+// cache: Map code -> Verweis oder null, damit eine Liste jede ID nur einmal nachschlägt
+function extractRefs(db, projectId, text, cache = new Map()) {
+  const codes = new Set(
+    [...String(text ?? '').matchAll(CODE_IN_TEXT)].map((m) => m[1].toUpperCase()),
+  );
+  for (const code of codes) {
+    if (!cache.has(code)) cache.set(code, resolveCode(db, projectId, code));
+  }
+  return [...codes].map((c) => cache.get(c)).filter(Boolean);
 }
 
 function outgoing(db, projectId, type, id) {
@@ -215,7 +304,7 @@ function textMentions(db, projectId, type, id) {
       .all({ pid: projectId, like: `%${self.code}%` });
     for (const row of rows) {
       if (t === type && row.id === id) continue;
-      if (spec.text.some((c) => re.test(String(row[c] ?? '')))) out.push(toRef(t, row));
+      if (spec.text.some((c) => re.test(String(row[c] ?? '')))) out.push(toRef(t, row, db));
     }
   }
   return out;
@@ -300,6 +389,7 @@ module.exports = {
   REGISTRY,
   describe,
   resolveCode,
+  extractRefs,
   linkedCodes,
   mentionRegex,
   forEntity,

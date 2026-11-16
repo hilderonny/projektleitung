@@ -26,4 +26,22 @@ function matchesText(row, q, fields) {
   return hay.includes(q.toLowerCase());
 }
 
-module.exports = { codeNum, sortRows, byDate, byText, matchesText };
+// Gruppiert in Reihenfolge des ersten Auftretens: [{ key, label, items }]
+function groupBy(rows, keyFn, labelFn = (k) => k) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = keyFn(r);
+    if (!groups.has(key)) groups.set(key, { key, label: labelFn(key, r), items: [] });
+    groups.get(key).items.push(r);
+  }
+  return [...groups.values()];
+}
+
+module.exports = {
+  groupBy,
+  codeNum,
+  sortRows,
+  byDate,
+  byText,
+  matchesText,
+};

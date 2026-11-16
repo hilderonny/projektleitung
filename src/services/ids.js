@@ -16,6 +16,10 @@ const WIDTH = {
   AB: 3,
   SB: 3,
   G: 3,
+  BP: 3,
+  TB: 3,
+  RT: 2,
+  BR: 2,
 };
 
 function format(prefix, n) {

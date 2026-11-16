@@ -1,5 +1,12 @@
 // Ampel-, Überfälligkeits- und Kontaktlogik. Rein und deterministisch: "heute" wird immer übergeben.
-const { diffDays, addDays, formatDate } = require('../lib/format');
+const {
+  diffDays,
+  addDays,
+  formatDate,
+  isoWeek,
+  weekFriday,
+  addWorkdays,
+} = require('../lib/format');
 
 // Abgeschlossene Status über alle Module: danach gilt nichts mehr als überfällig.
 const DONE_STATES = [
@@ -17,6 +24,8 @@ const DONE_STATES = [
   'getestet',
   'beantwortet',
   'behoben',
+  'versendet',
+  'genehmigt',
   // Lieferung ist angekommen (auch mit Mangel oder in Prüfung)
   'geliefert',
   'in Prüfung',
@@ -262,7 +271,104 @@ function contactState(s, quadrant, today) {
   return { state: 'unbekannt', days: 0, text: 'Noch kein Kontakt erfasst' };
 }
 
+// --- M4: Verlauf und Berichte ---
+
+// Protokoll: Versand innerhalb von 24 Stunden (Kommunikationsplan), Einwände binnen 3 Arbeitstagen.
+const OBJECTION_WORKDAYS = 3;
+function protocolState(m, today) {
+  if (m.status === 'versendet') {
+    const until = m.sent_on ? addWorkdays(m.sent_on, OBJECTION_WORKDAYS) : null;
+    if (until && until < today)
+      return {
+        state: 'einspruchsfrist',
+        text: `Einwandfrist seit ${formatDate(until)} abgelaufen – das Protokoll gilt als genehmigt`,
+      };
+    return { state: 'ok', text: until ? `Einwände bis ${formatDate(until)}` : '' };
+  }
+  if (m.status !== 'Entwurf') return { state: 'ok', text: '' };
+  const days = m.meeting_date ? diffDays(m.meeting_date, today) : 0;
+  if (days >= 2)
+    return {
+      state: 'ueberfaellig',
+      text: `Protokoll seit ${days} Tagen nicht versendet (Frist: 24 Stunden)`,
+    };
+  if (days === 1)
+    return { state: 'faellig', text: 'Protokoll heute versenden (Frist: 24 Stunden)' };
+  return { state: 'offen', text: '' };
+}
+
+// Wochenrückblick fehlt: Wochen mit Tageseinträgen (oder die laufende Woche), deren Freitag erreicht ist
+// und für die es keinen Rückblick gibt. entries: [{kind, entry_date}] (nur aktive).
+function missingWeekReviews(entries, today, limitWeeks = 8) {
+  const key = (w) => `${w.year}-${String(w.week).padStart(2, '0')}`;
+  const weeks = new Map();
+  for (const e of entries) {
+    const w = isoWeek(e.entry_date);
+    const rec = weeks.get(key(w)) || { ...w, days: 0, review: false };
+    if (e.kind === 'woche') rec.review = true;
+    else rec.days++;
+    weeks.set(key(w), rec);
+  }
+  const cur = isoWeek(today);
+  if (!weeks.has(key(cur))) weeks.set(key(cur), { ...cur, days: 0, review: false });
+  return [...weeks.values()]
+    .filter((w) => !w.review && weekFriday(w.year, w.week) <= today)
+    .filter((w) => w.days > 0 || (w.year === cur.year && w.week === cur.week))
+    .sort((a, b) => b.year - a.year || b.week - a.week)
+    .slice(0, limitWeeks)
+    .map((w) => ({ year: w.year, week: w.week, label: `KW ${w.week} / ${w.year}`, days: w.days }));
+}
+
+// Berichtswesen: fällig = letzter Versand (sonst Anlagedatum) + Abstand. Ohne Abstand keine Regel.
+const REPORT_SOON_DAYS = 3;
+function reportDue(r, today) {
+  if (!r.intervalDays)
+    return { state: 'keine', dueDate: null, days: 0, text: 'Kein fester Rhythmus' };
+  const base = r.last_sent || (r.created_at || '').slice(0, 10) || today;
+  const dueDate = addDays(base, r.intervalDays);
+  const left = diffDays(today, dueDate);
+  const since = r.last_sent ? '' : ' (noch nie versendet)';
+  if (left < 0)
+    return {
+      state: 'ueberfaellig',
+      dueDate,
+      days: -left,
+      text: `Seit ${-left} ${-left === 1 ? 'Tag' : 'Tagen'} fällig${since}`,
+    };
+  if (left <= REPORT_SOON_DAYS)
+    return {
+      state: 'bald',
+      dueDate,
+      days: left,
+      text:
+        left === 0
+          ? `Heute fällig${since}`
+          : `Fällig in ${left} ${left === 1 ? 'Tag' : 'Tagen'}${since}`,
+    };
+  return { state: 'ok', dueDate, days: left, text: `Nächster Versand bis ${formatDate(dueDate)}` };
+}
+
+// Abnahmeergebnis -> Meilensteinstatus (Annahme 36). "abgebrochen" bleibt unangetastet.
+const ACCEPTANCE_MILESTONE = {
+  offen: 'in Abnahme',
+  abgenommen: 'abgenommen',
+  'mit Mängeln': 'abgenommen',
+  'nicht abgenommen': 'in Arbeit',
+};
+function milestoneStatusFor(result, current) {
+  const target = ACCEPTANCE_MILESTONE[result];
+  if (!target || current === 'abgebrochen' || current === target) return null;
+  return target;
+}
+
 module.exports = {
+  OBJECTION_WORKDAYS,
+  protocolState,
+  missingWeekReviews,
+  REPORT_SOON_DAYS,
+  reportDue,
+  ACCEPTANCE_MILESTONE,
+  milestoneStatusFor,
   DONE_STATES,
   DEFAULT_TOLERANCE_DAYS,
   DEFAULT_TOLERANCE_PCT,

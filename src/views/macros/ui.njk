@@ -111,7 +111,13 @@
   'Entwurf': ['muted', 'edit'],
   'abgestimmt': ['info', 'check-circle'],
   'eingefroren': ['ok', 'shield'],
-  'getestet': ['ok', 'check-circle']
+  'getestet': ['ok', 'check-circle'],
+  'versendet': ['info', 'check-circle'],
+  'genehmigt': ['ok', 'check-circle'],
+  'mit Mängeln': ['warn', 'alert'],
+  'nicht abgenommen': ['danger', 'x-octagon'],
+  'teilweise': ['warn', 'alert'],
+  'nicht erfüllt': ['danger', 'x-octagon']
 } %}
 
 {% macro status(value) -%}
@@ -192,4 +198,24 @@
 {# Überfällig-Badge für Fristen #}
 {% macro overdue_badge(flag) -%}
 {%- if flag -%}{{ badge('danger', 'alert', 'überfällig') }}{%- endif -%}
+{%- endmacro %}
+
+{# Protokollfrist aus services/status.js protocolState #}
+{% macro protocol_badge(p) -%}
+{%- if p.state == 'ueberfaellig' -%}{{ badge('danger', 'alert', 'Protokoll überfällig') }}
+{%- elif p.state == 'faellig' -%}{{ badge('warn', 'clock', 'Protokoll heute fällig') }}
+{%- elif p.state == 'einspruchsfrist' -%}{{ badge('ok', 'check-circle', 'gilt als genehmigt') }}{%- endif -%}
+{%- endmacro %}
+
+{# Berichtsfälligkeit aus services/status.js reportDue #}
+{% macro report_badge(d) -%}
+{%- if d.state == 'ueberfaellig' -%}{{ badge('danger', 'alert', 'überfällig') }}
+{%- elif d.state == 'bald' -%}{{ badge('warn', 'clock', 'bald fällig') }}
+{%- elif d.state == 'ok' -%}{{ badge('ok', 'check-circle', 'im Plan') }}
+{%- else -%}{{ badge('muted', 'minus', 'kein Rhythmus') }}{%- endif -%}
+{%- endmacro %}
+
+{# Checkbox-Zeile #}
+{% macro check(name, value, label, checked) -%}
+<label class="check-line"><input type="checkbox" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}> {{ label }}</label>
 {%- endmacro %}

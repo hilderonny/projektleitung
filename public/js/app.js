@@ -37,6 +37,16 @@
         dlg.showModal();
       }
     }
+    if (action === 'add-row') {
+      // Zeile aus <template> in die Tabelle kopieren (Protokoll übernehmen)
+      var tpl = document.getElementById(t.getAttribute('data-template'));
+      var body = document.getElementById(t.getAttribute('data-target'));
+      if (tpl && body) {
+        body.appendChild(tpl.content.cloneNode(true));
+        var field = body.querySelector('tr:last-child input, tr:last-child select');
+        if (field) field.focus();
+      }
+    }
     if (action === 'dialog-close') {
       var d = t.closest('dialog');
       if (d) d.close();

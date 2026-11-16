@@ -24,7 +24,8 @@ function linkSource(req, type, id) {
 }
 
 // c: {
-//   base, view, tableId, plural, newTitle, msg: {created, saved, archived, restored},
+//   base, view, tableId, plural, newTitle, msg: {created, saved, archived, restored} (created/saved
+//   auch als Funktion (req) -> Text),
 //   svc: { get, setArchived }, schema,
 //   listModel(req, query), formModel(req, extra), showModel(req, extra),
 //   newValues(req), toFormValues(item), body?(req, item) -> Formular-Rohwerte,
@@ -58,7 +59,7 @@ function mountRegister(router, c) {
       return renderNew(req, res, values ?? req.body, { ...errors, ...extra }, 422);
     const id = c.create(req, data);
     c.afterCreate?.(req, id, data);
-    res.flash(c.msg.created);
+    res.flash(typeof c.msg.created === 'function' ? c.msg.created(req) : c.msg.created);
     res.redirect(`${c.base}/${id}`);
   });
 
@@ -97,7 +98,7 @@ function mountRegister(router, c) {
     if (errors || extra)
       return renderEdit(req, res, values ?? req.body, { ...errors, ...extra }, 422);
     c.update(req, req.item, data);
-    res.flash(c.msg.saved);
+    res.flash(typeof c.msg.saved === 'function' ? c.msg.saved(req) : c.msg.saved);
     res.redirect(`${c.base}/${req.item.id}`);
   });
 
