@@ -1,0 +1,44 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/lessons">Lessons Learned</a> › {% if item %}<a href="/lessons/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}{{ 'Neue Retro' if values.kind == 'retro' else 'Neue Erkenntnis' }}{% endif %}</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-12', hint='Kurz: worum geht es?') }}
+      {{ ui.field('kind', 'Art', values, errors, type='select', options=kindOptions, cls='col-3') }}
+      {{ ui.field('lesson_date', 'Datum', values, errors, type='date', required=true, cls='col-3') }}
+      {{ ui.field('milestone_id', 'Meilenstein', values, errors, type='select', options=milestoneOptions, cls='col-3') }}
+      {{ ui.field('category', 'Kategorie', values, errors, type='select', options=categoryOptions, cls='col-3') }}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Rückblick</h2>
+    <div class="form-grid">
+      {{ ui.field('what_happened', 'Was ist passiert?', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('went_well', 'Was lief gut?', values, errors, type='textarea', rows=4, cls='col-6', hint='Beibehalten.') }}
+      {{ ui.field('went_bad', 'Was lief schlecht?', values, errors, type='textarea', rows=4, cls='col-6', hint='Ändern.') }}
+      {{ ui.field('cause', 'Ursache', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('learned', 'Was haben wir gelernt?', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('recommendation', 'Empfehlung für künftige Projekte', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('next_steps', 'Was probieren wir ab jetzt anders?', values, errors, type='textarea', rows=3, cls='col-6', hint='Höchstens 2–3 Maßnahmen. Lege sie danach als Aufgaben an.') }}
+      {{ ui.field('areas', 'Betroffene Bereiche', values, errors, cls='col-12') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/lessons/{{ item.id }}{% else %}/lessons{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

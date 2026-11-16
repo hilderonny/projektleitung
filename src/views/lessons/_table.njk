@@ -1,0 +1,39 @@
+{% import "macros/ui.njk" as ui with context %}
+{% macro lesson_row(l) %}
+<tr{% if l.archived_at %} class="row-archived"{% endif %}>
+  <td class="code">{{ l.code }}</td>
+  <td><a href="/lessons/{{ l.id }}"><strong>{{ l.title }}</strong></a>
+    {% if l.recommendation or l.learned %}<div class="small muted">{{ (l.recommendation or l.learned) | truncate(110) }}</div>{% endif %}
+    {% if l.hints.length %}<div class="small muted" title="{{ l.hints | join(' ') }}">{{ ui.icon('alert') }} {{ l.hints.length }} {{ 'Hinweis' if l.hints.length == 1 else 'Hinweise' }}</div>{% endif %}
+  </td>
+  <td>{{ ui.badge('info' if l.kind == 'retro' else 'muted', 'bulb' if l.kind == 'retro' else 'info', l.kindLabel) }}</td>
+  <td>{{ l.category or '–' }}</td>
+  <td>{% if l.milestone %}<a href="/meilensteine/{{ l.milestone.id }}">{{ l.milestone.code }}</a>{% else %}–{% endif %}</td>
+  <td class="nowrap">{{ l.lesson_date | datum }}</td>
+  <td>{{ l.measures or '–' }}</td>
+</tr>
+{% endmacro %}
+{% if rows.length %}
+<div class="table-wrap"><table class="table compact">
+  <thead><tr>{{ ui.th('ID', 'code') }}{{ ui.th('Titel', 'title') }}<th scope="col">Art</th>{{ ui.th('Kategorie', 'category') }}{{ ui.th('Meilenstein', 'milestone') }}{{ ui.th('Datum', 'date') }}<th scope="col">Maßnahmen</th></tr></thead>
+  {% if groups %}
+    {% for g in groups %}
+    <tbody>
+      <tr class="group-row"><th colspan="7" scope="colgroup">{{ g.label }} <span class="small muted">({{ g.items.length }})</span></th></tr>
+      {% for l in g.items %}{{ lesson_row(l) }}{% endfor %}
+    </tbody>
+    {% endfor %}
+  {% else %}
+  <tbody>{% for l in rows %}{{ lesson_row(l) }}{% endfor %}</tbody>
+  {% endif %}
+</table></div>
+{% elif query.archiv %}
+<p class="muted">Keine archivierten Einträge.</p>
+{% elif counts.alle == 0 %}
+{% call ui.empty('bulb', 'Noch keine Lessons Learned') %}
+  <p>Halte fest, was künftige Projekte wissen sollten, zum Beispiel „Spezifikation des Lieferanten kam 5 Tage zu spät. Ursache: kein verbindlicher Liefertermin im Vertrag. Empfehlung: Termine mit Konventionalstrafe vereinbaren.“</p>
+  <p><a class="btn btn-primary" href="/lessons/neu">Erste Erkenntnis erfassen</a></p>
+{% endcall %}
+{% else %}
+<p class="muted">Keine Einträge für diese Auswahl.</p>
+{% endif %}
