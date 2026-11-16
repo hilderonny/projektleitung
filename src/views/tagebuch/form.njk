@@ -1,0 +1,43 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/tagebuch">Projekttagebuch</a> › Neu</div>
+    <h1>Neuer Tagebucheintrag</h1>
+    <p>Nach dem Speichern lässt sich ein Eintrag nur noch ergänzen oder per Korrektur berichtigen.</p>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {{ ui.field('entry_date', 'Datum', values, errors, type='date', required=true, cls='col-4') }}
+      {{ ui.field('kind', 'Art', values, errors, type='select', options=kindOptions, cls='col-4') }}
+      {{ ui.field('body', 'Stichpunkte', values, errors, type='textarea', rows=6, cls='col-12', hint='Ein Punkt pro Zeile: Was ist passiert, was wurde vereinbart, was ist offen? IDs wie R-001 oder E-007 werden verlinkt.') }}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Wochenrückblick</h2>
+    <p class="muted small">Nur für die Art „Wochenrückblick“ (am Freitag). Bei Tageseinträgen bleiben diese Felder leer.</p>
+    <div class="form-grid">
+      {{ ui.field('ampel', 'Gesamtampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
+      {{ ui.field('achieved', 'Erreicht', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('missed', 'Nicht erreicht + Grund', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('new_risks', 'Neue Risiken / Issues', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('decisions_note', 'Entscheidungen', values, errors, type='textarea', rows=3, cls='col-6', hint='z. B. E-021') }}
+      {{ ui.field('next_week', 'Nächste Woche', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('mood', 'Stimmung im Team / bei Stakeholdern', values, errors, type='textarea', rows=3, cls='col-6') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Eintrag speichern</button>
+    <a class="btn" href="/tagebuch">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}
