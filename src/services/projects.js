@@ -80,6 +80,12 @@ function getProject(db, id) {
   return db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
 }
 
+// Das (einzige) Projekt einer Projektdatenbank; aktiv, wenn nicht archiviert
+function current(db) {
+  const row = db.prepare('SELECT * FROM projects ORDER BY id LIMIT 1').get();
+  return row && !row.archived_at ? row : null;
+}
+
 function createProject(db, data) {
   return db.transaction(() => {
     const info = db
@@ -236,6 +242,7 @@ function addVersion(db, projectId, d) {
 }
 
 module.exports = {
+  current,
   projectSchema,
   newProjectSchema,
   criterionSchema,

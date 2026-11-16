@@ -14,7 +14,7 @@ const router = express.Router();
 const BASE = '/statusberichte';
 
 router.get(BASE, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(req.query.q),
     ampel: oneOf(req.query.ampel, ['gruen', 'gelb', 'rot']),
@@ -56,12 +56,12 @@ function formModel(req, { values, errors = {}, snapshot, basis = null }) {
     errors,
     snapshot,
     basis,
-    commOptions: commOptions(req.app.locals.db, req.project.id),
+    commOptions: commOptions(req.db, req.project.id),
   };
 }
 
 router.get(`${BASE}/neu`, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const basisId = idParam(req.query.basis);
   if (basisId && !reports.get(db, req.project.id, basisId))
     throw notFound('Der Bericht, der korrigiert werden soll, existiert nicht.');
@@ -73,7 +73,7 @@ router.get(`${BASE}/neu`, (req, res) => {
 });
 
 router.post(`${BASE}/neu`, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const { data, errors, values } = parseForm(reports.reportSchema, req.body);
   const previousId = idParam(req.body.previous_id) || null;
   const previous = previousId ? reports.getDetail(db, req.project.id, previousId) : null;
@@ -112,14 +112,14 @@ router.post(`${BASE}/neu`, (req, res) => {
 
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const r = reports.getDetail(req.app.locals.db, req.project.id, Number(id));
+  const r = reports.getDetail(req.db, req.project.id, Number(id));
   if (!r) return next(notFound('Diesen Statusbericht gibt es nicht.'));
   req.item = r;
   next();
 });
 
 router.get(`${BASE}/:id`, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   res.render('statusberichte/show', {
     title: `${req.item.code} ${req.item.title}`,
     r: req.item,
@@ -139,7 +139,7 @@ router.get(`${BASE}/:id/druck`, (req, res) => {
 });
 
 router.post(`${BASE}/:id/archivieren`, (req, res) => {
-  reports.setArchived(req.app.locals.db, req.project.id, req.item.id, true);
+  reports.setArchived(req.db, req.project.id, req.item.id, true);
   res.flash(
     'Statusbericht archiviert. Er bleibt unverändert erhalten und lässt sich wiederherstellen.',
   );
@@ -147,7 +147,7 @@ router.post(`${BASE}/:id/archivieren`, (req, res) => {
 });
 
 router.post(`${BASE}/:id/wiederherstellen`, (req, res) => {
-  reports.setArchived(req.app.locals.db, req.project.id, req.item.id, false);
+  reports.setArchived(req.db, req.project.id, req.item.id, false);
   res.flash('Statusbericht wiederhergestellt.');
   res.redirect(`${BASE}/${req.item.id}`);
 });

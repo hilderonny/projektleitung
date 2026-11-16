@@ -14,7 +14,7 @@ const router = express.Router();
 const BASE = '/abnahmen';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     ergebnis: oneOf(raw.ergebnis, acc.RESULTS),
@@ -46,7 +46,7 @@ function listModel(req, raw) {
 }
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = extra.item;
   return {
     milestone: item ? ms.getMilestone(db, req.project.id, item.milestone_id) : null,
@@ -60,7 +60,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const a = acc.getDetail(db, req.project.id, req.item.id, todayIso());
   return {
     title: `${a.code} Abnahme ${a.milestone ? a.milestone.code : ''}`,
@@ -104,11 +104,9 @@ mountRegister(router, {
   formModel,
   showModel,
   newValues: (req) => {
-    const m = ms.getMilestone(req.app.locals.db, req.project.id, idParam(req.query.meilenstein));
+    const m = ms.getMilestone(req.db, req.project.id, idParam(req.query.meilenstein));
     const by = m?.acceptance_by_id
-      ? sh
-          .stakeholderOptions(req.app.locals.db, req.project.id)
-          .find((o) => o.value === m.acceptance_by_id)
+      ? sh.stakeholderOptions(req.db, req.project.id).find((o) => o.value === m.acceptance_by_id)
       : null;
     return {
       result: 'offen',
@@ -120,24 +118,18 @@ mountRegister(router, {
   toFormValues: (a) => a,
   validate: (req, data, item) => {
     if (item) return null;
-    const err = acc.checkMilestone(req.app.locals.db, req.project.id, data.milestone_id);
+    const err = acc.checkMilestone(req.db, req.project.id, data.milestone_id);
     return err ? { milestone_id: err } : null;
   },
   create: (req, data) => {
-    const r = acc.create(req.app.locals.db, req.project.id, data);
+    const r = acc.create(req.db, req.project.id, data);
     req.milestoneChange = r.milestoneChange;
     return r.id;
   },
   update: (req, item, data) => {
-    req.milestoneChange = acc.update(
-      req.app.locals.db,
-      req.project.id,
-      item.id,
-      data,
-    ).milestoneChange;
+    req.milestoneChange = acc.update(req.db, req.project.id, item.id, data).milestoneChange;
   },
-  setStatus: (req, item, status) =>
-    acc.setStatus(req.app.locals.db, req.project.id, item.id, status),
+  setStatus: (req, item, status) => acc.setStatus(req.db, req.project.id, item.id, status),
 });
 
 // --- Prüfung, Kriterien, Mängel ---
@@ -159,7 +151,7 @@ router.post(`${BASE}/:id/pruefung`, guard, (req, res) => {
     evidence: String(arr(req.body.i_evidence)[i] ?? ''),
     remark: String(arr(req.body.i_remark)[i] ?? ''),
   }));
-  const n = acc.saveCriteria(req.app.locals.db, req.project.id, req.item.id, rows);
+  const n = acc.saveCriteria(req.db, req.project.id, req.item.id, rows);
   res.flash(n ? 'Prüfung gespeichert.' : 'Keine Änderung an der Prüfung.');
   res.redirect(`${back(req)}#pruefung`);
 });
@@ -168,14 +160,14 @@ router.post(`${BASE}/:id/kriterien`, guard, (req, res) => {
   const { data, errors } = parseForm(acc.criterionSchema, req.body);
   if (errors) res.flash(errors.text, 'warn');
   else {
-    acc.addCriterion(req.app.locals.db, req.project.id, req.item.id, data);
+    acc.addCriterion(req.db, req.project.id, req.item.id, data);
     res.flash('Kriterium ergänzt.');
   }
   res.redirect(`${back(req)}#pruefung`);
 });
 
 router.post(`${BASE}/:id/maengel`, guard, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const { data, errors } = parseForm(acc.defectSchema, req.body);
   const personErr = data ? acc.checkPerson(db, req.project.id, data.responsible_id) : null;
   if (errors || personErr) res.flash(Object.values(errors || {})[0] || personErr, 'warn');
@@ -193,13 +185,13 @@ function itemId(req) {
 }
 
 router.post(`${BASE}/:id/maengel/:iid/behoben`, guard, (req, res) => {
-  if (!acc.toggleDefect(req.app.locals.db, req.project.id, req.item.id, itemId(req)))
+  if (!acc.toggleDefect(req.db, req.project.id, req.item.id, itemId(req)))
     throw notFound('Diesen Mangel gibt es nicht.');
   res.redirect(`${back(req)}#maengel`);
 });
 
 router.post(`${BASE}/:id/positionen/:iid/entfernen`, guard, (req, res) => {
-  if (!acc.removeItem(req.app.locals.db, req.project.id, req.item.id, itemId(req)))
+  if (!acc.removeItem(req.db, req.project.id, req.item.id, itemId(req)))
     throw notFound('Diese Position gibt es nicht.');
   res.flash('Position entfernt.');
   res.redirect(`${back(req)}#pruefung`);

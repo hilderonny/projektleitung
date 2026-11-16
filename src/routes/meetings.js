@@ -12,7 +12,7 @@ const router = express.Router();
 const BASE = '/besprechungen';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const query = {
     q: str(raw.q),
@@ -49,7 +49,7 @@ function listModel(req, raw) {
 const picked = (v) => new Set([].concat(v ?? []).map(String));
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     people: sh.stakeholderOptions(db, req.project.id),
     presentSet: picked(extra.values?.attendee),
@@ -64,7 +64,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const m = meetings.getDetail(db, req.project.id, req.item.id, todayIso());
   return {
     title: `${m.code} ${m.title}`,
@@ -113,7 +113,7 @@ mountRegister(router, {
   formModel,
   showModel,
   newValues: (req) => {
-    const db = req.app.locals.db;
+    const db = req.db;
     const ev = idParam(req.query.termin)
       ? db
           .prepare('SELECT * FROM comm_events WHERE id = ? AND project_id = ?')
@@ -131,21 +131,20 @@ mountRegister(router, {
   },
   toFormValues: (m) => ({ ...m, event_id: m.event_id ?? '' }),
   validate: (req, data) => {
-    const err = meetings.checkEvent(req.app.locals.db, req.project.id, data.event_id);
+    const err = meetings.checkEvent(req.db, req.project.id, data.event_id);
     return err ? { event_id: err } : null;
   },
-  create: (req, data) => meetings.create(req.app.locals.db, req.project.id, data, todayIso()),
-  update: (req, item, data) =>
-    meetings.update(req.app.locals.db, req.project.id, item.id, data, todayIso()),
+  create: (req, data) => meetings.create(req.db, req.project.id, data, todayIso()),
+  update: (req, item, data) => meetings.update(req.db, req.project.id, item.id, data, todayIso()),
   setStatus: (req, item, status) =>
-    meetings.setStatus(req.app.locals.db, req.project.id, item.id, status, todayIso()),
+    meetings.setStatus(req.db, req.project.id, item.id, status, todayIso()),
 });
 
 // --- Protokoll → Aufgaben, Entscheidungen, RAID in einem Schritt ---
 const START_ROWS = { tasks: 4, decisions: 2, raid: 3 };
 
 function takeoverModel(req, rows, errors = []) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const pad = (list, n, blank) => [
     ...list,
     ...Array.from({ length: Math.max(0, n - list.length) }, () => ({ ...blank })),
@@ -188,7 +187,7 @@ router.get(`${BASE}/:id/uebernehmen`, notArchived, (req, res) => {
 });
 
 router.post(`${BASE}/:id/uebernehmen`, notArchived, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const input = meetings.formRows(req.body);
   const result = meetings.createFromProtocol(db, req.project.id, req.item, input, todayIso());
   if (result.ok) {

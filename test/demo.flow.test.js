@@ -7,7 +7,9 @@ const { todayIso, addDays } = require('../src/lib/format');
 
 async function demoClient() {
   const c = await createClient();
-  seedDemo(c.db);
+  const { uid, db } = c.manager.provision();
+  seedDemo(db);
+  c.manager.register(uid);
   return c;
 }
 

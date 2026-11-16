@@ -1,0 +1,216 @@
+// DB-Manager: eine Registry (app.db) und je Projekt eine eigene Datenbank
+// (<dataDir>/projects/<uid>/project.db). Die Projektdatenbank ist maßgeblich, die Registry nur
+// ein wiederherstellbarer Cache. Migrationen laufen beim ersten Öffnen einer Projektdatenbank.
+// dataDir ':memory:' = Speichermodus für Tests (nichts liegt auf der Platte).
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { openDb } = require('./index');
+const { migrate, latestVersion, appliedVersion } = require('./migrate');
+const { getMeta, setMeta } = require('./meta');
+const registry = require('../services/registry');
+
+const UID = /^[0-9a-f]{16}$/;
+const quiet = { info() {}, warn() {}, error() {} };
+const NEWER =
+  'Die Datenbank stammt aus einer neueren Programmversion. Bitte das Repository aktualisieren.';
+
+const isUid = (uid) => typeof uid === 'string' && UID.test(uid);
+
+function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger = quiet }) {
+  const memory = dataDir === ':memory:';
+  const projectsDir = memory ? null : path.join(dataDir, 'projects');
+  const handles = new Map(); // uid -> geöffnete Projektdatenbank
+  const errors = new Map(); // uid -> Fehlertext (Anzeige in der Projektliste)
+  const latest = latestVersion(projectMigrationsDir);
+
+  const reg = openDb(memory ? ':memory:' : path.join(dataDir, 'app.db'));
+  migrate(reg, appMigrationsDir);
+
+  const dirOf = (uid) => (memory ? null : path.join(projectsDir, uid));
+  const fileOf = (uid) => (memory ? null : path.join(projectsDir, uid, 'project.db'));
+
+  // Erstes Projekt der Datenbank (in jeder Projektdatenbank hat es die id 1)
+  function readProject(db) {
+    return db
+      .prepare(
+        'SELECT name, client, manager, start_date, end_date, archived_at, created_at FROM projects ORDER BY id LIMIT 1',
+      )
+      .get();
+  }
+
+  function closeDb(db) {
+    try {
+      db.pragma('wal_checkpoint(TRUNCATE)');
+    } catch {
+      /* nicht kritisch */
+    }
+    try {
+      db.close();
+    } catch {
+      /* schon geschlossen */
+    }
+  }
+
+  function get(uid) {
+    if (!isUid(uid)) return null;
+    if (handles.has(uid)) return handles.get(uid);
+    if (memory || !fs.existsSync(fileOf(uid))) return null;
+    let db = null;
+    try {
+      db = openDb(fileOf(uid));
+      migrate(db, projectMigrationsDir);
+      setMeta(db, 'uid', uid);
+      handles.set(uid, db);
+      errors.delete(uid);
+      return db;
+    } catch (err) {
+      if (db) closeDb(db);
+      errors.set(uid, err.message);
+      logger.warn(`Projekt ${uid} lässt sich nicht öffnen: ${err.message}`);
+      return null;
+    }
+  }
+
+  // Neue, migrierte Projektdatenbank (noch nicht in der Registry)
+  function provision() {
+    let uid;
+    do uid = crypto.randomBytes(8).toString('hex');
+    while (handles.has(uid) || (!memory && fs.existsSync(dirOf(uid))));
+    if (!memory) fs.mkdirSync(dirOf(uid), { recursive: true });
+    const db = openDb(memory ? ':memory:' : fileOf(uid));
+    try {
+      migrate(db, projectMigrationsDir);
+      setMeta(db, 'uid', uid);
+    } catch (err) {
+      closeDb(db);
+      if (!memory) fs.rmSync(dirOf(uid), { recursive: true, force: true });
+      throw err;
+    }
+    handles.set(uid, db);
+    return { uid, db };
+  }
+
+  // Spiegelt Name, Auftraggeber, PL und Archivstatus der Projektdatenbank in die Registry
+  function register(uid) {
+    const db = get(uid);
+    if (!db) throw new Error(`Projekt ${uid} lässt sich nicht öffnen.`);
+    const row = readProject(db);
+    if (!row) throw new Error(`Projekt ${uid} enthält keine Projektdaten.`);
+    registry.upsert(reg, { uid, ...row });
+  }
+
+  // Hängt eine bereits fertige Projektdatenbank ein (nur für Tests)
+  function adopt(db) {
+    const uid = crypto.randomBytes(8).toString('hex');
+    handles.set(uid, db);
+    setMeta(db, 'uid', uid);
+    register(uid);
+    return uid;
+  }
+
+  function discard(uid) {
+    if (!isUid(uid)) return;
+    const db = handles.get(uid);
+    if (db) closeDb(db);
+    handles.delete(uid);
+    errors.delete(uid);
+    registry.remove(reg, uid);
+    if (!memory) fs.rmSync(dirOf(uid), { recursive: true, force: true });
+  }
+
+  function list(opts = {}) {
+    return registry
+      .list(reg, opts)
+      .map((r) => (errors.has(r.uid) ? { ...r, error: errors.get(r.uid) } : r));
+  }
+
+  // Liest nur (ohne zu migrieren) und prüft, ob die Datenbank zu diesem Programmstand passt
+  function peek(uid) {
+    if (handles.has(uid)) {
+      errors.delete(uid);
+      return readProject(handles.get(uid));
+    }
+    let db = null;
+    try {
+      db = openDb(fileOf(uid));
+      errors.delete(uid);
+      if (appliedVersion(db) > latest) errors.set(uid, NEWER);
+      return readProject(db);
+    } catch (err) {
+      errors.set(uid, err.message);
+      return null;
+    } finally {
+      if (db) closeDb(db);
+    }
+  }
+
+  // Registry aus den Projektordnern abgleichen (ergänzen, aktualisieren, entfernen)
+  function scan() {
+    const result = { added: 0, removed: 0, skipped: 0 };
+    if (memory) return result;
+    fs.mkdirSync(projectsDir, { recursive: true });
+    const seen = new Set();
+    for (const entry of fs.readdirSync(projectsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !isUid(entry.name) || !fs.existsSync(fileOf(entry.name)))
+        continue;
+      const row = peek(entry.name);
+      if (!row) {
+        logger.warn(`Ordner ${entry.name} enthält keine lesbaren Projektdaten (übersprungen).`);
+        result.skipped++;
+        continue;
+      }
+      seen.add(entry.name);
+      if (!registry.get(reg, entry.name)) result.added++;
+      registry.upsert(reg, { uid: entry.name, ...row });
+    }
+    for (const r of registry.listAll(reg)) {
+      if (!seen.has(r.uid)) {
+        registry.remove(reg, r.uid);
+        errors.delete(r.uid);
+        result.removed++;
+      }
+    }
+    return result;
+  }
+
+  // UID des ersten registrierten Projekts mit passendem Meta-Eintrag
+  function findByMeta(key, value) {
+    for (const r of registry.listAll(reg)) {
+      const db = get(r.uid);
+      if (db && getMeta(db, key) === String(value)) return r.uid;
+    }
+    return null;
+  }
+
+  function touchOpened(uid) {
+    registry.touchOpened(reg, uid);
+  }
+
+  function close() {
+    for (const db of handles.values()) closeDb(db);
+    handles.clear();
+    closeDb(reg);
+  }
+
+  return {
+    registry: reg,
+    dataDir,
+    memory,
+    isUid,
+    list,
+    get,
+    provision,
+    adopt,
+    register,
+    refresh: register,
+    discard,
+    scan,
+    findByMeta,
+    touchOpened,
+    projectDir: dirOf,
+    close,
+  };
+}
+
+module.exports = { createManager, isUid };

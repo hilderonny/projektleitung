@@ -30,7 +30,7 @@ const formOptions = {
 
 // --- Register ---
 router.get('/stakeholder', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(req.query.q),
     attitude: oneOf(req.query.attitude, sh.ATTITUDES),
@@ -60,7 +60,7 @@ router.get('/stakeholder', (req, res) => {
 });
 
 router.get('/stakeholder/matrix', (req, res) => {
-  const list = sh.listStakeholders(req.app.locals.db, req.project.id, todayIso());
+  const list = sh.listStakeholders(req.db, req.project.id, todayIso());
   res.render('stakeholder/matrix', {
     title: 'Einfluss-Interesse-Matrix',
     groups: sh.groupByQuadrant(list),
@@ -71,7 +71,7 @@ router.get('/stakeholder/matrix', (req, res) => {
 
 // --- Erwartungsmanagement (Übersicht über alle Stakeholder) ---
 function expectationsView(req, query) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const stakeholderId = Number(query.s) || null;
   return {
     expectations: sh.listExpectations(db, req.project.id, {
@@ -89,14 +89,14 @@ router.get('/stakeholder/erwartungen', (req, res) => {
     title: 'Erwartungsmanagement',
     query: { status: oneOf(req.query.status, sh.EXPECTATION_STATUS) },
     ...expectationsView(req, { status: req.query.status }),
-    stakeholders: withPlaceholder(sh.stakeholderOptions(req.app.locals.db, req.project.id)),
+    stakeholders: withPlaceholder(sh.stakeholderOptions(req.db, req.project.id)),
     formValues: {},
     formErrors: {},
   });
 });
 
 router.post('/stakeholder/erwartungen/:eid/status', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const ok = sh.setExpectationStatus(
     db,
     req.project.id,
@@ -112,7 +112,7 @@ router.post('/stakeholder/erwartungen/:eid/status', (req, res) => {
 });
 
 router.post('/stakeholder/erwartungen/:eid/entfernen', (req, res) => {
-  const row = sh.archiveExpectation(req.app.locals.db, req.project.id, Number(req.params.eid));
+  const row = sh.archiveExpectation(req.db, req.project.id, Number(req.params.eid));
   if (!row) throw notFound();
   res.flash('Erwartung entfernt (im Änderungsverlauf nachvollziehbar).');
   res.redirect(req.get('referer') || `/stakeholder/${row.stakeholder_id}`);
@@ -120,14 +120,14 @@ router.post('/stakeholder/erwartungen/:eid/entfernen', (req, res) => {
 
 router.post('/stakeholder/erwartungen', (req, res) => {
   const sid = Number(req.body.stakeholder_id);
-  const s = sh.getStakeholder(req.app.locals.db, req.project.id, sid, todayIso());
+  const s = sh.getStakeholder(req.db, req.project.id, sid, todayIso());
   const { data, errors, values } = parseForm(sh.expectationSchema, req.body);
   if (!s || errors) {
     return res.status(422).render('stakeholder/erwartungen', {
       title: 'Erwartungsmanagement',
       query: {},
       ...expectationsView(req, {}),
-      stakeholders: withPlaceholder(sh.stakeholderOptions(req.app.locals.db, req.project.id)),
+      stakeholders: withPlaceholder(sh.stakeholderOptions(req.db, req.project.id)),
       formValues: values,
       formErrors: {
         ...errors,
@@ -135,7 +135,7 @@ router.post('/stakeholder/erwartungen', (req, res) => {
       },
     });
   }
-  sh.addExpectation(req.app.locals.db, req.project.id, sid, data);
+  sh.addExpectation(req.db, req.project.id, sid, data);
   res.flash('Erwartung erfasst.');
   res.redirect('/stakeholder/erwartungen');
 });
@@ -162,7 +162,7 @@ router.post('/stakeholder/neu', (req, res) => {
       ...formOptions,
     });
   }
-  const id = sh.createStakeholder(req.app.locals.db, req.project.id, data);
+  const id = sh.createStakeholder(req.db, req.project.id, data);
   res.flash('Stakeholder angelegt.');
   res.redirect(`/stakeholder/${id}`);
 });
@@ -170,14 +170,14 @@ router.post('/stakeholder/neu', (req, res) => {
 // --- Einzelner Stakeholder ---
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const s = sh.getStakeholder(req.app.locals.db, req.project.id, Number(id), todayIso());
+  const s = sh.getStakeholder(req.db, req.project.id, Number(id), todayIso());
   if (!s) return next(notFound('Diesen Stakeholder gibt es nicht.'));
   req.stakeholder = s;
   next();
 });
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const s = req.stakeholder;
   return {
     title: `${s.code} ${s.label}`,
@@ -222,19 +222,19 @@ router.post('/stakeholder/:id/bearbeiten', (req, res) => {
       ...formOptions,
     });
   }
-  sh.updateStakeholder(req.app.locals.db, req.project.id, req.stakeholder.id, data);
+  sh.updateStakeholder(req.db, req.project.id, req.stakeholder.id, data);
   res.flash('Stakeholder gespeichert.');
   res.redirect(`/stakeholder/${req.stakeholder.id}`);
 });
 
 router.post('/stakeholder/:id/archivieren', (req, res) => {
-  sh.setArchived(req.app.locals.db, req.project.id, req.stakeholder.id, true);
+  sh.setArchived(req.db, req.project.id, req.stakeholder.id, true);
   res.flash('Stakeholder archiviert. Er lässt sich unter „Archiv“ wiederherstellen.');
   res.redirect('/stakeholder');
 });
 
 router.post('/stakeholder/:id/wiederherstellen', (req, res) => {
-  sh.setArchived(req.app.locals.db, req.project.id, req.stakeholder.id, false);
+  sh.setArchived(req.db, req.project.id, req.stakeholder.id, false);
   res.flash('Stakeholder wiederhergestellt.');
   res.redirect(`/stakeholder/${req.stakeholder.id}`);
 });
@@ -246,7 +246,7 @@ router.post('/stakeholder/:id/kontakt', (req, res) => {
       .status(422)
       .render('stakeholder/show', showModel(req, { contactErrors: errors, contactValues: values }));
   }
-  sh.addContact(req.app.locals.db, req.project.id, req.stakeholder.id, data);
+  sh.addContact(req.db, req.project.id, req.stakeholder.id, data);
   res.flash('Kontakt festgehalten.');
   res.redirect(`/stakeholder/${req.stakeholder.id}#kontakt`);
 });
@@ -258,7 +258,7 @@ router.post('/stakeholder/:id/erwartungen', (req, res) => {
       .status(422)
       .render('stakeholder/show', showModel(req, { expErrors: errors, expValues: values }));
   }
-  sh.addExpectation(req.app.locals.db, req.project.id, req.stakeholder.id, data);
+  sh.addExpectation(req.db, req.project.id, req.stakeholder.id, data);
   res.flash('Erwartung erfasst.');
   res.redirect(`/stakeholder/${req.stakeholder.id}#erwartungen`);
 });

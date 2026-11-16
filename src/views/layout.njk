@@ -42,11 +42,11 @@
           <summary class="btn" aria-label="Projekt wechseln">{{ ui.icon('folder') }}<span>{{ project.name }}</span>{{ ui.icon('chevron-down') }}</summary>
           <div class="menu-panel">
             <div class="menu-label">Projekt wechseln</div>
-            {% for p in projectList %}
-            <form method="post" action="/projekte/{{ p.id }}/wechseln">{{ ui.csrf() }}
-              <button type="submit"{% if p.id == project.id %} aria-current="true"{% endif %}>{{ p.name }}{% if p.id == project.id %} ✓{% endif %}</button>
+            {% for p in projectList %}{% if not p.error %}
+            <form method="post" action="/projekte/{{ p.uid }}/wechseln">{{ ui.csrf() }}
+              <button type="submit"{% if p.uid == project.uid %} aria-current="true"{% endif %}>{{ p.name }}{% if p.uid == project.uid %} ✓{% endif %}</button>
             </form>
-            {% endfor %}
+            {% endif %}{% endfor %}
             <div class="sep"></div>
             <a href="/projekte">Alle Projekte verwalten</a>
             <a href="/projekte/neu">Neues Projekt …</a>

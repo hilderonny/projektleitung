@@ -5,12 +5,17 @@ const { setCookie } = require('../middleware/context');
 
 const router = express.Router();
 
+// Die UID kommt aus der URL: nur gültige UIDs erreichen den Manager
+router.param('uid', (req, res, next, uid) => {
+  if (!req.projects.isUid(uid)) return next('route');
+  return next();
+});
+
 router.get('/projekte', (req, res) => {
-  const db = req.app.locals.db;
   res.render('projekt/list', {
     title: 'Projekte',
-    active: projects.listProjects(db),
-    archived: projects.listProjects(db, { archived: true }),
+    active: req.projects.list(),
+    archived: req.projects.list({ archived: true }),
   });
 });
 
@@ -30,28 +35,43 @@ router.post('/projekte', (req, res) => {
       .status(422)
       .render('projekt/new', { title: 'Neues Projekt', values, errors, first: !req.project });
   }
-  const id = projects.createProject(req.app.locals.db, data);
-  setCookie(res, 'pid', String(id));
+  // Eigene Datenbank anlegen; bei einem Fehler bleibt nichts zurück
+  const { uid, db } = req.projects.provision();
+  try {
+    projects.createProject(db, data);
+    req.projects.register(uid);
+  } catch (err) {
+    req.projects.discard(uid);
+    throw err;
+  }
+  setCookie(res, 'pid', uid);
   res.flash('Projekt angelegt. Ergänze jetzt die Eckdaten.');
   res.redirect('/projekt/bearbeiten');
 });
 
-router.post('/projekte/:id/wechseln', (req, res) => {
-  const p = projects.getProject(req.app.locals.db, Number(req.params.id));
-  if (p && !p.archived_at) setCookie(res, 'pid', String(p.id));
+router.post('/projekte/:uid/wechseln', (req, res) => {
+  const db = req.projects.get(req.params.uid);
+  const p = db && projects.current(db);
+  if (p) setCookie(res, 'pid', req.params.uid);
   res.redirect('/');
 });
 
-router.post('/projekte/:id/archivieren', (req, res) => {
-  projects.setArchived(req.app.locals.db, Number(req.params.id), true);
-  res.flash('Projekt archiviert. Es kann unter „Projekte“ wiederhergestellt werden.');
-  res.redirect('/projekte');
-});
+function setArchived(archived) {
+  return (req, res, next) => {
+    const db = req.projects.get(req.params.uid);
+    if (!db) return next();
+    projects.setArchived(db, 1, archived);
+    req.projects.refresh(req.params.uid);
+    res.flash(
+      archived
+        ? 'Projekt archiviert. Es kann unter „Projekte“ wiederhergestellt werden.'
+        : 'Projekt wiederhergestellt.',
+    );
+    return res.redirect('/projekte');
+  };
+}
 
-router.post('/projekte/:id/wiederherstellen', (req, res) => {
-  projects.setArchived(req.app.locals.db, Number(req.params.id), false);
-  res.flash('Projekt wiederhergestellt.');
-  res.redirect('/projekte');
-});
+router.post('/projekte/:uid/archivieren', setArchived(true));
+router.post('/projekte/:uid/wiederherstellen', setArchived(false));
 
 module.exports = router;

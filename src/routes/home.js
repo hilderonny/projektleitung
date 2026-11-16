@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.get('/', (req, res) => {
   const p = req.project;
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const facts = {
     daysToEnd: p.end_date ? diffDays(today, p.end_date) : null,

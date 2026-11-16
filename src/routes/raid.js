@@ -19,7 +19,7 @@ const AMPEL_OPTIONS = [
 ];
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const typ = oneOf(raw.typ, raid.TYPE_KEYS, 'risk');
   const query = {
@@ -58,7 +58,7 @@ function listModel(req, raw) {
 }
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const type =
     extra.item?.type || oneOf(extra.values?.type ?? req.query.typ, raid.TYPE_KEYS, 'risk');
   const cfg = raid.TYPES[type];
@@ -85,7 +85,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = raid.getDetail(db, req.project.id, req.item.id, todayIso());
   const related = db
     .prepare('SELECT id, code FROM raid_items WHERE project_id = ? AND (id = ? OR origin_id = ?)')
@@ -141,16 +141,15 @@ mountRegister(router, {
     for (const k of NUM_FIELDS) v[k] = r[k] ?? '';
     return v;
   },
-  create: (req, data) => raid.create(req.app.locals.db, req.project.id, data, todayIso()),
-  update: (req, item, data) =>
-    raid.update(req.app.locals.db, req.project.id, item.id, data, todayIso()),
+  create: (req, data) => raid.create(req.db, req.project.id, data, todayIso()),
+  update: (req, item, data) => raid.update(req.db, req.project.id, item.id, data, todayIso()),
   setStatus: (req, item, status) =>
-    raid.setStatus(req.app.locals.db, req.project.id, item.id, status, todayIso()),
+    raid.setStatus(req.db, req.project.id, item.id, status, todayIso()),
 });
 
 // "Jetzt geprüft": setzt das Prüfdatum auf heute (Liste: Neurendern, sonst zurück zur Seite)
 router.post(`${BASE}/:id/geprueft`, (req, res) => {
-  raid.markReviewed(req.app.locals.db, req.project.id, req.item.id, todayIso());
+  raid.markReviewed(req.db, req.project.id, req.item.id, todayIso());
   if (!isHtmx(req)) {
     res.flash(`Als geprüft markiert (${formatDate(todayIso())}).`);
     return res.redirect(req.get('referer') || `${BASE}/${req.item.id}`);
@@ -161,7 +160,7 @@ router.post(`${BASE}/:id/geprueft`, (req, res) => {
 });
 
 router.post(`${BASE}/:id/umwandeln`, (req, res) => {
-  const result = raid.convertToIssue(req.app.locals.db, req.project.id, req.item.id, todayIso());
+  const result = raid.convertToIssue(req.db, req.project.id, req.item.id, todayIso());
   if (!result.ok) throw notFound(result.error);
   res.flash(
     result.existing

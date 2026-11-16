@@ -20,7 +20,7 @@ const AMPEL_OPTIONS = [
 const KIND_OPTIONS = diary.KINDS.map((k) => ({ value: k, label: diary.KIND_LABEL[k] }));
 
 router.get(BASE, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(req.query.q),
     art: oneOf(req.query.art, diary.KINDS),
@@ -52,7 +52,7 @@ const formModel = (extra) => ({
 router.get(`${BASE}/neu`, (req, res) => {
   // Vorbelegung aus einer abgeschlossenen Wochenreview (Review-Assistent), bleibt editierbar
   const run = idParam(req.query.review)
-    ? review.getRun(req.app.locals.db, req.project.id, idParam(req.query.review))
+    ? review.getRun(req.db, req.project.id, idParam(req.query.review))
     : null;
   const prefill = run?.draft || {};
   res.render(
@@ -78,21 +78,21 @@ router.post(`${BASE}/neu`, (req, res) => {
       .status(422)
       .render('tagebuch/form', formModel({ title: 'Neuer Tagebucheintrag', errors, values }));
   }
-  const id = diary.create(req.app.locals.db, req.project.id, data);
+  const id = diary.create(req.db, req.project.id, data);
   res.flash('Eintrag gespeichert. Er lässt sich ab jetzt nur noch ergänzen.');
   res.redirect(`${BASE}/${id}`);
 });
 
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const e = diary.getDetail(req.app.locals.db, req.project.id, Number(id));
+  const e = diary.getDetail(req.db, req.project.id, Number(id));
   if (!e) return next(notFound('Diesen Eintrag gibt es nicht.'));
   req.item = e;
   next();
 });
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     title: `${req.item.code} ${req.item.kindLabel}`,
     item: req.item,
@@ -116,7 +116,7 @@ router.post(`${BASE}/:id/ergaenzen`, (req, res) => {
         showModel(req, { additionErrors: errors || {}, additionValues: req.body }),
       );
   }
-  diary.addAddition(req.app.locals.db, req.project.id, req.item.id, data);
+  diary.addAddition(req.db, req.project.id, req.item.id, data);
   res.flash(`${data.kind} gespeichert. Der ursprüngliche Eintrag bleibt unverändert.`);
   res.redirect(`${BASE}/${req.item.id}#ergaenzungen`);
 });
@@ -126,7 +126,7 @@ router.post(`${BASE}/:id/archivieren`, (req, res) => {
   if (errors) {
     return res.status(422).render('tagebuch/show', showModel(req, { archiveErrors: errors }));
   }
-  diary.archive(req.app.locals.db, req.project.id, req.item.id, data.reason);
+  diary.archive(req.db, req.project.id, req.item.id, data.reason);
   res.flash(
     'Eintrag archiviert. Er bleibt mit Begründung erhalten und lässt sich wiederherstellen.',
   );
@@ -134,7 +134,7 @@ router.post(`${BASE}/:id/archivieren`, (req, res) => {
 });
 
 router.post(`${BASE}/:id/wiederherstellen`, (req, res) => {
-  diary.restore(req.app.locals.db, req.project.id, req.item.id);
+  diary.restore(req.db, req.project.id, req.item.id);
   res.flash('Eintrag wiederhergestellt.');
   res.redirect(`${BASE}/${req.item.id}`);
 });

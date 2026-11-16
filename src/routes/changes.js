@@ -12,7 +12,7 @@ const router = express.Router();
 const BASE = '/aenderungen';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const query = {
     q: str(raw.q),
@@ -49,7 +49,7 @@ function formModel(req, extra = {}) {
   return {
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
-      ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
+      ...sh.stakeholderOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(changes.STATUSES),
     priorityOptions: toOptions(changes.PRIORITIES),
@@ -58,7 +58,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = changes.getDetail(db, req.project.id, req.item.id, todayIso(), req.project);
   return {
     title: `${item.code} ${item.title}`,
@@ -102,11 +102,10 @@ mountRegister(router, {
     for (const k of NUMERIC) v[k] = formatNumber(cr[k]);
     return v;
   },
-  create: (req, data) => changes.create(req.app.locals.db, req.project.id, data, todayIso()),
-  update: (req, item, data) =>
-    changes.update(req.app.locals.db, req.project.id, item.id, data, todayIso()),
+  create: (req, data) => changes.create(req.db, req.project.id, data, todayIso()),
+  update: (req, item, data) => changes.update(req.db, req.project.id, item.id, data, todayIso()),
   setStatus: (req, item, status) =>
-    changes.setStatus(req.app.locals.db, req.project.id, item.id, status, todayIso()),
+    changes.setStatus(req.db, req.project.id, item.id, status, todayIso()),
 });
 
 module.exports = router;

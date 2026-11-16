@@ -7,7 +7,7 @@ const { todayIso, formatNumber } = require('../lib/format');
 const router = express.Router();
 
 function viewModel(req) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const p = req.project;
   return {
     criteria: projects.listCriteria(db, p.id),
@@ -50,7 +50,8 @@ router.post('/projekt/bearbeiten', (req, res) => {
       .status(422)
       .render('projekt/edit', { title: 'Projektauftrag bearbeiten', values, errors });
   }
-  projects.updateProject(req.app.locals.db, req.project.id, data);
+  projects.updateProject(req.db, req.project.id, data);
+  req.projects.refresh(req.project.uid); // Name, Auftraggeber, PL und Zeitraum in die Registry spiegeln
   res.flash('Projektauftrag gespeichert.');
   res.redirect('/projekt');
 });
@@ -68,7 +69,7 @@ function subForm(schema, add, label) {
         formFor: label,
       });
     }
-    add(req.app.locals.db, req.project.id, data);
+    add(req.db, req.project.id, data);
     res.flash('Gespeichert.');
     res.redirect('/projekt#' + label);
   };
@@ -88,12 +89,12 @@ router.post(
 );
 
 router.post('/projekt/kriterien/:id/entfernen', (req, res) => {
-  projects.archiveCriterion(req.app.locals.db, req.project.id, Number(req.params.id));
+  projects.archiveCriterion(req.db, req.project.id, Number(req.params.id));
   res.flash('Kriterium entfernt (im Änderungsverlauf nachvollziehbar).');
   res.redirect('/projekt#kriterien');
 });
 router.post('/projekt/rahmen/:id/entfernen', (req, res) => {
-  projects.archiveConstraint(req.app.locals.db, req.project.id, Number(req.params.id));
+  projects.archiveConstraint(req.db, req.project.id, Number(req.params.id));
   res.flash('Rahmenbedingung entfernt (im Änderungsverlauf nachvollziehbar).');
   res.redirect('/projekt#rahmen');
 });

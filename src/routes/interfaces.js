@@ -16,7 +16,7 @@ const QBASE = '/fragen';
 const router = express.Router();
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     spec: oneOf(raw.spec, interfaces.SPEC_STATUSES),
@@ -51,7 +51,7 @@ function formModel(req, extra = {}) {
   return {
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
-      ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
+      ...sh.stakeholderOptions(req.db, req.project.id),
     ],
     specOptions: toOptions(interfaces.SPEC_STATUSES),
     implOptions: toOptions(interfaces.IMPL_STATUSES),
@@ -61,7 +61,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const item = interfaces.getDetail(db, req.project.id, req.item.id, today);
   return {
@@ -106,18 +106,18 @@ mountRegister(router, {
   }),
   // Eingefrorene Spezifikation: Änderungen nur mit genehmigtem CR
   validate: (req, data, item) =>
-    item ? interfaces.checkFrozen(req.app.locals.db, req.project.id, item, data) : null,
-  create: (req, data) => interfaces.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => interfaces.update(req.app.locals.db, req.project.id, item.id, data),
+    item ? interfaces.checkFrozen(req.db, req.project.id, item, data) : null,
+  create: (req, data) => interfaces.create(req.db, req.project.id, data),
+  update: (req, item, data) => interfaces.update(req.db, req.project.id, item.id, data),
   // Inline-Status in der Liste: Umsetzung
   setStatus: (req, item, status) =>
-    interfaces.setImplStatus(req.app.locals.db, req.project.id, item.id, status),
+    interfaces.setImplStatus(req.db, req.project.id, item.id, status),
 });
 
 // Inline-Wechsel des Spezifikationsstatus; aus "eingefroren" heraus nur über das Formular mit CR
 router.post(`${BASE}/:id/spezifikation`, (req, res) => {
   const result = interfaces.setSpecStatus(
-    req.app.locals.db,
+    req.db,
     req.project.id,
     req.item.id,
     String(req.body.status || ''),
@@ -143,7 +143,7 @@ router.post(`${BASE}/:id/spezifikation`, (req, res) => {
 const qRouter = express.Router();
 
 function qListModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     status: oneOf(raw.status, [...interfaces.Q_STATUSES, 'alle']),
@@ -179,7 +179,7 @@ function qFormModel(req, extra = {}) {
   return {
     interfaceOptions: [
       { value: '', label: '– keine bestimmte –' },
-      ...interfaces.interfaceOptions(req.app.locals.db, req.project.id),
+      ...interfaces.interfaceOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(interfaces.Q_STATUSES),
     ...extra,
@@ -187,7 +187,7 @@ function qFormModel(req, extra = {}) {
 }
 
 function qShowModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = interfaces
     .listQuestions(db, req.project.id, todayIso(), {
       status: 'alle',
@@ -226,14 +226,13 @@ mountRegister(qRouter, {
   newValues: (req) => ({ status: 'offen', interface_id: idParam(req.query.schnittstelle) }),
   toFormValues: (q) => ({ ...q, interface_id: q.interface_id ?? '' }),
   validate: (req, data) => {
-    const err = interfaces.checkInterface(req.app.locals.db, req.project.id, data.interface_id);
+    const err = interfaces.checkInterface(req.db, req.project.id, data.interface_id);
     return err ? { interface_id: err } : null;
   },
-  create: (req, data) => interfaces.questions.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) =>
-    interfaces.questions.patch(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => interfaces.questions.create(req.db, req.project.id, data),
+  update: (req, item, data) => interfaces.questions.patch(req.db, req.project.id, item.id, data),
   setStatus: (req, item, status) =>
-    interfaces.setQuestionStatus(req.app.locals.db, req.project.id, item.id, status),
+    interfaces.setQuestionStatus(req.db, req.project.id, item.id, status),
 });
 
 module.exports = { router, qRouter };

@@ -12,7 +12,7 @@ const { mountRegister } = require('./crud');
 
 // Gemeinsam für alle drei Tabs: fällige Berichte und Lücken bei Stakeholdern
 function tabModel(req, active) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const due = comm.dueReports(db, req.project.id, todayIso());
   return {
     activeTab: active,
@@ -30,7 +30,7 @@ const events = express.Router();
 const EV = '/kommunikation/termine';
 
 function eventListModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     archiv: oneOf(raw.archiv, ['1']),
@@ -72,7 +72,7 @@ mountRegister(events, {
   listModel: eventListModel,
   formModel: (req, extra = {}) => ({ rhythmOptions: comm.rhythmOptions, ...extra }),
   showModel: (req, extra = {}) => {
-    const db = req.app.locals.db;
+    const db = req.db;
     const item = comm.getEvent(db, req.project.id, req.item.id);
     return {
       title: `${item.code} ${item.title}`,
@@ -85,8 +85,8 @@ mountRegister(events, {
   },
   newValues: () => ({ rhythm: '' }),
   toFormValues: (e) => ({ ...e, duration_min: e.duration_min ?? '' }),
-  create: (req, data) => comm.events.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => comm.events.patch(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => comm.events.create(req.db, req.project.id, data),
+  update: (req, item, data) => comm.events.patch(req.db, req.project.id, item.id, data),
   setStatus: () => false,
 });
 
@@ -95,7 +95,7 @@ const reports = express.Router();
 const RP = '/kommunikation/berichte';
 
 function reportListModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     sicht: oneOf(raw.sicht, ['faellig']),
@@ -125,7 +125,7 @@ const reportForm = (req, extra = {}) => ({
   rhythmOptions: comm.rhythmOptions,
   personOptions: [
     { value: '', label: '– nicht festgelegt –' },
-    ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
+    ...sh.stakeholderOptions(req.db, req.project.id),
   ],
   ...extra,
 });
@@ -148,7 +148,7 @@ mountRegister(reports, {
   listModel: reportListModel,
   formModel: reportForm,
   showModel: (req, extra = {}) => {
-    const db = req.app.locals.db;
+    const db = req.db;
     const item = comm.getReport(db, req.project.id, req.item.id, todayIso());
     return {
       title: `${item.code} ${item.title}`,
@@ -166,17 +166,17 @@ mountRegister(reports, {
     interval_days: r.interval_days ?? '',
   }),
   validate: (req, data) => {
-    const err = comm.checkSender(req.app.locals.db, req.project.id, data.sender_id);
+    const err = comm.checkSender(req.db, req.project.id, data.sender_id);
     return err ? { sender_id: err } : null;
   },
-  create: (req, data) => comm.reports.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => comm.reports.patch(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => comm.reports.create(req.db, req.project.id, data),
+  update: (req, item, data) => comm.reports.patch(req.db, req.project.id, item.id, data),
   setStatus: () => false,
 });
 
 // "Jetzt versendet": letzter Versand = heute (Liste: Neurendern, sonst zurück zur Seite)
 reports.post(`${RP}/:id/versendet`, (req, res) => {
-  comm.markSent(req.app.locals.db, req.project.id, req.item.id, todayIso());
+  comm.markSent(req.db, req.project.id, req.item.id, todayIso());
   if (!isHtmx(req)) {
     res.flash(`Versand vom ${formatDate(todayIso())} vermerkt.`);
     return res.redirect(req.get('referer') || `${RP}/${req.item.id}`);
@@ -191,7 +191,7 @@ const stakeholders = express.Router();
 const SK = '/kommunikation/stakeholder';
 
 stakeholders.get(SK, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = { q: str(req.query.q), luecken: oneOf(req.query.luecken, ['1']) };
   res.render('kommunikation/stakeholder/list', {
     title: 'Kommunikation je Stakeholder',
@@ -207,7 +207,7 @@ stakeholders.get(SK, (req, res) => {
 
 stakeholders.param('sid', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const row = comm.getStakeholderComm(req.app.locals.db, req.project.id, Number(id));
+  const row = comm.getStakeholderComm(req.db, req.project.id, Number(id));
   if (!row) return next(notFound('Diesen Stakeholder gibt es nicht.'));
   req.stakeholderComm = row;
   next();
@@ -221,10 +221,10 @@ function skForm(req, res, values, errors, status = 200) {
     errors,
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
-      ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
+      ...sh.stakeholderOptions(req.db, req.project.id),
     ],
     changes: history
-      .getHistory(req.app.locals.db, 'stakeholder', req.stakeholderComm.stakeholder.id, 30)
+      .getHistory(req.db, 'stakeholder', req.stakeholderComm.stakeholder.id, 30)
       .filter((c) => c.field.startsWith('Kommunikation')),
   });
 }
@@ -241,9 +241,7 @@ stakeholders.get(`${SK}/:sid`, (req, res) => {
 
 stakeholders.post(`${SK}/:sid`, (req, res) => {
   const { data, errors, values } = parseForm(comm.stakeholderCommSchema, req.body);
-  const personErr = data
-    ? comm.checkSender(req.app.locals.db, req.project.id, data.responsible_id)
-    : null;
+  const personErr = data ? comm.checkSender(req.db, req.project.id, data.responsible_id) : null;
   if (errors || personErr)
     return skForm(
       req,
@@ -252,12 +250,7 @@ stakeholders.post(`${SK}/:sid`, (req, res) => {
       { ...errors, ...(personErr && { responsible_id: personErr }) },
       422,
     );
-  comm.saveStakeholderComm(
-    req.app.locals.db,
-    req.project.id,
-    req.stakeholderComm.stakeholder.id,
-    data,
-  );
+  comm.saveStakeholderComm(req.db, req.project.id, req.stakeholderComm.stakeholder.id, data);
   res.flash('Kommunikation gespeichert.');
   res.redirect(SK);
 });

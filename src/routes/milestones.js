@@ -30,7 +30,7 @@ function listModel(req, raw) {
     sort: oneOf(raw.sort, SORT_KEYS, 'plan'),
     dir: oneOf(raw.dir, ['asc', 'desc'], 'asc'),
   };
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const opts = { toleranceDays: toleranceOf(req) };
   const rows = ms.listWithMeta(db, req.project.id, today, {
@@ -60,13 +60,13 @@ router.get('/meilensteine', (req, res) => {
 router.get('/meilensteine/historie', (req, res) => {
   res.render('meilensteine/historie', {
     title: 'Terminhistorie',
-    history: ms.listHistory(req.app.locals.db, req.project.id),
+    history: ms.listHistory(req.db, req.project.id),
   });
 });
 
 // --- Anlegen ---
 function formModel(req, extra = {}) {
-  const people = sh.stakeholderOptions(req.app.locals.db, req.project.id);
+  const people = sh.stakeholderOptions(req.db, req.project.id);
   return {
     personOptions: [{ value: '', label: '– nicht festgelegt –' }, ...people],
     statusOptions: STATUS_OPTIONS,
@@ -100,7 +100,7 @@ router.post('/meilensteine/neu', (req, res) => {
       }),
     );
   }
-  const id = ms.createMilestone(req.app.locals.db, req.project.id, data);
+  const id = ms.createMilestone(req.db, req.project.id, data);
   res.flash('Meilenstein angelegt.');
   res.redirect(`/meilensteine/${id}`);
 });
@@ -108,14 +108,14 @@ router.post('/meilensteine/neu', (req, res) => {
 // --- Einzelner Meilenstein ---
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const m = ms.getMilestone(req.app.locals.db, req.project.id, Number(id));
+  const m = ms.getMilestone(req.db, req.project.id, Number(id));
   if (!m) return next(notFound('Diesen Meilenstein gibt es nicht.'));
   req.milestone = m;
   next();
 });
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const m = req.milestone;
   const meta = ms
     .listWithMeta(db, req.project.id, todayIso(), {
@@ -187,13 +187,7 @@ router.post('/meilensteine/:id/bearbeiten', (req, res) => {
     );
   const { data, errors, values } = parseForm(ms.milestoneSchema, req.body);
   if (errors) return fail(errors, values);
-  const result = ms.updateMilestone(
-    req.app.locals.db,
-    req.project.id,
-    req.milestone.id,
-    data,
-    todayIso(),
-  );
+  const result = ms.updateMilestone(req.db, req.project.id, req.milestone.id, data, todayIso());
   if (!result.ok) return fail(result.errors, req.body);
   res.flash(
     result.shifts
@@ -204,12 +198,7 @@ router.post('/meilensteine/:id/bearbeiten', (req, res) => {
 });
 
 router.post('/meilensteine/:id/status', (req, res) => {
-  const ok = ms.setStatus(
-    req.app.locals.db,
-    req.project.id,
-    req.milestone.id,
-    String(req.body.status || ''),
-  );
+  const ok = ms.setStatus(req.db, req.project.id, req.milestone.id, String(req.body.status || ''));
   if (!ok) throw notFound('Ungültiger Status.');
   if (!isHtmx(req)) return res.redirect(req.get('referer') || `/meilensteine/${req.milestone.id}`);
   if (req.get('hx-target') === 'ms-table') {
@@ -219,13 +208,13 @@ router.post('/meilensteine/:id/status', (req, res) => {
 });
 
 router.post('/meilensteine/:id/archivieren', (req, res) => {
-  ms.setArchived(req.app.locals.db, req.project.id, req.milestone.id, true);
+  ms.setArchived(req.db, req.project.id, req.milestone.id, true);
   res.flash('Meilenstein archiviert. Er lässt sich unter „Archiv“ wiederherstellen.');
   res.redirect('/meilensteine');
 });
 
 router.post('/meilensteine/:id/wiederherstellen', (req, res) => {
-  ms.setArchived(req.app.locals.db, req.project.id, req.milestone.id, false);
+  ms.setArchived(req.db, req.project.id, req.milestone.id, false);
   res.flash('Meilenstein wiederhergestellt.');
   res.redirect(`/meilensteine/${req.milestone.id}`);
 });
@@ -235,14 +224,14 @@ router.post('/meilensteine/:id/arbeitspakete', (req, res) => {
   const ok =
     Number.isInteger(wpId) &&
     wpId > 0 &&
-    ms.linkWorkPackage(req.app.locals.db, req.project.id, req.milestone.id, wpId);
+    ms.linkWorkPackage(req.db, req.project.id, req.milestone.id, wpId);
   if (ok) res.flash('Voraussetzung verknüpft.');
   else res.flash('Bitte ein Arbeitspaket wählen.', 'warn');
   res.redirect(`/meilensteine/${req.milestone.id}#voraussetzungen`);
 });
 
 router.post('/meilensteine/:id/arbeitspakete/:wid/entfernen', (req, res) => {
-  ms.unlinkWorkPackage(req.app.locals.db, req.project.id, req.milestone.id, Number(req.params.wid));
+  ms.unlinkWorkPackage(req.db, req.project.id, req.milestone.id, Number(req.params.wid));
   res.flash('Verknüpfung entfernt.');
   res.redirect(`/meilensteine/${req.milestone.id}#voraussetzungen`);
 });

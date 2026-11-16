@@ -1,12 +1,10 @@
-// Demo-Datenbank: npm run seed:demo [-- --force]
-// Erzeugt ein realistisches Beispielprojekt (Client-Server-Einführung) in data/demo.db
-// (Pfad per DEMO_DB_PATH). Alle Termine sind relativ zu „heute“; die produktive app.db wird nie angefasst.
+// Demo-Projekt: npm run seed:demo [-- --force]
+// Legt ein realistisches Beispielprojekt (Client-Server-Einführung) als normales Projekt im Datenordner an.
+// Alle Termine sind relativ zu „heute“; andere Projekte werden nie angefasst.
 // Alle Fachdaten entstehen über die Services (IDs, Verlauf, Verknüpfungen und Suchindex stimmen).
-const fs = require('node:fs');
-const path = require('node:path');
 const { load } = require('../src/config');
-const { openDb } = require('../src/db');
-const { migrate } = require('../src/db/migrate');
+const { createManager } = require('../src/db/manager');
+const { setMeta } = require('../src/db/meta');
 const { parseForm } = require('../src/lib/validate');
 const { addDays, todayIso } = require('../src/lib/format');
 const projects = require('../src/services/projects');
@@ -1606,58 +1604,55 @@ function summary(db, pid, today) {
   };
 }
 
-// Legt die Demo-DB an. Rückgabe: Zusammenfassung. Wirft bei Pfadkollision oder vorhandener Datei ohne force.
-function createDemoDatabase({ dbPath, force = false, today = todayIso(), config = load() } = {}) {
-  const target = dbPath === ':memory:' ? dbPath : path.resolve(dbPath || config.demoDbPath);
-  if (target === path.resolve(config.dbPath)) {
-    throw new Error(
-      'Die Demo-Datenbank darf nicht die produktive Datenbank sein (DB_PATH und DEMO_DB_PATH sind gleich).',
-    );
-  }
-  if (target !== ':memory:' && fs.existsSync(target)) {
+// Legt das Demo-Projekt als normales Projekt im Datenordner an (erkennbar an meta.demo = 1).
+// Ein vorhandenes Demo-Projekt wird nur mit force ersetzt; andere Projekte bleiben unberührt.
+function createDemoProject(manager, { force = false, today = todayIso() } = {}) {
+  const existing = manager.findByMeta('demo', '1');
+  if (existing) {
     if (!force) {
       throw new Error(
-        `${target} existiert bereits. Mit „npm run seed:demo -- --force“ wird sie überschrieben.`,
+        'Es gibt bereits ein Demo-Projekt. Mit „npm run seed:demo -- --force“ wird es ersetzt.',
       );
     }
-    for (const suffix of ['', '-wal', '-shm']) fs.rmSync(target + suffix, { force: true });
+    manager.discard(existing);
   }
-  const db = openDb(target);
-  let ok = false;
+  const { uid, db } = manager.provision();
   try {
-    migrate(db, config.migrationsDir);
     const result = seedDemo(db, { today });
-    ok = true;
-    return { ...result, path: target };
-  } finally {
-    db.close();
-    // Halbfertige Demo-Datei nicht liegen lassen
-    if (!ok && target !== ':memory:') {
-      for (const suffix of ['', '-wal', '-shm']) fs.rmSync(target + suffix, { force: true });
-    }
+    setMeta(db, 'demo', '1');
+    manager.register(uid);
+    return { ...result, uid };
+  } catch (err) {
+    // Halbfertiges Projekt nicht liegen lassen
+    manager.discard(uid);
+    throw err;
   }
 }
 
 function main() {
   const force = process.argv.includes('--force');
+  const config = load();
+  const manager = createManager({ ...config, logger: console });
   try {
-    const r = createDemoDatabase({ force });
-    const { path: p, today, ...counts } = r;
+    manager.scan();
+    const r = createDemoProject(manager, { force });
+    const { uid, today, ...counts } = r;
     delete counts.projectId;
-    console.log(`Demo-Datenbank erstellt: ${p} (Bezugstag ${today})`);
+    console.log(`Demo-Projekt angelegt (Bezugstag ${today}, Ordner ${manager.projectDir(uid)}).`);
     console.log(
       Object.entries(counts)
         .map(([k, v]) => `${k}: ${v}`)
         .join(', '),
     );
-    console.log('Start mit Demo-Daten (bash):       DB_PATH=data/demo.db npm start');
-    console.log('Start mit Demo-Daten (PowerShell): $env:DB_PATH="data/demo.db"; npm start');
+    console.log('Das Projekt erscheint beim nächsten Start unter „Projekte“ (Projektumschalter).');
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    manager.close();
   }
 }
 
 if (require.main === module) main();
 
-module.exports = { seedDemo, createDemoDatabase, summary };
+module.exports = { seedDemo, createDemoProject, summary };

@@ -416,11 +416,12 @@ test('Mehrere Projekte: Daten und Zähler sind getrennt', async () => {
   const c = await setup();
   await c.post('/aufgaben/neu', { title: 'Nur in Demo' });
   await c.post('/projekte', { name: 'Zweites' });
-  const p2 = one(c, "SELECT id FROM projects WHERE name = 'Zweites'");
-  await c.post(`/projekte/${p2.id}/wechseln`);
+  await c.post(`/projekte/${c.uidOf('Zweites')}/wechseln`);
   assert.doesNotMatch((await c.get('/aufgaben')).text, /Nur in Demo/);
   await c.post('/aufgaben/neu', { title: 'Nur im Zweiten' });
-  assert.equal(one(c, 'SELECT code FROM tasks WHERE project_id = ?', p2.id).code, 'T-001');
-  const first = one(c, "SELECT id FROM tasks WHERE title = 'Nur in Demo'");
-  assert.equal((await c.get(`/aufgaben/${first.id}`)).status, 404);
+  assert.equal(c.dbOf('Zweites').prepare('SELECT code FROM tasks').get().code, 'T-001');
+  // Die ID 1 gibt es in jedem Projekt, zeigt aber nur dessen eigene Aufgabe
+  const page = (await c.get('/aufgaben/1')).text;
+  assert.match(page, /Nur im Zweiten/);
+  assert.doesNotMatch(page, /Nur in Demo/);
 });

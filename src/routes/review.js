@@ -8,7 +8,7 @@ const { notFound, isHtmx } = require('../lib/http');
 const router = express.Router();
 
 function listModel(req, run) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const figs = review.figures(db, req.project, today, {
     backupDir: req.app.locals.config?.backupDir,
@@ -26,7 +26,7 @@ function listModel(req, run) {
 }
 
 router.get('/review', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const run = review.currentRun(db, req.project.id);
   res.render('review/index', {
@@ -38,13 +38,13 @@ router.get('/review', (req, res) => {
 });
 
 router.post('/review/start', (req, res) => {
-  review.start(req.app.locals.db, req.project.id, todayIso());
+  review.start(req.db, req.project.id, todayIso());
   res.redirect('/review');
 });
 
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const run = review.getRun(req.app.locals.db, req.project.id, Number(id));
+  const run = review.getRun(req.db, req.project.id, Number(id));
   if (!run) return next(notFound('Diesen Review-Durchlauf gibt es nicht.'));
   req.run = run;
   next();
@@ -52,7 +52,7 @@ router.param('id', (req, res, next, id) => {
 
 // Punkt abhaken (htmx: die Liste rendert sich neu)
 router.post('/review/:id/punkt', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   if (!review.toggle(db, req.project.id, req.run.id, String(req.body.key || '')))
     throw notFound('Dieser Punkt kann nicht geändert werden.');
   if (!isHtmx(req)) return res.redirect('/review');
@@ -61,7 +61,7 @@ router.post('/review/:id/punkt', (req, res) => {
 });
 
 router.post('/review/:id/abschliessen', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   if (!req.run.open) throw notFound('Dieser Durchlauf ist bereits abgeschlossen.');
   review.complete(db, req.project, req.run.id, todayIso());
   res.flash(

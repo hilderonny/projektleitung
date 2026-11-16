@@ -91,10 +91,12 @@ test('Projekt anlegen, bearbeiten, Kriterien, Version, archivieren', async () =>
 
   // Archivieren und Wiederherstellen
   const id = row.id;
-  await c.post(`/projekte/${id}/archivieren`);
+  const uid = c.uidOf('Rollout Alpha');
+  await c.post(`/projekte/${uid}/archivieren`);
   assert.ok(c.db.prepare('SELECT archived_at FROM projects WHERE id=?').get(id).archived_at);
   assert.equal((await c.get('/')).status, 302);
-  await c.post(`/projekte/${id}/wiederherstellen`);
+  assert.equal(c.manager.list().length, 0, 'Registry spiegelt das Archivieren');
+  await c.post(`/projekte/${uid}/wiederherstellen`);
   assert.equal(
     c.db.prepare('SELECT archived_at FROM projects WHERE id=?').get(id).archived_at,
     null,
@@ -106,9 +108,12 @@ test('Projektwechsel trennt Daten', async () => {
   const c = await createClient();
   await c.post('/projekte', { name: 'P1' });
   await c.post('/projekte', { name: 'P2' });
-  const p1 = c.db.prepare("SELECT id FROM projects WHERE name='P1'").get().id;
-  await c.post(`/projekte/${p1}/wechseln`);
+  assert.match((await c.get('/')).text, /<h1>P2<\/h1>/); // das neue Projekt ist aktiv
+  await c.post(`/projekte/${c.uidOf('P1')}/wechseln`);
   assert.match((await c.get('/')).text, /<h1>P1<\/h1>/);
+  // Ungültige UIDs erreichen weder Manager noch Dateisystem
+  assert.equal((await c.post('/projekte/..%2F..%2Fx/wechseln')).status, 404);
+  assert.equal((await c.post('/projekte/ABCDEF0123456789/archivieren')).status, 404);
 });
 
 test('Fehlerseiten: 404 ohne Stacktrace', async () => {

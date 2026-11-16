@@ -15,7 +15,7 @@ router.get('/suche', (req, res) => {
       types.map((t) => t.value),
     ),
   };
-  const result = search.search(req.app.locals.db, req.project.id, query.q, {
+  const result = search.search(req.db, req.project.id, query.q, {
     archived: query.archiv === '1',
     type: query.typ,
   });

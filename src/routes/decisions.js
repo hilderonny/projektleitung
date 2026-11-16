@@ -11,7 +11,7 @@ const router = express.Router();
 const BASE = '/entscheidungen';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     ansicht: oneOf(raw.ansicht, Object.keys(decisions.VIEWS), 'offen'),
     q: str(raw.q),
@@ -40,7 +40,7 @@ function listModel(req, raw) {
 }
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
@@ -57,7 +57,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = decisions
     .listItems(db, req.project.id, todayIso(), {
       view: 'alle',
@@ -108,18 +108,17 @@ mountRegister(router, {
   }),
   validate: (req, data, item) => {
     const err = decisions.checkSuperseded(
-      req.app.locals.db,
+      req.db,
       req.project.id,
       item?.id ?? null,
       data.superseded_by_id,
     );
     return err ? { superseded_by_id: err } : null;
   },
-  create: (req, data) => decisions.create(req.app.locals.db, req.project.id, data, todayIso()),
-  update: (req, item, data) =>
-    decisions.update(req.app.locals.db, req.project.id, item.id, data, todayIso()),
+  create: (req, data) => decisions.create(req.db, req.project.id, data, todayIso()),
+  update: (req, item, data) => decisions.update(req.db, req.project.id, item.id, data, todayIso()),
   setStatus: (req, item, status) =>
-    decisions.setStatus(req.app.locals.db, req.project.id, item.id, status, todayIso()),
+    decisions.setStatus(req.db, req.project.id, item.id, status, todayIso()),
   afterCreate: (req, id) => linkSource(req, 'decision', id),
 });
 

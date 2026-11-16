@@ -62,20 +62,35 @@ function csrf(req, res, next) {
   return next(err);
 }
 
-// Aktives Projekt bestimmen (Cookie 'pid'), Projektliste für den Umschalter bereitstellen
-function projectContext(db) {
+// Aktives Projekt bestimmen (Cookie 'pid' = UID), Projektliste für den Umschalter bereitstellen.
+// req.db ist die Datenbank des aktiven Projekts; req.project hat dort immer die id 1 und zusätzlich die uid.
+function projectContext(manager) {
   const open = ['/projekte/neu', '/projekte', '/hilfe', '/hilfe/handbuch', '/health'];
   return (req, res, next) => {
-    const list = projects.listProjects(db);
+    req.projects = manager;
+    const list = manager.list();
     res.locals.projectList = list;
+    const wanted = manager.isUid(req.cookies.pid) ? req.cookies.pid : null;
+    const candidates = [
+      ...list.filter((p) => p.uid === wanted),
+      ...list.filter((p) => p.uid !== wanted),
+    ];
     let current = null;
-    const pid = Number(req.cookies.pid);
-    if (pid) current = list.find((p) => p.id === pid) || null;
-    if (!current) current = list[0] || null;
+    for (const entry of candidates) {
+      const db = manager.get(entry.uid);
+      const row = db && projects.current(db);
+      if (row) {
+        current = { ...row, uid: entry.uid };
+        req.db = db;
+        break;
+      }
+    }
     req.project = current;
     res.locals.project = current;
-    if (current && Number(req.cookies.pid) !== current.id)
-      setCookie(res, 'pid', String(current.id));
+    if (current && req.cookies.pid !== current.uid) {
+      setCookie(res, 'pid', current.uid);
+      manager.touchOpened(current.uid);
+    }
     if (!current && !open.includes(req.path) && !req.path.startsWith('/projekte/')) {
       return res.redirect('/projekte/neu');
     }

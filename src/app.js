@@ -8,10 +8,10 @@ const { buildNav, quickCreate } = require('./nav');
 const { notFoundHandler, errorHandler } = require('./middleware/errors');
 const { cookiesAndFlash, csrf, projectContext } = require('./middleware/context');
 
-function createApp({ db, config, logger }) {
+function createApp({ manager, config, logger }) {
   const app = express();
   app.disable('x-powered-by');
-  app.locals.db = db;
+  app.locals.manager = manager;
   app.locals.config = config;
 
   const env = nunjucks.configure(path.join(__dirname, 'views'), {
@@ -68,7 +68,7 @@ function createApp({ db, config, logger }) {
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookiesAndFlash);
   app.use(csrf);
-  app.use(projectContext(db));
+  app.use(projectContext(manager));
 
   app.use((req, res, next) => {
     res.locals.path = req.path;
@@ -78,7 +78,10 @@ function createApp({ db, config, logger }) {
     next();
   });
 
-  app.get('/health', (req, res) => res.json({ ok: true }));
+  app.get('/health', (req, res) => {
+    manager.registry.prepare('SELECT 1 AS ok').get();
+    res.json({ ok: true });
+  });
   app.use(require('./routes/home'));
   app.use(require('./routes/cockpit'));
   app.use(require('./routes/help'));

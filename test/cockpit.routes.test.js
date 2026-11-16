@@ -94,8 +94,7 @@ test('Überschreibungen gelten nur im eigenen Projekt', async () => {
   const c = await setup();
   await c.post('/ampel/budget/ueberschreiben', { ampel: 'rot', reason: 'Nur Projekt Demo' });
   await c.post('/projekte', { name: 'Zweitprojekt' });
-  const second = one(c, "SELECT id FROM projects WHERE name = 'Zweitprojekt'").id;
-  await c.post(`/projekte/${second}/wechseln`);
+  await c.post(`/projekte/${c.uidOf('Zweitprojekt')}/wechseln`);
   const home = await c.get('/');
   assert.match(home.text, /Zweitprojekt/);
   assert.doesNotMatch(home.text, /Nur Projekt Demo/);
@@ -103,7 +102,11 @@ test('Überschreibungen gelten nur im eigenen Projekt', async () => {
   assert.doesNotMatch(page.text, /Nur Projekt Demo/);
   // Aufheben im anderen Projekt ändert nichts am ersten
   await c.post('/ampel/budget/aufheben');
-  assert.equal(one(c, 'SELECT COUNT(*) AS n FROM status_overrides WHERE ended_at IS NULL').n, 1);
+  const demo = c.dbOf('Demo');
+  assert.equal(
+    demo.prepare('SELECT COUNT(*) AS n FROM status_overrides WHERE ended_at IS NULL').get().n,
+    1,
+  );
 });
 
 test('Lücken & Hinweise: Seite, Gruppen, Filter, Verlinkung, leerer Zustand', async () => {

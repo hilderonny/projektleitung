@@ -8,7 +8,7 @@ const references = require('../services/references');
 // Quelle für "… dazu anlegen": ?von=raid_item:12 -> Objektbeschreibung oder null
 function parseSource(req, raw) {
   const m = /^([a-z_]+):(\d+)$/.exec(String(raw || ''));
-  return m ? references.describe(req.app.locals.db, req.project.id, m[1], Number(m[2])) : null;
+  return m ? references.describe(req.db, req.project.id, m[1], Number(m[2])) : null;
 }
 
 // Formularwerte für die Quelle (Anzeige + verstecktes Feld)
@@ -20,7 +20,7 @@ function sourceModel(req) {
 // Nach dem Anlegen mit der Quelle verknüpfen
 function linkSource(req, type, id) {
   const source = parseSource(req, req.body.von);
-  if (source) references.linkByCode(req.app.locals.db, req.project.id, type, id, source.code);
+  if (source) references.linkByCode(req.db, req.project.id, type, id, source.code);
 }
 
 // c: {
@@ -34,7 +34,7 @@ function linkSource(req, type, id) {
 //   afterCreate?(req, id, data)
 // }
 function mountRegister(router, c) {
-  const db = (req) => req.app.locals.db;
+  const db = (req) => req.db;
   const rawBody = (req, item) => (c.body ? c.body(req, item) : req.body);
 
   router.get(c.base, (req, res) => {

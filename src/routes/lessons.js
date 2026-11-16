@@ -11,7 +11,7 @@ const router = express.Router();
 const BASE = '/lessons';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     art: oneOf(raw.art, lessons.KINDS),
@@ -49,7 +49,7 @@ function listModel(req, raw) {
 }
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     kindOptions: lessons.KINDS.map((k) => ({ value: k, label: lessons.KIND_LABEL[k] })),
     categoryOptions: [
@@ -65,7 +65,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = lessons.getDetail(db, req.project.id, req.item.id);
   return {
     title: `${item.code} ${item.title}`,
@@ -96,7 +96,7 @@ mountRegister(router, {
   formModel,
   showModel,
   newValues: (req) => {
-    const db = req.app.locals.db;
+    const db = req.db;
     const kind = oneOf(req.query.art, lessons.KINDS, 'lesson');
     const m = ms.getMilestone(db, req.project.id, idParam(req.query.meilenstein));
     return {
@@ -109,11 +109,11 @@ mountRegister(router, {
   },
   toFormValues: (l) => ({ ...l, milestone_id: l.milestone_id ?? '' }),
   validate: (req, data) => {
-    const err = lessons.checkMilestone(req.app.locals.db, req.project.id, data.milestone_id);
+    const err = lessons.checkMilestone(req.db, req.project.id, data.milestone_id);
     return err ? { milestone_id: err } : null;
   },
-  create: (req, data) => lessons.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => lessons.update(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => lessons.create(req.db, req.project.id, data),
+  update: (req, item, data) => lessons.update(req.db, req.project.id, item.id, data),
   setStatus: () => false,
 });
 

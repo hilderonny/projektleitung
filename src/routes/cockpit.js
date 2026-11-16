@@ -24,7 +24,7 @@ router.param('dim', (req, res, next, dim) => {
 });
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const { ampeln, baseline } = cockpit.ampeln(db, req.project, todayIso());
   const a = ampeln[req.dim];
   return {
@@ -44,7 +44,7 @@ router.get('/ampel/:dim', (req, res) => res.render('cockpit/ampel', showModel(re
 router.post('/ampel/:dim/ueberschreiben', (req, res) => {
   const { data, errors, values } = parseForm(overrides.overrideSchema, req.body);
   if (errors) return res.status(422).render('cockpit/ampel', showModel(req, { errors, values }));
-  const db = req.app.locals.db;
+  const db = req.db;
   const { ampeln } = cockpit.ampeln(db, req.project, todayIso());
   overrides.setOverride(db, req.project.id, req.dim, data, ampeln[req.dim].computed);
   res.flash('Ampel überschrieben. Die Begründung steht jetzt im Dashboard.');
@@ -53,7 +53,7 @@ router.post('/ampel/:dim/ueberschreiben', (req, res) => {
 
 router.post('/ampel/:dim/aufheben', (req, res) => {
   const { data } = parseForm(overrides.liftSchema, req.body);
-  const ok = overrides.liftOverride(req.app.locals.db, req.project.id, req.dim, data?.note);
+  const ok = overrides.liftOverride(req.db, req.project.id, req.dim, data?.note);
   res.flash(
     ok
       ? 'Überschreibung aufgehoben. Es gilt wieder der berechnete Wert.'
@@ -70,7 +70,7 @@ router.get('/luecken', (req, res) => {
     ),
     q: str(req.query.q),
   };
-  const db = req.app.locals.db;
+  const db = req.db;
   const all = gaps.collect(db, req.project, todayIso(), {
     q: query.q,
     backupDir: req.app.locals.config?.backupDir,

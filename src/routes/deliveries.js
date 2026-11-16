@@ -13,7 +13,7 @@ const router = express.Router();
 const BASE = '/lieferungen';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const query = {
     q: str(raw.q),
@@ -51,12 +51,12 @@ function listModel(req, raw) {
 }
 
 function formModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     supplier: extra.item ? suppliers.get(db, req.project.id, extra.item.supplier_id) : null,
     supplierOptions: [
       { value: '', label: '– Lieferant wählen –' },
-      ...suppliers.supplierOptions(req.app.locals.db, req.project.id),
+      ...suppliers.supplierOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(deliveries.STATUSES),
     ampelOptions: AMPEL_OPTIONS,
@@ -65,7 +65,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const detail = deliveries.getDelivery(db, req.project.id, req.item.id, today);
   const supplier = suppliers.get(db, req.project.id, detail.supplier_id);
@@ -107,19 +107,18 @@ mountRegister(router, {
   toFormValues: (d) => ({ ...d, ampel_override: d.ampel_override ?? '' }),
   validate: (req, data, item) => {
     if (item) return null;
-    const err = deliveries.checkSupplier(req.app.locals.db, req.project.id, data.supplier_id);
+    const err = deliveries.checkSupplier(req.db, req.project.id, data.supplier_id);
     return err ? { supplier_id: err } : null;
   },
-  create: (req, data) => deliveries.createDelivery(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) =>
-    deliveries.updateDelivery(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => deliveries.createDelivery(req.db, req.project.id, data),
+  update: (req, item, data) => deliveries.updateDelivery(req.db, req.project.id, item.id, data),
   setStatus: (req, item, status) =>
-    deliveries.setDeliveryStatus(req.app.locals.db, req.project.id, item.id, status),
+    deliveries.setDeliveryStatus(req.db, req.project.id, item.id, status),
 });
 
 // "Jetzt nachgefragt": Datum auf heute (Liste: Neurendern, sonst zurück zur Seite)
 router.post(`${BASE}/:id/nachgefragt`, (req, res) => {
-  deliveries.markAsked(req.app.locals.db, req.project.id, req.item.id, todayIso());
+  deliveries.markAsked(req.db, req.project.id, req.item.id, todayIso());
   if (!isHtmx(req)) {
     res.flash(`Nachfrage vom ${formatDate(todayIso())} vermerkt.`);
     return res.redirect(req.get('referer') || `${BASE}/${req.item.id}`);

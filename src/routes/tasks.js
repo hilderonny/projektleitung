@@ -11,7 +11,7 @@ const router = express.Router();
 const BASE = '/aufgaben';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const today = todayIso();
   const query = {
     q: str(raw.q),
@@ -48,7 +48,7 @@ function formModel(req, extra = {}) {
   return {
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
-      ...sh.stakeholderOptions(req.app.locals.db, req.project.id),
+      ...sh.stakeholderOptions(req.db, req.project.id),
     ],
     statusOptions: tasks.STATUSES.map((s) => ({ value: s, label: s })),
     ...sourceModel(req),
@@ -57,7 +57,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const t = tasks
     .listItems(db, req.project.id, todayIso(), { archived: Boolean(req.item.archived_at) })
     .find((r) => r.id === req.item.id);
@@ -96,10 +96,9 @@ mountRegister(router, {
     due_date: str(req.query.faellig, 10),
   }),
   toFormValues: (t) => ({ ...t, responsible_id: t.responsible_id ?? '' }),
-  create: (req, data) => tasks.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => tasks.update(req.app.locals.db, req.project.id, item.id, data),
-  setStatus: (req, item, status) =>
-    tasks.setStatus(req.app.locals.db, req.project.id, item.id, status),
+  create: (req, data) => tasks.create(req.db, req.project.id, data),
+  update: (req, item, data) => tasks.update(req.db, req.project.id, item.id, data),
+  setStatus: (req, item, status) => tasks.setStatus(req.db, req.project.id, item.id, status),
   afterCreate: (req, id) => linkSource(req, 'task', id),
 });
 

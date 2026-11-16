@@ -11,7 +11,7 @@ const BASE = '/heads-up';
 const VIEWS = ['aktiv', 'erledigt', 'abgelaufen', 'alle'];
 
 function listModel(req, query = req.query) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const q = {
     ansicht: oneOf(query.ansicht, VIEWS, 'aktiv'),
     archiv: oneOf(query.archiv, ['1']),
@@ -41,14 +41,14 @@ router.post(BASE, (req, res) => {
       errors,
       ...listModel(req, {}),
     });
-  headsup.create(req.app.locals.db, req.project.id, data);
+  headsup.create(req.db, req.project.id, data);
   res.flash('Notiz angelegt. Sie steht jetzt im Dashboard.');
   res.redirect(BASE);
 });
 
 router.param('id', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const n = headsup.get(req.app.locals.db, req.project.id, Number(id));
+  const n = headsup.get(req.db, req.project.id, Number(id));
   if (!n) return next(notFound('Diese Notiz gibt es nicht.'));
   req.note = n;
   next();
@@ -69,7 +69,7 @@ router.post(`${BASE}/:id/bearbeiten`, (req, res) => {
     return res
       .status(422)
       .render('headsup/form', { title: 'Notiz bearbeiten', note: req.note, values, errors });
-  headsup.update(req.app.locals.db, req.project.id, req.note.id, data);
+  headsup.update(req.db, req.project.id, req.note.id, data);
   res.flash('Notiz gespeichert.');
   res.redirect(BASE);
 });
@@ -77,19 +77,19 @@ router.post(`${BASE}/:id/bearbeiten`, (req, res) => {
 // Erledigt-Schalter (htmx: Seite lädt mit gleichem Filter neu)
 router.post(`${BASE}/:id/erledigt`, (req, res) => {
   const done = req.body.done !== '0';
-  headsup.setDone(req.app.locals.db, req.project.id, req.note.id, done);
+  headsup.setDone(req.db, req.project.id, req.note.id, done);
   if (!isHtmx(req)) return res.redirect(BASE);
   res.set('HX-Refresh', 'true').status(204).end(); // Tab-Zähler und Liste bleiben konsistent
 });
 
 router.post(`${BASE}/:id/archivieren`, (req, res) => {
-  headsup.setArchived(req.app.locals.db, req.project.id, req.note.id, true);
+  headsup.setArchived(req.db, req.project.id, req.note.id, true);
   res.flash('Notiz archiviert.');
   res.redirect(BASE);
 });
 
 router.post(`${BASE}/:id/wiederherstellen`, (req, res) => {
-  headsup.setArchived(req.app.locals.db, req.project.id, req.note.id, false);
+  headsup.setArchived(req.db, req.project.id, req.note.id, false);
   res.flash('Notiz wiederhergestellt.');
   res.redirect(BASE);
 });

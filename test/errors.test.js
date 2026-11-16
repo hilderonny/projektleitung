@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const express = require('express');
-const { createClient, createTestDb } = require('./helpers');
-const { createApp } = require('../src/app');
+const { createClient, createTestDb, appForDb } = require('./helpers');
+const projects = require('../src/services/projects');
 
 async function withProject() {
   const c = await createClient();
@@ -54,7 +54,8 @@ test('500: Fehler-ID und Zeitstempel im Browser, Stacktrace nur im Log', async (
   const { db, config } = createTestDb();
   const lines = [];
   const logger = { info() {}, warn() {}, error: (m) => lines.push(m) };
-  const app = createApp({ db, config, logger });
+  projects.createProject(db, { name: 'P', client: '', manager: '' });
+  const app = appForDb(db, config, logger);
   // Fehler provozieren: Route nachträglich vor dem Fehlerhandler ist nicht möglich,
   // daher defekte Tabelle: Projektliste lesen schlägt fehl.
   db.exec('ALTER TABLE projects RENAME TO projects_kaputt');
@@ -71,7 +72,8 @@ test('500: Fehler-ID und Zeitstempel im Browser, Stacktrace nur im Log', async (
 
 test('500 per htmx: Teilantwort ohne Seitengerüst', async () => {
   const { db, config } = createTestDb();
-  const app = createApp({ db, config, logger: { info() {}, warn() {}, error() {} } });
+  projects.createProject(db, { name: 'P', client: '', manager: '' });
+  const app = appForDb(db, config);
   db.exec('ALTER TABLE projects RENAME TO projects_kaputt');
   const res = await request(app).get('/').set('Host', 'localhost').set('HX-Request', 'true');
   assert.equal(res.status, 500);
@@ -82,7 +84,8 @@ test('500 per htmx: Teilantwort ohne Seitengerüst', async () => {
 
 test('Ungültiger Host wird abgewiesen', async () => {
   const { db, config } = createTestDb();
-  const app = createApp({ db, config, logger: { info() {}, warn() {}, error() {} } });
+  projects.createProject(db, { name: 'P', client: '', manager: '' });
+  const app = appForDb(db, config);
   const res = await request(app).get('/health').set('Host', 'evil.example');
   assert.equal(res.status, 400);
 });

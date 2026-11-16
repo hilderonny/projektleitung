@@ -11,7 +11,7 @@ const router = express.Router();
 const BASE = '/maengel';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const query = {
     q: str(raw.q),
     status: oneOf(raw.status, deliveries.DEFECT_STATUSES),
@@ -48,7 +48,7 @@ function formModel(req, extra = {}) {
   return {
     deliveryOptions: [
       { value: '', label: '– Lieferung wählen –' },
-      ...deliveries.deliveryOptions(req.app.locals.db, req.project.id),
+      ...deliveries.deliveryOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(deliveries.DEFECT_STATUSES),
     ...extra,
@@ -56,7 +56,7 @@ function formModel(req, extra = {}) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = deliveries
     .listDefects(db, req.project.id, todayIso(), { archived: Boolean(req.item.archived_at) })
     .find((m) => m.id === req.item.id);
@@ -99,15 +99,13 @@ mountRegister(router, {
   toFormValues: (m) => ({ ...m }),
   validate: (req, data, item) => {
     if (item) return null;
-    const err = deliveries.checkDelivery(req.app.locals.db, req.project.id, data.delivery_id);
+    const err = deliveries.checkDelivery(req.db, req.project.id, data.delivery_id);
     return err ? { delivery_id: err } : null;
   },
-  create: (req, data) =>
-    deliveries.createDefect(req.app.locals.db, req.project.id, data, todayIso()),
-  update: (req, item, data) =>
-    deliveries.updateDefect(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => deliveries.createDefect(req.db, req.project.id, data, todayIso()),
+  update: (req, item, data) => deliveries.updateDefect(req.db, req.project.id, item.id, data),
   setStatus: (req, item, status) =>
-    deliveries.setDefectStatus(req.app.locals.db, req.project.id, item.id, status),
+    deliveries.setDefectStatus(req.db, req.project.id, item.id, status),
 });
 
 module.exports = router;

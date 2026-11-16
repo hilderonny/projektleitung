@@ -23,7 +23,7 @@ const CELL_OPTIONS = [
 ];
 
 function model(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   return {
     ...raci.getMatrix(db, req.project.id),
     cellOptions: CELL_OPTIONS,
@@ -42,7 +42,7 @@ router.get('/raci', (req, res) => {
 // Zelle setzen: htmx rendert nur die Matrix neu, sonst Weiterleitung
 router.post('/raci/zelle/:wp/:col', (req, res) => {
   const result = raci.setCell(
-    req.app.locals.db,
+    req.db,
     req.project.id,
     Number(req.params.wp),
     Number(req.params.col),
@@ -54,7 +54,7 @@ router.post('/raci/zelle/:wp/:col', (req, res) => {
 });
 
 router.post('/raci/spalten', (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const { data, errors, values } = parseForm(columnSchema, req.body);
   let problem = errors;
   if (!problem && data.stakeholder_id) {
@@ -75,7 +75,7 @@ router.post('/raci/spalten', (req, res) => {
 });
 
 router.post('/raci/spalten/:id/entfernen', (req, res) => {
-  if (!raci.archiveColumn(req.app.locals.db, req.project.id, Number(req.params.id)))
+  if (!raci.archiveColumn(req.db, req.project.id, Number(req.params.id)))
     throw notFound('Diese Spalte gibt es nicht.');
   res.flash('Spalte aus der Matrix entfernt.');
   res.redirect('/raci');

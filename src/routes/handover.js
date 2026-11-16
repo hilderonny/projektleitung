@@ -12,7 +12,7 @@ const router = express.Router();
 const BASE = '/einarbeitung';
 
 router.get(BASE, (req, res) => {
-  const db = req.app.locals.db;
+  const db = req.db;
   const archiv = oneOf(req.query.archiv, ['1']);
   const o = handover.overview(db, req.project, todayIso());
   res.render('einarbeitung/index', {
@@ -46,7 +46,7 @@ router.get(`${BASE}/uebergabe/neu`, (req, res) => {
       values: {
         handed_over_on: today,
         deputy: req.project.deputy || '',
-        status_date: lastCompletedOn(req.app.locals.db, req.project.id) || today,
+        status_date: lastCompletedOn(req.db, req.project.id) || today,
       },
     }),
   );
@@ -61,14 +61,14 @@ router.post(`${BASE}/uebergabe/neu`, (req, res) => {
         'einarbeitung/uebergabe_form',
         handoverForm(req, { action: `${BASE}/uebergabe/neu`, values, errors }),
       );
-  handover.createHandover(req.app.locals.db, req.project.id, data);
+  handover.createHandover(req.db, req.project.id, data);
   savedFlash(res, 'Übergabeprotokoll gespeichert.', handover.handoverSecrets(data));
   res.redirect(`${BASE}#uebergabe`);
 });
 
 router.param('hid', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const item = handover.getHandover(req.app.locals.db, req.project.id, Number(id));
+  const item = handover.getHandover(req.db, req.project.id, Number(id));
   if (!item) return next(notFound('Dieses Übergabeprotokoll gibt es nicht.'));
   req.handover = item;
   next();
@@ -97,19 +97,19 @@ router.post(`${BASE}/uebergabe/:hid/bearbeiten`, (req, res) => {
         errors,
       }),
     );
-  handover.updateHandover(req.app.locals.db, req.project.id, req.handover.id, data);
+  handover.updateHandover(req.db, req.project.id, req.handover.id, data);
   savedFlash(res, 'Übergabeprotokoll gespeichert.', handover.handoverSecrets(data));
   res.redirect(`${BASE}#uebergabe`);
 });
 
 router.post(`${BASE}/uebergabe/:hid/archivieren`, (req, res) => {
-  handover.setHandoverArchived(req.app.locals.db, req.project.id, req.handover.id, true);
+  handover.setHandoverArchived(req.db, req.project.id, req.handover.id, true);
   res.flash('Übergabeprotokoll archiviert.');
   res.redirect(BASE);
 });
 
 router.post(`${BASE}/uebergabe/:hid/wiederherstellen`, (req, res) => {
-  handover.setHandoverArchived(req.app.locals.db, req.project.id, req.handover.id, false);
+  handover.setHandoverArchived(req.db, req.project.id, req.handover.id, false);
   res.flash('Übergabeprotokoll wiederhergestellt.');
   res.redirect(`${BASE}#uebergabe`);
 });
@@ -137,14 +137,14 @@ router.post(`${BASE}/zugaenge/neu`, (req, res) => {
         'einarbeitung/zugang_form',
         accessForm(req, { action: `${BASE}/zugaenge/neu`, values, errors }),
       );
-  handover.createAccess(req.app.locals.db, req.project.id, data);
+  handover.createAccess(req.db, req.project.id, data);
   savedFlash(res, 'Fundort gespeichert.', handover.accessSecrets(data));
   res.redirect(`${BASE}#zugaenge`);
 });
 
 router.param('aid', (req, res, next, id) => {
   if (!/^\d+$/.test(id)) return next('route');
-  const item = handover.getAccess(req.app.locals.db, req.project.id, Number(id));
+  const item = handover.getAccess(req.db, req.project.id, Number(id));
   if (!item) return next(notFound('Diesen Fundort gibt es nicht.'));
   req.access = item;
   next();
@@ -173,19 +173,19 @@ router.post(`${BASE}/zugaenge/:aid/bearbeiten`, (req, res) => {
         errors,
       }),
     );
-  handover.updateAccess(req.app.locals.db, req.project.id, req.access.id, data);
+  handover.updateAccess(req.db, req.project.id, req.access.id, data);
   savedFlash(res, 'Fundort gespeichert.', handover.accessSecrets(data));
   res.redirect(`${BASE}#zugaenge`);
 });
 
 router.post(`${BASE}/zugaenge/:aid/archivieren`, (req, res) => {
-  handover.setAccessArchived(req.app.locals.db, req.project.id, req.access.id, true);
+  handover.setAccessArchived(req.db, req.project.id, req.access.id, true);
   res.flash('Fundort archiviert.');
   res.redirect(`${BASE}#zugaenge`);
 });
 
 router.post(`${BASE}/zugaenge/:aid/wiederherstellen`, (req, res) => {
-  handover.setAccessArchived(req.app.locals.db, req.project.id, req.access.id, false);
+  handover.setAccessArchived(req.db, req.project.id, req.access.id, false);
   res.flash('Fundort wiederhergestellt.');
   res.redirect(`${BASE}#zugaenge`);
 });

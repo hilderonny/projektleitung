@@ -9,7 +9,7 @@ const router = express.Router();
 const BASE = '/glossar';
 
 function listModel(req, raw) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const letters = glossary.letters(db, req.project.id);
   const query = {
     q: str(raw.q),
@@ -31,7 +31,7 @@ function listModel(req, raw) {
 }
 
 function showModel(req, extra = {}) {
-  const db = req.app.locals.db;
+  const db = req.db;
   const item = glossary.getDetail(db, req.project.id, req.item.id);
   return {
     title: `${item.code} ${item.term}`,
@@ -63,8 +63,8 @@ mountRegister(router, {
   showModel,
   newValues: (req) => ({ term: str(req.query.begriff, 200) }),
   toFormValues: (g) => g,
-  create: (req, data) => glossary.create(req.app.locals.db, req.project.id, data),
-  update: (req, item, data) => glossary.update(req.app.locals.db, req.project.id, item.id, data),
+  create: (req, data) => glossary.create(req.db, req.project.id, data),
+  update: (req, item, data) => glossary.update(req.db, req.project.id, item.id, data),
   setStatus: () => false,
 });
 

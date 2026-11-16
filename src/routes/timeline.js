@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/zeitleiste', (req, res) => {
   const today = todayIso();
   const raw = req.query.typ;
-  const result = timeline.build(req.app.locals.db, req.project, today, {
+  const result = timeline.build(req.db, req.project, today, {
     types: (Array.isArray(raw) ? raw : [raw]).filter((t) => typeof t === 'string'),
     from: str(req.query.von, 10),
     to: str(req.query.bis, 10),

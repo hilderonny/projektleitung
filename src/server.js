@@ -1,20 +1,27 @@
+// Das eingebaute node:sqlite braucht eine aktuelle Node-Version (siehe engines in package.json)
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error(`Node.js 22.13 oder neuer wird benötigt (gefunden: ${process.versions.node}).`);
+  process.exit(1);
+}
+
 const { load } = require('./config');
 const { createLogger } = require('./logger');
-const { openDb } = require('./db');
-const { migrate } = require('./db/migrate');
+const { createManager } = require('./db/manager');
 const { createApp } = require('./app');
 
 const config = load();
 const logger = createLogger(config.logDir);
-const db = openDb(config.dbPath);
-const ran = migrate(db, config.migrationsDir);
-if (ran.length) logger.info(`Migrationen ausgeführt: ${ran.join(', ')}`);
+const manager = createManager({ ...config, logger });
+const scan = manager.scan();
+logger.info(
+  `Datenordner ${config.dataDir}: ${manager.list().length + manager.list({ archived: true }).length} Projekt(e)` +
+    (scan.removed ? `, ${scan.removed} verwaiste Registry-Einträge entfernt` : ''),
+);
 
-const app = createApp({ db, config, logger });
+const app = createApp({ manager, config, logger });
 const server = app.listen(config.port, config.host, () => {
-  logger.info(
-    `Projektleitung läuft auf http://${config.host}:${config.port} (DB: ${config.dbPath})`,
-  );
+  logger.info(`Projektleitung läuft auf http://${config.host}:${config.port}`);
 });
 server.on('error', (e) => {
   logger.error(
@@ -23,9 +30,10 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
+// Beim Beenden Checkpoint schreiben, damit der Ordner data/ sauber kopierbar ist
 function shutdown() {
   server.close(() => {
-    db.close();
+    manager.close();
     process.exit(0);
   });
 }

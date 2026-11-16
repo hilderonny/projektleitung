@@ -4,19 +4,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const request = require('supertest');
-const { createTestDb } = require('./helpers');
-const { createApp } = require('../src/app');
-const { openDb } = require('../src/db');
-const { migrate } = require('../src/db/migrate');
+const { createTestDb, createTestManager, appForDb } = require('./helpers');
 const { load } = require('../src/config');
 const { todayIso } = require('../src/lib/format');
-const { seedDemo, createDemoDatabase } = require('../scripts/seed-demo');
+const { seedDemo, createDemoProject } = require('../scripts/seed-demo');
+const { createManager } = require('../src/db/manager');
 const projects = require('../src/services/projects');
 const cockpit = require('../src/services/cockpit');
 const search = require('../src/services/search');
 const { buildNav } = require('../src/nav');
-
-const silent = { info() {}, warn() {}, error() {} };
 
 // Mindestmengen je Modul (die Demo muss jedes Modul sichtbar füllen)
 const MINIMUM = {
@@ -89,7 +85,7 @@ test('Seed: Schreibweisen hängen am Bezugstag (andere Tage → andere Termine)'
 
 test('Seed: Seiten, Cockpit, Lücken, Zeitleiste und Suche antworten ohne Fehler', async () => {
   const { db, config } = seeded();
-  const app = createApp({ db, config, logger: silent });
+  const app = appForDb(db, config);
   const agent = request.agent(app).set('Host', 'localhost:3000');
   const urls = new Set([
     '/',
@@ -146,55 +142,48 @@ test('Seed: Protokollübernahme hat Aufgaben, Entscheidung und Risiko erzeugt (m
   assert.ok(n >= 4);
 });
 
-test('createDemoDatabase: Datei wird angelegt, ohne --force nicht überschrieben, mit force wiederholbar', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-seed-'));
-  try {
-    const config = { ...load(), dbPath: path.join(dir, 'app.db') };
-    const demo = path.join(dir, 'demo.db');
-    const first = createDemoDatabase({ dbPath: demo, config });
-    assert.ok(fs.existsSync(demo));
-    assert.ok(first.tasks >= 10);
-    assert.throws(() => createDemoDatabase({ dbPath: demo, config }), /--force/);
-    const again = createDemoDatabase({ dbPath: demo, config, force: true });
-    assert.equal(again.tasks, first.tasks);
-    // genau ein Projekt in der Datei (Neuaufbau, nicht angehängt)
-    const db = openDb(demo);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM projects').get().n, 1);
-    db.close();
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+const memManager = () => createTestManager();
+
+test('createDemoProject: normales Projekt, ohne --force nicht doppelt, mit force ersetzt', () => {
+  const m = memManager();
+  const first = createDemoProject(m);
+  assert.ok(first.tasks >= 10);
+  assert.equal(m.list().length, 1);
+  assert.equal(m.list()[0].uid, first.uid);
+  assert.throws(() => createDemoProject(m), /--force/);
+  const again = createDemoProject(m, { force: true });
+  assert.equal(again.tasks, first.tasks);
+  assert.equal(m.list().length, 1, 'Neuaufbau, nicht angehängt');
+  assert.notEqual(again.uid, first.uid);
+  assert.equal(m.get(first.uid), null);
+  m.close();
 });
 
-test('createDemoDatabase: die produktive Datenbank wird nie angefasst', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-seed-'));
-  try {
-    const appDb = path.join(dir, 'app.db');
-    const prod = openDb(appDb);
-    migrate(prod, load().migrationsDir);
-    projects.createProject(prod, { name: 'Echtes Projekt', client: '', manager: '' });
-    prod.close();
-    const before = fs.readFileSync(appDb);
-    const config = { ...load(), dbPath: appDb };
-
-    assert.throws(
-      () => createDemoDatabase({ dbPath: appDb, config, force: true }),
-      /produktive Datenbank/,
-    );
-    createDemoDatabase({ dbPath: path.join(dir, 'demo.db'), config, force: true });
-    assert.ok(before.equals(fs.readFileSync(appDb)), 'app.db unverändert');
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+test('createDemoProject: andere Projekte bleiben unberührt', () => {
+  const m = memManager();
+  const { uid, db } = m.provision();
+  projects.createProject(db, { name: 'Echtes Projekt', client: '', manager: '' });
+  m.register(uid);
+  createDemoProject(m);
+  createDemoProject(m, { force: true });
+  assert.equal(m.list().length, 2);
+  assert.equal(projects.getProject(m.get(uid), 1).name, 'Echtes Projekt');
+  assert.equal(m.get(uid).prepare('SELECT COUNT(*) AS n FROM tasks').get().n, 0);
+  m.close();
 });
 
-test('createDemoDatabase: bei Fehler bleibt keine halbfertige Datei zurück', () => {
+test('createDemoProject: bei Fehler bleibt kein halbfertiges Projekt zurück', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-seed-'));
   try {
-    const demo = path.join(dir, 'demo.db');
-    const config = { ...load(), migrationsDir: path.join(dir, 'gibt-es-nicht') };
-    assert.throws(() => createDemoDatabase({ dbPath: demo, config }));
-    assert.ok(!fs.existsSync(demo));
+    const m = createManager({ ...load(), dataDir: dir });
+    const real = m.provision();
+    projects.createProject(real.db, { name: 'Echt', client: '', manager: '' });
+    m.register(real.uid);
+    // Fehler im Seed erzwingen: Tag ist ungültig
+    assert.throws(() => createDemoProject(m, { today: 'kein-datum' }));
+    assert.equal(m.list().length, 1);
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'projects')), [real.uid]);
+    m.close();
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
