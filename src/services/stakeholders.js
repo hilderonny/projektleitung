@@ -29,7 +29,7 @@ const stakeholderSchema = z
     function_area: text(200),
     role: text(200),
     phone: text(50),
-    email: text(200).refine((v) => v === '' || /^[^s@]+@[^s@]+.[^s@]+$/.test(v), {
+    email: text(200).refine((v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), {
       message: 'Bitte eine gültige E-Mail-Adresse eingeben.',
     }),
     influence: choice(LEVELS, 'M', 'Bitte H, M oder N wählen.'),
