@@ -235,3 +235,14 @@ test('Manager (Dateien): kopierter Datenordner funktioniert auf einem anderen Pf
   assert.equal(projects.getProject(m2.get(a.uid), 1).name, 'Portabel');
   m2.close();
 });
+
+test('Manager (Dateien): alte Einzel-Datenbank als app.db wird mit klarer Meldung abgelehnt', () => {
+  const dir = tmp();
+  const old = openDb(path.join(dir, 'app.db'));
+  require('../src/db/migrate').migrate(old, config.projectMigrationsDir);
+  old.close();
+  assert.throws(
+    () => make(dir),
+    (err) => err.code === 'REGISTRY_INCOMPATIBLE' && /umbenennen oder löschen/.test(err.message),
+  );
+});

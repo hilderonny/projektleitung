@@ -25,7 +25,18 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
   const latest = latestVersion(projectMigrationsDir);
 
   const reg = openDb(memory ? ':memory:' : path.join(dataDir, 'app.db'));
-  migrate(reg, appMigrationsDir);
+  try {
+    migrate(reg, appMigrationsDir);
+  } catch (err) {
+    closeDb(reg);
+    if (err.code !== 'SCHEMA_NEWER') throw err;
+    // Meist die alte Einzel-Datenbank (alle Projekte in einer app.db) aus der Zeit vor M7
+    const hint = new Error(
+      `Die Datei ${path.join(dataDir, 'app.db')} passt nicht zu diesem Programmstand (vermutlich die alte Datenbank mit allen Projekten). Bitte umbenennen oder löschen; sie wird neu angelegt.`,
+    );
+    hint.code = 'REGISTRY_INCOMPATIBLE';
+    throw hint;
+  }
 
   const dirOf = (uid) => (memory ? null : path.join(projectsDir, uid));
   const fileOf = (uid) => (memory ? null : path.join(projectsDir, uid, 'project.db'));
