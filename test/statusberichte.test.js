@@ -338,10 +338,10 @@ test('Backup: VACUUM INTO erzeugt eine vollständige, lesbare Kopie mit Zeitstem
     const s = setup();
     seed(s);
     const when = new Date(2026, 5, 15, 9, 8, 7);
-    assert.equal(backup.backupName(when), 'app-20260615-090807.db');
+    assert.equal(backup.backupName(when), 'project-20260615-090807.db');
     const { file, bytes } = backup.createBackup(s.db, path.join(dir, 'neu', 'ordner'), when);
     assert.ok(bytes > 0);
-    assert.equal(path.basename(file), 'app-20260615-090807.db');
+    assert.equal(path.basename(file), 'project-20260615-090807.db');
     const copy = new DatabaseSync(file);
     assert.equal(copy.prepare('SELECT COUNT(*) AS n FROM milestones').get().n, 2);
     assert.equal(copy.prepare('SELECT name FROM projects').get().name, 'Test');
@@ -565,7 +565,11 @@ test('Dashboard: letzter Statusbericht und Sicherungshinweis aus BACKUP_DIR', as
     const c = await webSetup();
     let home = await c.get('/');
     assert.match(home.text, /Noch keine Datensicherung vorhanden/);
-    backup.createBackup(c.db, dir);
+    // Sicherungen liegen je Projekt in BACKUP_DIR/<uid>/; die eines anderen Projekts zählt nicht
+    backup.createBackup(c.db, path.join(dir, 'ffffffffffffffff'));
+    home = await c.get('/');
+    assert.match(home.text, /Noch keine Datensicherung vorhanden/);
+    backup.createBackup(c.db, backup.backupDirFor(dir, c.uidOf('Demo')));
     await c.post('/statusberichte/neu', { title: 'Bericht', report_date: REAL_TODAY });
     home = await c.get('/');
     assert.match(home.text, /Letzte Datensicherung heute/);

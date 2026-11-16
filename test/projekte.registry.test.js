@@ -12,6 +12,7 @@ const { createApp } = require('../src/app');
 const { openDb } = require('../src/db');
 const { latestVersion } = require('../src/db/migrate');
 const projects = require('../src/services/projects');
+const backup = require('../src/services/backup');
 
 const silent = { info() {}, warn() {}, error() {} };
 
@@ -88,4 +89,47 @@ test('Ohne Projekt leitet die Anwendung zur Projektanlage; /health und /projekte
   assert.equal((await c.get('/')).status, 302);
   assert.equal((await c.get('/projekte')).status, 200);
   assert.equal((await c.get('/health')).status, 200);
+});
+
+test('Backup: je Projekt eigener Ordner; eine Sicherung zählt nur für ihr Projekt', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-bk-'));
+  try {
+    const c = await createClient();
+    await c.post('/projekte', { name: 'A' });
+    await c.post('/projekte', { name: 'B' });
+    const uidA = c.uidOf('A');
+    const uidB = c.uidOf('B');
+    const when = new Date(2026, 5, 15, 9, 8, 7);
+    const all = backup.backupAll(c.manager, dir, { now: when });
+    assert.deepEqual(all.map((r) => r.name).sort(), ['A', 'B']);
+    assert.ok(all.every((r) => r.bytes > 0 && !r.error));
+    assert.equal(backup.lastBackupDate(backup.backupDirFor(dir, uidA)), '2026-06-15');
+    assert.ok(fs.existsSync(path.join(dir, uidB, 'project-20260615-090807.db')));
+
+    // nur ein Projekt sichern; das andere bleibt auf dem alten Stand
+    const later = new Date(2026, 5, 20, 1, 2, 3);
+    backup.backupAll(c.manager, dir, { uid: uidA, now: later });
+    assert.equal(backup.lastBackupDate(backup.backupDirFor(dir, uidA)), '2026-06-20');
+    assert.equal(backup.lastBackupDate(backup.backupDirFor(dir, uidB)), '2026-06-15');
+    assert.throws(() => backup.backupAll(c.manager, dir, { uid: 'ffffffffffffffff' }), /unbekannt/);
+
+    // archivierte Projekte werden mitgesichert, ein Fehler in einem Projekt stoppt die anderen nicht
+    await c.post(`/projekte/${uidB}/archivieren`);
+    const again = backup.backupAll(c.manager, dir, { now: new Date(2026, 6, 1, 0, 0, 1) });
+    assert.equal(again.length, 2);
+    assert.ok(again.every((r) => !r.error));
+    const dupe = backup.backupAll(c.manager, dir, { now: new Date(2026, 6, 1, 0, 0, 1) });
+    assert.ok(dupe.every((r) => /existiert bereits/.test(r.error)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Backup: Hinweis im Cockpit gilt je Projekt', async () => {
+  const c = await createClient();
+  await c.post('/projekte', { name: 'A' });
+  const home = await c.get('/');
+  assert.equal(home.status, 200);
+  assert.equal(backup.backupDirFor(null, 'abc'), null);
+  assert.equal(backup.backupDirFor('/x', null), null);
 });

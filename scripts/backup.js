@@ -1,21 +1,33 @@
-// npm run backup: konsistente Sicherung der Datenbank nach BACKUP_DIR (Zeitstempel im Dateinamen).
-const fs = require('node:fs');
+// npm run backup [-- <uid>]: konsistente Sicherung aller Projekte (oder eines) nach BACKUP_DIR/<uid>/.
 const { load } = require('../src/config');
-const { openDb } = require('../src/db');
-const { createBackup } = require('../src/services/backup');
+const { createManager } = require('../src/db/manager');
+const { backupAll } = require('../src/services/backup');
 
-const config = load();
-if (!fs.existsSync(config.dbPath)) {
-  console.error(`Keine Datenbank gefunden: ${config.dbPath}`);
-  process.exit(1);
+function main() {
+  const config = load();
+  const manager = createManager({ ...config, logger: console });
+  try {
+    manager.scan();
+    const uid = process.argv[2] || null;
+    const results = backupAll(manager, config.backupDir, { uid });
+    if (!results.length) {
+      console.log('Keine Projekte vorhanden, nichts zu sichern.');
+      return;
+    }
+    for (const r of results) {
+      if (r.error) {
+        console.error(`Sicherung fehlgeschlagen: ${r.name} (${r.uid}): ${r.error}`);
+        process.exitCode = 1;
+      } else {
+        console.log(`Sicherung erstellt: ${r.name} → ${r.file} (${Math.round(r.bytes / 1024)} KB)`);
+      }
+    }
+  } catch (err) {
+    console.error(`Sicherung fehlgeschlagen: ${err.message}`);
+    process.exitCode = 1;
+  } finally {
+    manager.close();
+  }
 }
-const db = openDb(config.dbPath);
-try {
-  const { file, bytes } = createBackup(db, config.backupDir);
-  console.log(`Sicherung erstellt: ${file} (${Math.round(bytes / 1024)} KB)`);
-} catch (err) {
-  console.error(`Sicherung fehlgeschlagen: ${err.message}`);
-  process.exitCode = 1;
-} finally {
-  db.close();
-}
+
+main();

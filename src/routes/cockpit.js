@@ -1,5 +1,6 @@
 // Ampel-Details mit Überschreibung und die Seite "Lücken & Hinweise".
 const express = require('express');
+const { backupDirFor } = require('../services/backup');
 const cockpit = require('../services/cockpit');
 const overrides = require('../services/overrides');
 const gaps = require('../services/gaps');
@@ -73,7 +74,7 @@ router.get('/luecken', (req, res) => {
   const db = req.db;
   const all = gaps.collect(db, req.project, todayIso(), {
     q: query.q,
-    backupDir: req.app.locals.config?.backupDir,
+    backupDir: backupDirFor(req.app.locals.config?.backupDir, req.project.uid),
   });
   const shown = {
     ...all,

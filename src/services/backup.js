@@ -1,18 +1,24 @@
-// Datensicherung: konsistente Kopie der SQLite-Datei per VACUUM INTO (auch bei laufender App
-// und WAL-Modus sicher) in einen Zielordner mit Zeitstempel im Dateinamen.
+// Datensicherung je Projekt: konsistente Kopie der Projektdatenbank per VACUUM INTO (auch bei
+// laufender App und WAL-Modus sicher) in <backupDir>/<uid>/ mit Zeitstempel im Dateinamen.
+// Die Registry (app.db) wird nicht gesichert, sie lässt sich aus den Projekten neu aufbauen.
 const fs = require('node:fs');
 const path = require('node:path');
 
-const FILE = /^app-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.db$/;
+const FILE = /^project-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.db$/;
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// app-JJJJMMTT-HHMMSS.db (lokale Zeit)
+// project-JJJJMMTT-HHMMSS.db (lokale Zeit)
 function backupName(now = new Date()) {
   return (
-    `app-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}` +
+    `project-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}` +
     `-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.db`
   );
+}
+
+// Sicherungsordner eines Projekts (null, wenn kein Basisordner bekannt ist)
+function backupDirFor(backupDir, uid) {
+  return backupDir && uid ? path.join(backupDir, uid) : null;
 }
 
 // Legt eine Sicherung im Zielordner an und gibt Pfad und Größe zurück.
@@ -47,4 +53,23 @@ function lastBackupDate(dir) {
   return listBackups(dir)[0]?.date ?? null;
 }
 
-module.exports = { backupName, createBackup, listBackups, lastBackupDate };
+// Sichert alle Projekte (oder nur eines) des Managers. Fehler je Projekt werden gemeldet,
+// ohne die übrigen Projekte zu blockieren.
+function backupAll(manager, backupDir, { uid = null, now = new Date() } = {}) {
+  const rows = [...manager.list(), ...manager.list({ archived: true })].filter(
+    (r) => !uid || r.uid === uid,
+  );
+  if (uid && !rows.length) throw new Error(`Projekt ${uid} ist unbekannt.`);
+  return rows.map((r) => {
+    const db = manager.get(r.uid);
+    if (!db)
+      return { uid: r.uid, name: r.name, error: r.error || 'Datenbank lässt sich nicht öffnen.' };
+    try {
+      return { uid: r.uid, name: r.name, ...createBackup(db, backupDirFor(backupDir, r.uid), now) };
+    } catch (err) {
+      return { uid: r.uid, name: r.name, error: err.message };
+    }
+  });
+}
+
+module.exports = { backupName, backupDirFor, createBackup, listBackups, lastBackupDate, backupAll };

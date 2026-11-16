@@ -1,5 +1,6 @@
 // Wöchentlicher Review-Assistent: Checkliste abhaken, abschließen, Wochenrückblick vorbereiten.
 const express = require('express');
+const { backupDirFor } = require('../services/backup');
 const review = require('../services/review');
 const status = require('../services/status');
 const { todayIso } = require('../lib/format');
@@ -11,7 +12,7 @@ function listModel(req, run) {
   const db = req.db;
   const today = todayIso();
   const figs = review.figures(db, req.project, today, {
-    backupDir: req.app.locals.config?.backupDir,
+    backupDir: backupDirFor(req.app.locals.config?.backupDir, req.project.uid),
   });
   return {
     run,

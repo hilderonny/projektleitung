@@ -1,4 +1,5 @@
 const express = require('express');
+const { backupDirFor } = require('../services/backup');
 const projects = require('../services/projects');
 const cockpit = require('../services/cockpit');
 const { diffDays, todayIso } = require('../lib/format');
@@ -34,7 +35,9 @@ router.get('/', (req, res) => {
       href: '/projekt/bearbeiten',
     },
   ];
-  const dash = cockpit.build(db, p, today, { backupDir: req.app.locals.config?.backupDir });
+  const dash = cockpit.build(db, p, today, {
+    backupDir: backupDirFor(req.app.locals.config?.backupDir, req.project.uid),
+  });
   res.render('home', {
     title: 'Startseite',
     facts,
