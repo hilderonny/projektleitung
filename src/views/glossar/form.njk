@@ -1,0 +1,29 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/glossar">Glossar</a> › {% if item %}<a href="/glossar/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
+    <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neuer Begriff{% endif %}</h1>
+  </div>
+</div>
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" novalidate>
+  {{ ui.csrf() }}
+  <div class="card">
+    <div class="form-grid">
+      {{ ui.field('term', 'Begriff / Abkürzung', values, errors, required=true, cls='col-6') }}
+      {{ ui.field('definition', 'Bedeutung', values, errors, type='textarea', rows=3, cls='col-12', hint='Ein bis zwei Sätze, allgemeinverständlich.') }}
+      {{ ui.field('remark', 'Bemerkung', values, errors, type='textarea', rows=2, cls='col-12') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Speichern</button>
+    <a class="btn" href="{% if item %}/glossar/{{ item.id }}{% else %}/glossar{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

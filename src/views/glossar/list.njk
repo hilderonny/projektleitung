@@ -1,0 +1,59 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb">Steuerung</div>
+    <h1>Glossar</h1>
+    <p>Fachbegriffe und Abkürzungen, damit alle Beteiligten (und die Vertretung) dasselbe meinen.</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/glossar/neu">{{ ui.icon('plus') }}Neuer Begriff</a></div>
+</div>
+
+{% call ui.help('Was gehört ins Glossar?') %}
+<p>Alles, was im Projekt anders verstanden werden könnte: Abkürzungen (RACI, SSO), Fachbegriffe (Staging, Rollout) und projektspezifische Bezeichnungen. Eine kurze, eindeutige Bedeutung reicht. Im Zweifel gilt: Wenn jemand im Projekt nachgefragt hat, gehört der Begriff hinein.</p>
+{% endcall %}
+
+<div class="card">
+  <form method="get" action="/glossar" class="filters">
+    <div class="field"><label for="f-q">Suche in Begriff und Bedeutung</label><input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="z. B. Staging"></div>
+    <div class="field"><label for="f-archiv">Anzeige</label>
+      <select id="f-archiv" name="archiv"><option value="">aktive</option><option value="1"{% if query.archiv == '1' %} selected{% endif %}>Archiv</option></select></div>
+    <input type="hidden" name="buchstabe" value="{{ query.buchstabe }}">
+    <button class="btn" type="submit">Suchen</button>
+    {% if query.q or query.buchstabe or query.archiv %}<a class="btn btn-quiet" href="/glossar">Zurücksetzen</a>{% endif %}
+  </form>
+
+  {% if letters.length > 1 %}
+  <nav class="letter-nav" aria-label="Nach Anfangsbuchstaben filtern">
+    <a href="/glossar{% if query.q %}?q={{ query.q | urlencode }}{% endif %}"{% if not query.buchstabe %} aria-current="true"{% endif %}>Alle</a>
+    {% for l in letters %}<a href="/glossar?buchstabe={{ l | urlencode }}{% if query.q %}&amp;q={{ query.q | urlencode }}{% endif %}"{% if query.buchstabe == l %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  <div id="glossary-table">
+  {% if rows.length %}
+    {% for g in groups %}
+    <section class="section-gap" aria-labelledby="l-{{ loop.index }}">
+      <h2 id="l-{{ loop.index }}">{{ g.key }}</h2>
+      <dl class="glossary-list">
+        {% for t in g.items %}
+        <dt><a href="/glossar/{{ t.id }}">{{ t.term }}</a> <span class="code">{{ t.code }}</span>{% if t.hints.length %} <span class="small muted" title="{{ t.hints | join(' ') }}">{{ ui.icon('alert') }}{{ t.hints.length }} {{ 'Hinweis' if t.hints.length == 1 else 'Hinweise' }}</span>{% endif %}</dt>
+        <dd>{{ t.definition or '–' }}{% if t.remark %}<div class="small muted">{{ t.remark }}</div>{% endif %}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endfor %}
+  {% elif query.archiv %}
+    <p class="muted">Keine archivierten Begriffe.</p>
+  {% elif total == 0 %}
+    {% call ui.empty('glossary', 'Noch keine Begriffe') %}
+      <p>Trage Abkürzungen und Fachbegriffe ein, zum Beispiel „Staging: Testumgebung, die der Produktion möglichst ähnlich ist“ oder „SSO: Single Sign-On, eine Anmeldung für mehrere Systeme“.</p>
+      <p><a class="btn btn-primary" href="/glossar/neu">Ersten Begriff anlegen</a></p>
+    {% endcall %}
+  {% else %}
+    <p class="muted">Kein Begriff passt zur Auswahl.</p>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}
