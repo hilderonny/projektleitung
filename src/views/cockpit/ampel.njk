@@ -1,0 +1,73 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/">Startseite</a> › Ampel</div>
+    <h1>Ampel: {{ dim.label }}</h1>
+    <p>Berechnet aus deinen Daten, bei Bedarf mit Begründung von Hand überschrieben.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="grid grid-3">
+    <div>
+      <h3 class="card-sub">Aktuell im Dashboard</h3>
+      <p>{{ ui.ampel(dim.value) }} {% if dim.manual %}<span class="badge badge-info">{{ ui.icon('edit') }}<span>manuell überschrieben</span></span>{% endif %}</p>
+      <p class="small">Trend: {{ ui.trend(dim.trend) }}{% if dim.trend %} {{ dim.trend.label }}{% endif %}{% if baseline %} <span class="muted">(gegenüber {{ baseline.label }} vom {{ baseline.date | datum }})</span>{% endif %}</p>
+    </div>
+    <div>
+      <h3 class="card-sub">Berechnet</h3>
+      <p>{{ ui.ampel(dim.computed) }}</p>
+      <ul class="small">{% for r in dim.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h3 class="card-sub">Wo wird es berechnet?</h3>
+      <p class="small">
+        {% if dim.key == 'gesamt' %}Die schlechteste der fünf Dimensionen (nach Überschreibungen).
+        {% elif dim.key == 'termine' %}<a href="/meilensteine">Meilensteine</a> und <a href="/arbeitspakete">Arbeitspakete</a> mit überschrittenem Endtermin.
+        {% elif dim.key == 'budget' %}Genehmigte <a href="/aenderungen">Änderungen</a> gegen das Budget und die Aufwandsprognose der <a href="/arbeitspakete">Arbeitspakete</a>, jeweils mit der Toleranz aus dem <a href="/projekt">Projektauftrag</a>.
+        {% elif dim.key == 'umfang' %}<a href="/aenderungen">Änderungsanträge</a>, <a href="/abnahmen">Abnahmen</a> und <a href="/schnittstellen">Schnittstellen</a>.
+        {% elif dim.key == 'ressourcen' %}<a href="/aufgaben">Aufgaben</a>, blockierte oder unbesetzte <a href="/arbeitspakete">Arbeitspakete</a> und Personalrisiken im <a href="/raid">RAID-Log</a>.
+        {% else %}<a href="/lieferanten">Lieferanten und Lieferungen</a> sowie <a href="/raid?typ=dependency">Abhängigkeiten</a>.{% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>{% if dim.manual %}Überschreibung ändern oder aufheben{% else %}Ampel manuell überschreiben{% endif %}</h2>
+  {% if dim.manual %}
+  <div class="callout callout-warn">{{ ui.icon('info') }}<span>Seit {{ dim.overrideSince | datumzeit }} überschrieben. <strong>Begründung:</strong> {{ dim.overrideReason }}</span></div>
+  {% endif %}
+  {% if errors and (errors | length) %}<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen.</div>{% endif %}
+  <form method="post" action="/ampel/{{ dim.key }}/ueberschreiben" novalidate>
+    {{ ui.csrf() }}
+    <div class="form-grid">
+      {{ ui.field('ampel', 'Ampel', values, errors, type='select', options=ampelOptions, required=true, cls='col-4') }}
+      {{ ui.field('reason', 'Begründung', values, errors, type='textarea', rows=3, required=true, cls='col-12', hint='Pflichtfeld. Die Begründung erscheint im Dashboard, zum Beispiel: „Lieferant hat Aufholplan zugesagt, wir bleiben bei Gelb.“') }}
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% if dim.manual %}Überschreibung ersetzen{% else %}Überschreiben{% endif %}</button></div>
+  </form>
+  {% if dim.manual %}
+  <form method="post" action="/ampel/{{ dim.key }}/aufheben" class="lift-form">
+    {{ ui.csrf() }}
+    <div class="form-grid">{{ ui.field('note', 'Notiz zum Aufheben (optional)', {}, {}, cls='col-8') }}</div>
+    <div class="form-actions"><button class="btn" type="submit">{{ ui.icon('undo') }}<span>Überschreibung aufheben (berechneten Wert verwenden)</span></button></div>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Verlauf der Überschreibungen</h2>
+  {% if history.length %}
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Von</th><th scope="col">Bis</th><th scope="col">Ampel</th><th scope="col">Berechnet war</th><th scope="col">Begründung</th></tr></thead>
+    <tbody>{% for h in history %}
+    <tr><td class="nowrap">{{ h.created_at | datumzeit }}</td><td class="nowrap">{% if h.ended_at %}{{ h.ended_at | datumzeit }}{% else %}<span class="badge badge-info">{{ ui.icon('edit') }}<span>aktiv</span></span>{% endif %}</td>
+      <td>{{ ui.ampel(h.ampel) }}</td><td>{{ ui.ampel(h.computed_ampel) }}</td><td>{{ h.reason }}{% if h.end_note %}<div class="small muted">Beendet: {{ h.end_note }}</div>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Diese Ampel wurde noch nie überschrieben.</p>{% endif %}
+</div>
+{% endblock %}

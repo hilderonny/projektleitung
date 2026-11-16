@@ -1322,3 +1322,146 @@ progress {
 .hint-list {
   margin-bottom: var(--s3);
 }
+
+/* ===== M5: Cockpit ===== */
+.ampel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s3);
+}
+.ampel-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ampel-total {
+  grid-column: 1 / -1;
+  background: var(--surface-2);
+}
+.ampel-gruen {
+  border-left-color: var(--ok);
+}
+.ampel-gelb {
+  border-left-color: var(--warn);
+}
+.ampel-rot {
+  border-left-color: var(--danger);
+}
+.ampel-none {
+  border-left-color: var(--border-strong);
+}
+.ampel-tile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.ampel-name {
+  font-weight: 650;
+  color: var(--text);
+}
+.ampel-comment,
+.ampel-override {
+  margin: 0;
+}
+.ampel-override {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--text);
+}
+.trend {
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.trend-besser {
+  color: var(--ok);
+}
+.trend-schlechter {
+  color: var(--danger);
+}
+.trend-gleich {
+  color: var(--text-muted);
+}
+a.stat-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.stat-link:hover {
+  border-color: var(--accent);
+}
+.dash-grid .card-head h2 a {
+  color: inherit;
+}
+.dash-grid .card-head h2 a:hover {
+  color: var(--accent);
+}
+.row-escalate td {
+  background: var(--danger-bg);
+}
+.pflege-list li,
+.heads-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+}
+.heads-list .icon {
+  color: var(--warn);
+}
+.gap-group {
+  margin-top: var(--s5);
+}
+.gap-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 1.05rem;
+}
+.gap-list > li {
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.gap-list .hint-list {
+  margin-top: var(--s1);
+}
+.lift-form {
+  margin-top: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 1100px) {
+  .ampel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .ampel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .ampel-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ampel-tile {
+    padding: 8px;
+    break-inside: avoid;
+  }
+  .dash-grid,
+  .grid-4 {
+    gap: 8px;
+  }
+  .grid-2.dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -47,6 +47,9 @@
         if (field) field.focus();
       }
     }
+    if (action === 'print') {
+      window.print();
+    }
     if (action === 'dialog-close') {
       var d = t.closest('dialog');
       if (d) d.close();

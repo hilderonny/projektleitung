@@ -219,3 +219,14 @@
 {% macro check(name, value, label, checked) -%}
 <label class="check-line"><input type="checkbox" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}> {{ label }}</label>
 {%- endmacro %}
+
+{# Trend aus services/status.js ampelTrend: {key, symbol, label} oder none #}
+{% macro trend(t) -%}
+{%- if t -%}<span class="trend trend-{{ t.key }}"><span aria-hidden="true">{{ t.symbol }}</span><span class="visually-hidden">Trend: {{ t.label }}</span></span>
+{%- else -%}<span class="muted"><span aria-hidden="true">–</span><span class="visually-hidden">Trend: kein Vergleichsstand</span></span>{%- endif -%}
+{%- endmacro %}
+
+{# Zahl mit Vorzeichen (+1.200 / −300) #}
+{% macro signed(n, unit='') -%}
+{%- if n === none or n === null or n === '' -%}–{%- elif n > 0 -%}+{{ n | zahl }}{{ unit }}{%- elif n < 0 -%}−{{ (0 - n) | zahl }}{{ unit }}{%- else -%}0{{ unit }}{%- endif -%}
+{%- endmacro %}

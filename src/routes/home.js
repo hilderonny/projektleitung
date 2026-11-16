@@ -1,5 +1,6 @@
 const express = require('express');
 const projects = require('../services/projects');
+const cockpit = require('../services/cockpit');
 const { diffDays, todayIso } = require('../lib/format');
 
 const router = express.Router();
@@ -33,7 +34,14 @@ router.get('/', (req, res) => {
       href: '/projekt/bearbeiten',
     },
   ];
-  res.render('home', { title: 'Startseite', facts, steps });
+  const dash = cockpit.build(db, p, today, { backupDir: req.app.locals.config?.backupDir });
+  res.render('home', {
+    title: 'Startseite',
+    facts,
+    steps,
+    stepsOpen: steps.some((s) => !s.done),
+    dash,
+  });
 });
 
 router.get('/hilfe', (req, res) => res.render('hilfe', { title: 'Hilfe' }));
