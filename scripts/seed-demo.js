@@ -848,8 +848,9 @@ function seedDemo(db, { today = todayIso() } = {}) {
       direction: 'von IT-Betrieb',
       contact: 'Petra Wendt',
       responsible_id: S.wendt,
-      due_date: d(-4),
-      status: 'angefragt',
+      due_date: d(4),
+      promised_date: d(3),
+      status: 'zugesagt',
       last_reviewed: d(-4),
     });
     raidItem('d2', {
@@ -870,7 +871,8 @@ function seedDemo(db, { today = todayIso() } = {}) {
       contact: 'Support ERP',
       responsible_id: S.sommer,
       due_date: d(10),
-      status: 'offen',
+      promised_date: d(9),
+      status: 'zugesagt',
       last_reviewed: d(-3),
     });
     raid.convertToIssue(db, pid, R.r1, today); // Risiko eingetreten → Issue
@@ -1067,14 +1069,15 @@ function seedDemo(db, { today = todayIso() } = {}) {
       supplier_id: L.nordlicht,
       title: 'Client-Beta',
       due_date: d(14),
-      promised_date: d(28),
+      promised_date: d(13),
       status: 'bestellt',
       acceptance_criteria: 'Installierbar, Kernfunktionen laufen',
     });
     delivery('d13', {
       supplier_id: L.nordlicht,
       title: 'API-Dokumentation',
-      due_date: d(-5),
+      due_date: d(6),
+      promised_date: d(5),
       status: 'bestellt',
       acceptance_criteria: 'OpenAPI-Datei, Beispiele',
     });
@@ -1099,8 +1102,8 @@ function seedDemo(db, { today = todayIso() } = {}) {
         title: 'Zweites Netzteil des Datenbankservers defekt',
         reported_on: d(-12),
         fix_due: d(-3),
-        status: 'in Nachbesserung',
-        notes: 'Ersatz angekündigt.',
+        status: 'behoben',
+        notes: 'Ersatz wurde eingebaut, Abnahme der Reparatur steht aus.',
       }),
       today,
     );
