@@ -203,6 +203,17 @@ Object.assign(REGISTRY, {
   },
 });
 
+// M5: Statusberichte (gespeicherte Versionen)
+Object.assign(REGISTRY, {
+  status_report: {
+    table: 'status_reports',
+    label: 'Statusbericht',
+    url: (id) => `/statusberichte/${id}`,
+    title: ['title'],
+    text: ['summary', 'achieved', 'planned', 'other'],
+  },
+});
+
 const pickTitle = (spec, row, db) =>
   spec.titleFn ? spec.titleFn(row, db) : spec.title.map((c) => row[c]).find(Boolean) || '';
 
