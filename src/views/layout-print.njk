@@ -1,0 +1,21 @@
+{% import "macros/ui.njk" as ui with context %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} · {% endif %}Projektleitung</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="print-view">
+  <div class="print-bar no-print">
+    <a class="btn" href="{{ backUrl or '/' }}">← Zurück</a>
+    <button class="btn btn-primary" type="button" data-action="print">{{ ui.icon('printer') }}<span>Drucken</span></button>
+    <span class="small muted">Tipp: Im Druckdialog „Kopf- und Fußzeilen“ ausschalten und bei Bedarf „Hintergrundgrafiken“ einschalten.</span>
+  </div>
+  <main class="print-page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

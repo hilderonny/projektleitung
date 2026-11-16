@@ -296,6 +296,12 @@ function build(db, project, today, { backupDir = null } = {}) {
       open: openTasks.length,
     },
     reports: comm.dueReports(db, pid, today),
+    lastReport: db
+      .prepare(
+        `SELECT id, code, report_date, version FROM status_reports
+         WHERE project_id = ? AND archived_at IS NULL ORDER BY report_date DESC, id DESC LIMIT 1`,
+      )
+      .get(pid),
     protocolsToSend: meetings.viewCounts(db, pid, today)['zu-versenden'],
     contactsOverdue: stakeholders
       .listStakeholders(db, pid, today)

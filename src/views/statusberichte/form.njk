@@ -1,0 +1,82 @@
+{% extends "layout.njk" %}
+{% import "macros/ui.njk" as ui with context %}
+{% import "statusberichte/_sections.njk" as sec with context %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="breadcrumb"><a href="/statusberichte">Statusberichte</a> › {% if basis %}Neue Version{% else %}Neu{% endif %}</div>
+    <h1>{% if basis %}Neue Version von {{ basis.code }}{% else %}Statusbericht erzeugen{% endif %}</h1>
+    <p>Der Datenstand unten kommt aus deinen aktuellen Daten. Ergänze die Texte und speichere den Bericht als Version: Er wird dann eingefroren und nicht mehr umgeschrieben.</p>
+  </div>
+</div>
+
+{% call ui.help('Wie entsteht ein Statusbericht?') %}
+<p>Ein Statusbericht informiert Auftraggeber und Lenkungskreis in wenigen Minuten: <strong>Ampel auf einen Blick, Entscheidungsbedarf zuerst, dann Erreichtes und Ausblick</strong>. Alle Zahlen und Tabellen erzeugt das Cockpit aus den Daten; du ergänzt nur das, was nur du weißt: zwei Sätze Gesamteinschätzung, das Erreichte, den Ausblick.</p>
+<p>„Erreicht“ und „Geplant“ sind Vorschläge aus erledigten und anstehenden Aufgaben, Meilensteinen und Entscheidungen, streiche oder ergänze nach Belieben. Fehler im gespeicherten Bericht korrigierst du über „Neue Version“: Die alte Version bleibt als Nachweis erhalten.</p>
+{% endcall %}
+
+{% if errors and (errors | length) %}
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+{% endif %}
+
+<form method="post" action="/statusberichte/neu" novalidate>
+  {{ ui.csrf() }}
+  <input type="hidden" name="previous_id" value="{{ values.previous_id }}">
+  <div class="card">
+    <h2>Kopf</h2>
+    <div class="form-grid">
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('report_date', 'Berichtsdatum', values, errors, type='date', required=true, cls='col-4') }}
+      {{ ui.field('period_from', 'Berichtszeitraum von', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('period_to', 'bis', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('author', 'Verfasser', values, errors, cls='col-4') }}
+      {{ ui.field('recipients', 'Empfänger', values, errors, cls='col-12', hint='z. B. Auftraggeber, Lenkungskreis') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Auf einen Blick</h2>
+    {{ sec.ampel_table(snapshot, values, edit=true) }}
+    <div class="form-grid">
+      {{ ui.field('summary', 'Gesamteinschätzung in zwei Sätzen', values, errors, type='textarea', rows=3, cls='col-12') }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Entscheidungsbedarf <span class="small muted">(aus dem Entscheidungslog)</span></h2>
+    {{ sec.decisions(snapshot) }}
+  </div>
+
+  <div class="card">
+    <h2>3. und 4. Erreicht und geplant</h2>
+    <div class="form-grid">
+      {{ ui.field('achieved', 'Erreicht im Berichtszeitraum', values, errors, type='textarea', rows=7, cls='col-6', hint='Vorschlag aus erledigten Aufgaben, abgenommenen Meilensteinen und Entscheidungen. Ein Punkt pro Zeile.') }}
+      {{ ui.field('planned', 'Geplant für den nächsten Zeitraum', values, errors, type='textarea', rows=7, cls='col-6', hint='Vorschlag aus Meilensteinen und Aufgaben der nächsten 14 Tage.') }}
+    </div>
+  </div>
+
+  <div class="card"><h2>5. Meilensteine</h2>{{ sec.milestones(snapshot) }}</div>
+  <div class="card"><h2>6. Risiken und Issues</h2>{{ sec.risks(snapshot) }}</div>
+  <div class="card"><h2>7. Budget und Aufwand</h2>{{ sec.budget(snapshot) }}</div>
+  <div class="card"><h2>8. Änderungen seit dem letzten Bericht</h2>{{ sec.changes(snapshot) }}</div>
+
+  <div class="card">
+    <h2>9. Sonstiges und Versand</h2>
+    <div class="form-grid">
+      {{ ui.field('other', 'Sonstiges', values, errors, type='textarea', rows=4, cls='col-12') }}
+      {{ ui.field('comm_report_id', 'Bericht im Kommunikationsplan', values, errors, type='select', options=commOptions, cls='col-6', hint='Optional: verknüpft den Statusbericht mit dem Eintrag im Berichtswesen.') }}
+      <div class="field col-6">
+        <span class="field-label">Versand</span>
+        {{ ui.check('mark_sent', '1', 'Im Kommunikationsplan als heute versendet vermerken', values.mark_sent == '1') }}
+        <div class="hint">Setzt „zuletzt versendet“ des gewählten Berichts auf heute. Die App versendet selbst nichts.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Als Version speichern</button>
+    <a class="btn" href="/statusberichte">Abbrechen</a>
+  </div>
+  <p class="small muted">Der Datenstand wird beim Speichern neu aus den aktuellen Daten erzeugt und eingefroren.</p>
+</form>
+{% endblock %}

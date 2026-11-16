@@ -224,7 +224,7 @@
         {% else %}{{ ui.badge('ok', 'check-circle', 'Protokolle versendet') }} <a href="/besprechungen">Besprechungen</a>{% endif %}</li>
       <li>{% if dash.contactsOverdue %}{{ ui.badge('warn', 'alert', dash.contactsOverdue ~ (' Stakeholder ohne Kontakt' if dash.contactsOverdue == 1 else ' Stakeholder ohne Kontakt')) }} <a href="/stakeholder?contact=1">ansehen</a>
         {% else %}{{ ui.badge('ok', 'check-circle', 'Kontaktpflege im Plan') }} <a href="/stakeholder">Stakeholder</a>{% endif %}</li>
-      <li>{{ ui.badge('info', 'file', 'Statusbericht') }} <a href="/statusberichte">gespeicherte Berichte</a> · <a href="/statusberichte/neu">neuen Bericht erzeugen</a></li>
+      <li>{{ ui.badge('info', 'file', 'Statusbericht') }} {% if dash.lastReport %}zuletzt <a href="/statusberichte/{{ dash.lastReport.id }}">{{ dash.lastReport.code }}</a> vom {{ dash.lastReport.report_date | datum }} · {% endif %}<a href="/statusberichte">alle Berichte</a> · <a href="/statusberichte/neu">neuen Bericht erzeugen</a></li>
     </ul>
   </section>
 </div>

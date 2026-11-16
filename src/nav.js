@@ -46,6 +46,7 @@ const groups = [
     items: [
       { label: 'Besprechungen', href: '/besprechungen', icon: 'message', ready: true },
       { label: 'Projekttagebuch', href: '/tagebuch', icon: 'book', ready: true },
+      { label: 'Statusberichte', href: '/statusberichte', icon: 'file', ready: true },
       { label: 'Abnahmen', href: '/abnahmen', icon: 'stamp', ready: true },
       { label: 'Lessons Learned', href: '/lessons', icon: 'bulb', ready: true },
       {
@@ -65,6 +66,7 @@ const quickCreate = [
   { label: 'Aufgabe', href: '/aufgaben/neu' },
   { label: 'Besprechungsprotokoll', href: '/besprechungen/neu' },
   { label: 'Tagebucheintrag', href: '/tagebuch/neu' },
+  { label: 'Statusbericht', href: '/statusberichte/neu' },
   { label: 'Abnahme', href: '/abnahmen/neu' },
   { label: 'Lessons Learned', href: '/lessons/neu' },
   { label: 'Retro', href: '/lessons/neu?art=retro' },
