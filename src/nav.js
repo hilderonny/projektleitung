@@ -4,6 +4,7 @@ const groups = [
     title: 'Überblick',
     items: [
       { label: 'Startseite', href: '/', icon: 'home', ready: true, exact: true },
+      { label: 'Zeitleiste', href: '/zeitleiste', icon: 'calendar', ready: true },
       { label: 'Lücken & Hinweise', href: '/luecken', icon: 'alert', ready: true },
       { label: 'Wochenreview', href: '/review', icon: 'clipboard', ready: true },
       { label: 'Einarbeitung', href: '/einarbeitung', icon: 'key', ready: true },

@@ -1691,3 +1691,94 @@ mark {
   justify-content: center;
   flex-wrap: wrap;
 }
+
+/* Zeitleiste (M6) */
+.timeline-filter fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--s3);
+}
+.timeline-filter legend {
+  font-weight: 600;
+  margin-bottom: var(--s2);
+  padding: 0;
+}
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+.tl-grid th,
+.tl-grid td {
+  white-space: nowrap;
+  text-align: center;
+}
+.tl-grid th[scope='row'] {
+  text-align: left;
+  white-space: normal;
+  min-width: 14rem;
+}
+.tl-grid .is-today {
+  background: var(--accent-soft);
+}
+.tl-mark {
+  font-weight: 700;
+}
+.tl-mark-ist {
+  color: var(--ok);
+}
+.tl-mark-prognose {
+  color: var(--warn);
+}
+.tl-month h3 {
+  margin: var(--s4) 0 var(--s2);
+  font-size: 1.05rem;
+}
+.tl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--border);
+}
+.tl-item,
+.tl-today {
+  display: grid;
+  grid-template-columns: 8.5rem 11rem 1fr;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+.tl-past {
+  opacity: 0.85;
+}
+.tl-date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tl-type {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--text-muted);
+}
+.tl-today {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  font-weight: 600;
+}
+.tl-today-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  grid-column: 2 / 4;
+}
+@media (max-width: 720px) {
+  .tl-item,
+  .tl-today {
+    grid-template-columns: 1fr;
+    gap: var(--s1);
+  }
+  .tl-today-label {
+    grid-column: auto;
+  }
+}

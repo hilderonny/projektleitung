@@ -82,6 +82,7 @@ function createApp({ db, config, logger }) {
   app.use(require('./routes/home'));
   app.use(require('./routes/cockpit'));
   app.use(require('./routes/search'));
+  app.use(require('./routes/timeline'));
   app.use(require('./routes/statusreports'));
   app.use(require('./routes/review'));
   app.use(require('./routes/handover'));
