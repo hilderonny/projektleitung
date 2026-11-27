@@ -1,5 +1,7 @@
 # Architektur
 
+Aufbau: **Fortschritt** → **Module im Überblick** (was kann die Anwendung heute, je Objekttyp) → **Übergreifende Mechanismen** → Technik (Verzeichnisse, Schichten, Datenhaltung, Datenmodell) → **Anhang** mit Routen und Entscheidungen je Meilenstein (das *Warum*). Bei Änderungen an Feldern, Beziehungen oder Regeln eines Moduls die Übersicht mitpflegen.
+
 ## Fortschritt
 | M | Status |
 |---|---|
@@ -10,6 +12,65 @@
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
 | M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
+
+## Module im Überblick
+Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (FK), sonst Freitext. Felder `id`, `project_id`, `created_at`, `updated_at`, `archived_at` sind weggelassen. Bedienung aus Anwendersicht: `docs/benutzerhandbuch.md`.
+
+### Planung
+| Modul (Route) · Tabelle · ID | Inhalt / wichtige Felder | Beziehungen | Regeln und Grenzen |
+|---|---|---|---|
+| Projektauftrag (`/projekt`) · `projects` · keine ID | Name, Auftraggeber, PL, Vertretung, Zeitraum, Budget gesamt/extern, interner Aufwand (PT), Freigabe (Datum, durch), Hintergrund, Hauptziel, Scope in/out, Toleranzen (Tage, Budget-%), Dokumentversion; dazu `project_criteria` (Erfolgskriterien: Kriterium, Messgröße, Zielwert, Methode), `project_constraints` (Rahmenbedingungen je Bereich), `project_versions` (Versionshistorie) | eine Zeile je Projekt-DB (`id` = 1) | Keine Detailseite in der REGISTRY, also keine Verknüpfungen. Änderung von Name/Auftraggeber/PL/Zeitraum/Archiv → `req.projects.refresh(uid)` |
+| Stakeholder (`/stakeholder`, `/matrix`, `/erwartungen`) · `stakeholders` · `S-01` | Name, Funktion/Bereich, Rolle, Telefon, E-Mail, Einfluss und Interesse (H/M/N), Haltung (+/0/−), Erwartung, Befürchtung, Strategie, Kontaktverantwortlicher (Text), Kontaktrhythmus (Tage), letzter/nächster Kontakt, Kontaktnotiz; Kontaktprotokoll `stakeholder_contacts`, Erwartungen `expectations` (offen/in Klärung/erfüllt/abgelehnt) | Wird als Stakeholder-Feld genutzt von: Aufgaben, RAID, Entscheidungen (Entscheider), Änderungen (Entscheider), Meilensteinen (verantwortlich, Abnahme durch), Lieferanten (intern verantwortlich), Schnittstellen, Berichten (Absender), Abnahme-Mängeln, Besprechungsteilnehmern, RACI-Spalten, Kommunikation je Stakeholder (`comm_stakeholder`) | Detailseite hat eigenen Änderungsverlauf, aber **kein „Verknüpft mit / Erwähnt in“** (Verknüpfungen nur von der Gegenseite sichtbar). Kein Feld für Firma/Organisation (→ Funktion/Bereich). Kontaktrhythmus erzeugt Fälligkeiten im Cockpit |
+| Arbeitspakete (`/arbeitspakete`) · `work_packages` · `AP-1`, `AP-2.1` | Titel, Start/Ende, Aufwand Plan/Ist/Rest, Status (offen, in Arbeit, blockiert, in Abnahme, erledigt, abgebrochen), Fortschritt %, Ziel, Eingangsvoraussetzungen, offene Punkte, Risiken, Ampel-Überschreibung mit Begründung; Checkliste `wp_checklist` (Lieferobjekte und Abnahmekriterien), Abhängigkeiten `wp_dependencies` | Baum über `parent_id`; R/A nur aus der RACI-Matrix; Meilensteine über `links` | Code hierarchisch, bleibt beim Umhängen stabil. Elternpakete summieren Aufwand/Fortschritt aus den Blättern (`wptree.rollup`) |
+| RACI-Matrix (`/raci`) · `raci_columns`, `raci_cells` · keine ID | Zeilen = Arbeitspakete, Spalten = Stakeholder oder freie Rolle, Werte R, A, A/R, C, I | Arbeitspaket × Spalte | Prüfung je Zeile in `services/raci.js`: genau ein A, mindestens ein R |
+| Meilensteine (`/meilensteine`, `/historie`) · `milestones` · `M-01` | Titel, Plan- und Prognosetermin, Status (offen, in Arbeit, in Abnahme, abgenommen, abgebrochen), verantwortlich, Abnahme durch, Abnahmekriterien, Notizen, Ampel-Überschreibung; Terminhistorie `milestone_history` (jede Verschiebung mit Begründung, genehmigt durch) | Arbeitspakete (Voraussetzungen) über `links`; Abnahmen, Retros | Status „abgenommen“ usw. setzt die Abnahme über `status.milestoneStatusFor` + `milestones.setStatus` |
+
+### Steuerung
+| Modul (Route) · Tabelle · ID | Inhalt / wichtige Felder | Beziehungen | Regeln und Grenzen |
+|---|---|---|---|
+| Aufgaben (`/aufgaben`, Sichten heute/14 Tage/blockiert/verantwortlich) · `tasks` · `T-001` | Titel, Ergebnis, verantwortlich, Frist, Status (wie Arbeitspakete), Notizen | „… dazu anlegen“ (`?von=typ:id`) mit Rückverweis; aus Protokollen | Überfälligkeit in `status.js` |
+| RAID-Log (`/raid?typ=…`) · `raid_items` · `R-001`, `A-001`, `I-001`, `D-001` | Eine Tabelle für Risiko/Annahme/Issue/Abhängigkeit (`type`): Titel, Notizen, Kategorie, Wahrscheinlichkeit und Auswirkung (1–4), Maßnahme, verantwortlich, Frist, Zusagedatum, Status je Typ, zuletzt geprüft, Grundlage, Folge, Priorität, Eskalation, Richtung, Kontakt (Text), Ergebnis, Ampel-Überschreibung | Risiko → Issue umwandeln (`origin_id` + Link) | Risikowert und Prüfwarnung in `status.js`; erlaubte Status je Typ prüft der Service |
+| Entscheidungen (`/entscheidungen`) · `decisions` · `E-001` | Titel, Kontext, Optionen, Empfehlung, Entscheider, Frist, Folge bei Verzug, Status (vorgeschlagen, beschlossen, verworfen, überholt), Datum, Entscheidung, Begründung, verworfene Optionen, Beteiligte, Quelle, Auswirkung | `superseded_by_id` (ersetzt durch) | — |
+| Änderungen (`/aenderungen`) · `change_requests` · `CR-001` | Titel, Beschreibung, Grund, Antragsteller (Text), Priorität, gewünscht bis, Aufwand intern/extern (PT), Kosten, Terminverschiebung (Tage), Qualität, neue Risiken, Angehörte, Optionen, Entscheider, Status (beantragt, bewertet, genehmigt, abgelehnt, zurückgestellt, umgesetzt), Entscheidungsgrund, Auflagen, umgesetzt am | genehmigter CR schaltet eingefrorene Schnittstellen frei | Summen; Toleranzprüfung (`status.changeTolerance`) und Hinweis bei lange unbewerteten Anträgen |
+| Lieferanten (`/lieferanten`) · `suppliers` · `L-01` | Firma, Leistung, Vertrag/Bestellung, Volumen, Laufzeit, **ein** Ansprechpartner (Name + Kontakt, Text), intern verantwortlich (Stakeholder), Eskalationskontakt (Text), Jour-fixe-Rhythmus, Kanal, Notizen zur Zusammenarbeit; Checkliste `supplier_checklist` (Vorlage aus dem Handbuch) | Lieferungen; Personen beim Lieferanten als Stakeholder anlegen und per „Verknüpft mit“ (`S-…`) zuordnen | Ampel = schlechteste Ampel der Lieferungen (Dimension „Zulieferer“). Hinweise bei fehlendem Ansprechpartner usw. |
+| Lieferungen (`/lieferungen`) · `deliveries` · `L-01.1` | Titel, Fälligkeit, Zusage, zuletzt nachgefragt, Status (bestellt, in Arbeit, geliefert, in Prüfung, abgenommen, verspätet, Mangel), Abnahmekriterien, Notizen, Ampel-Überschreibung | gehört fest zu einem Lieferanten (Code hängt an ihm) | Nachfrage-Fenster in `status.js` |
+| Mängel (`/maengel`) · `defects` · `MG-001` | Titel, gemeldet am, Nachbesserung bis, Status (offen, in Nachbesserung, behoben), Notizen | gehört fest zu einer Lieferung | — |
+| Schnittstellen (`/schnittstellen`) · `interfaces` · `IF-01` | Name, Art, Anbieter, Konsument, Spezifikation (Link, Version, Status Entwurf/abgestimmt/eingefroren), Umsetzung (offen … getestet), testbar ab, verantwortlich, Zweck, Protokoll, Authentifizierung, Last, Fehlerverhalten, Testumgebung, Sicherheit, Datenschutz, Ansprechpartner (Text), Änderungsprozess, abgestimmt am/durch | Fragen | Eingefrorene Spezifikation nur mit genehmigter CR-ID änderbar |
+| Schnittstellenfragen (`/fragen`) · `interface_questions` · `Q-001` | Frage, Adressat (Text), Frist, Status (offen, beantwortet), Antwort | optional einer Schnittstelle zugeordnet | — |
+
+### Verlauf
+| Modul (Route) · Tabelle · ID | Inhalt / wichtige Felder | Beziehungen | Regeln und Grenzen |
+|---|---|---|---|
+| Besprechungen (`/besprechungen`) · `meetings` · `BP-001` | Titel, Datum, Uhrzeit, Ort, Leitung, Protokoll, Teilnehmer (Stakeholder über `meeting_attendees`, entschuldigt-Flag, plus Freitext), Verteiler, nächster Termin, Agenda, Ergebnisse, offene Punkte, Status (Entwurf, versendet, genehmigt), versendet am | Regeltermin (`event_id`); erzeugt Aufgaben/Entscheidungen/RAID | Übernahme nur über `meetings.createFromProtocol` (eine Transaktion, alles oder nichts); Protokollfrist in `status.js` |
+| Projekttagebuch (`/tagebuch`) · `diary_entries` · `TB-001` | Art Tag/Woche, Datum, Text; beim Wochenrückblick Ampel, Erreicht, Verfehlt, neue Risiken, Entscheidungen, nächste Woche, Stimmung; Ergänzungen/Korrekturen `diary_additions` | IDs im Text werden als Verweise erkannt | **Kein Bearbeiten**, nur ergänzen; Archivieren mit Begründung. Fehlende Wochenrückblicke: `status.missingWeekReviews` (laufende Woche ab Freitag fällig) |
+| Statusberichte (`/statusberichte`) · `status_reports` · `SB-001` | Titel, Datum, Zeitraum, Version, Autor, Empfänger, Zusammenfassung, Erreicht, Geplant, Sonstiges, Kommentare, eingefrorener Datenstand (`snapshot`), versendet am | `previous_id` (Vorversion), Bericht des Kommunikationsplans | Unveränderlich (DB-Trigger); Korrektur = neue Version; Druckansicht |
+| Abnahmen (`/abnahmen`) · `acceptances` · `AB-001` | Meilenstein, Datum, Auftragnehmer, Abnehmer, Teilnehmer, Grundlage, Ergebnis (offen, abgenommen, mit Mängeln, nicht abgenommen), Vorbehalt bis, Ablehnungsgrund, neuer Termin, Notizen; Positionen `acceptance_items` (Kriterien mit Ergebnis/Nachweis, Mängel mit Schwere, Frist, verantwortlich, behoben) | gehört fest zu einem Meilenstein | Ergebnis setzt den Meilensteinstatus |
+| Lessons Learned (`/lessons`) · `lessons` · `LL-001` | Art Lesson/Retro, Datum, Meilenstein, Kategorie, Titel, Was geschah, gut, schlecht, Ursache, gelernt, Empfehlung, nächste Schritte, Bereiche | optional Meilenstein | — |
+| Kommunikationsplan (`/kommunikation/termine`, `/berichte`, `/stakeholder`) · `comm_events` `RT-01`, `comm_reports` `BR-01`, `comm_stakeholder` | Regeltermine (Rhythmus, Dauer, Teilnehmer, Zweck, Leitung, Protokoll, Ablage); Berichte (Empfänger, Rhythmus/Abstand in Tagen, Format, Absender, Vorlage, zuletzt versendet); je Stakeholder Informationsbedarf, Kanal, Rhythmus, verantwortlich | Besprechungen am Regeltermin; Statusberichte am Bericht | Fälligkeit `status.reportDue` |
+| Glossar (`/glossar`) · `glossary` · `G-001` | Begriff, Definition, Bemerkung | — | — |
+
+### Überblick und Cockpit
+| Modul (Route) · Tabelle | Inhalt | Regeln und Grenzen |
+|---|---|---|
+| Dashboard (`/`, `/ampel/:dim`) · `status_overrides` | Projektampel mit Trend, Dimensionen Termine, Budget, Umfang, Ressourcen, Zulieferer, Gesamt; Überschreibung je Dimension mit Pflichtbegründung | Regeln in `status.js`, Signale aus `services/cockpit.js`; aufgehobene Überschreibungen bleiben als Verlauf |
+| Lücken & Hinweise (`/luecken`) | Sammelt die `hints` aller Module (`services/gaps.js`) plus veraltete RAID-Prüfung, Nachfragen, fehlende Wochenrückblicke, fällige Berichte, Review/Backup | Keine eigene Fachlogik |
+| Wochenreview (`/review`) · `review_runs` | Checkliste je Durchlauf, Ampel-Snapshot, Tagebuch-Entwurf | Ein offener Durchlauf je Projekt |
+| Einarbeitung (`/einarbeitung`) · `handover`, `access_notes` | Übersicht aus den Modulen, Übergabeprotokoll (Vertretung), Fundorte von Zugängen | **Keine Passwörter**, `lib/secrets.js` warnt |
+| Heads-up (`/heads-up`) · `heads_up` | Notizen fürs Dashboard, optional mit Ablaufdatum, erledigbar | — |
+| Zeitleiste (`/zeitleiste`), Suche (`/suche`), Hilfe (`/hilfe`, `/hilfe/handbuch`) | Meilensteine × Monate plus Ereignisse; FTS5-Volltextsuche; Benutzerhandbuch | Siehe M6-Entscheidungen |
+| Projekte (`/projekte`) · Registry `project_registry` in `app.db` | Projekte anlegen, wechseln, archivieren | Eine DB je Projekt, siehe „Datenhaltung“ |
+
+## Übergreifende Mechanismen
+| Mechanismus | Wo | Kurz |
+|---|---|---|
+| Fachliche IDs | `services/ids.js` | `PRÄFIX-NNN` mit fester Stellenzahl je Präfix (`S`, `L`, `IF`, `M`, `RT`, `BR` zweistellig, sonst dreistellig); Zähler in `id_counters`, nie zurückgesetzt. Sonderfälle: `AP-2.1` (Zähler je Elternpaket), `L-01.1` (Zähler je Lieferant) |
+| Verknüpft mit / Erwähnt in | `services/references.js` (REGISTRY), Tabelle `links`, `partials/_refs.njk` | Verknüpfen per Eingabe einer fachlichen ID auf der Detailseite (`POST /verknuepfungen`). „Verknüpft mit“ = ausgehende Links; „Erwähnt in“ = eingehende Links + IDs im Freitext (Spalten `text` der REGISTRY, Wortgrenze). Seiten ohne `_refs.njk`: Projektauftrag, Stakeholder, Review |
+| Änderungsverlauf | `services/history.js`, Tabelle `change_log` | Feld alt → neu je Objekt, `partials/_history.njk` |
+| Register-Module | `services/register.js` + `routes/crud.js` (`mountRegister`) | Liste, Neu, Detail, Bearbeiten, Status (htmx), Archiv; Module liefern Schema, Anreicherung (Ampel, `hints`), Views |
+| Archiv | Spalte `archived_at` | Soft-Delete; archivierte Objekte in der Archivansicht der Listen (z. B. `?archiv=1`), wiederherstellbar |
+| Ampeln, Fristen, Überfälligkeit | `services/status.js` | Rein, „heute“ wird als Parameter übergeben. Die **Routen** ermitteln „heute“ per `todayIso()` (Echtzeit); Routentests mit festem Datum daher über `t.mock.timers.enable({ apis: ['Date'], now })` |
+| Suche | Migration `008_search.sql`, `services/search.js` | FTS5-Index per Trigger je REGISTRY-Tabelle |
+| Neuer Objekttyp | — | REGISTRY, `nav.js`, Suche (Migration mit Triggern), `_refs.njk` + `_history.njk` einbinden, diese Übersicht ergänzen |
 
 ## Verzeichnisstruktur
 ```
@@ -97,10 +158,16 @@ erDiagram
 | „Heute“ wird in Services injiziert | Deterministische Tests der Fristenlogik |
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
 
-## Routen (M7)
+## Teststrategie
+`node:test` + `supertest` gegen `createApp` mit einem Manager im Speichermodus (`createClient`, `appForDb`; Migrationen laufen real, je Projekt eine In-Memory-DB). `test/manager.test.js` und `test/portability.test.js` prüfen Registry, Scan, `SCHEMA_NEWER` und das Kopieren des Datenordners auf echten Dateien. Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
+
+## Anhang: Routen und Entscheidungen je Meilenstein
+Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuellen Stand je Modul zeigt „Module im Überblick“.
+
+### Routen (M7)
 `/projekte` (Liste mit Registry-Daten, Fehlerzeile „Nicht lesbar“) · `/projekte/neu` · `POST /projekte` · `POST /projekte/:uid/wechseln|archivieren|wiederherstellen` (`:uid` = 16 Hexzeichen, sonst 404). Cookie `pid` enthält die UID.
 
-## M7-Entscheidungen
+### M7-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | Eine Datenbank je Projekt (`data/projects/<uid>/project.db`), `data/app.db` nur als Registry | Backup, Weitergabe, Löschen und Fehlerfolgen je Projekt; physische Trennung statt nur `project_id` |
@@ -115,10 +182,10 @@ erDiagram
 | Demo ist ein normales Projekt (`meta.demo = 1`), `--force` ersetzt nur dieses | Kein eigener Datenordner, keine Umgebungsvariable zum Umschalten |
 | Keine projektübergreifenden Funktionen (Suche, Portfolio) | Bewusst nicht gewünscht; die Registry cached deshalb keine Ampeln |
 
-## Routen (M6)
+### Routen (M6)
 `/suche` (`?q`, `?typ`, `?archiv=1`) · `/zeitleiste` (`?typ` mehrfach, `?von`, `?bis`) · `/hilfe` (Einstieg) und `/hilfe/handbuch` (Benutzerhandbuch, aus `docs/benutzerhandbuch.md` gerendert) · Fehlerseiten 404/403/400/413/500. `npm run seed:demo` legt das Demo-Projekt als normales Projekt im Datenordner an (`--force` ersetzt nur das vorhandene Demo-Projekt).
 
-## M6-Entscheidungen
+### M6-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | **Suchindex per Trigger** (`008_search.sql`: eine virtuelle FTS5-Tabelle `search_index` mit `project_id`, `type`, `ref_id`, `archived`, `code`, `title`, `body`; je Objekttabelle drei Trigger; einmalige Befüllung in der Migration) statt Hook in `register.js` | Nicht alle Schreibwege laufen über `register.js` (Protokollübernahme, Seed, Statusänderungen); der Index kann nicht am Datenstand vorbeigehen. Die Migration wurde aus der REGISTRY erzeugt; ein Test stellt sicher, dass jede REGISTRY-Tabelle Trigger hat |
@@ -129,10 +196,10 @@ erDiagram
 | `middleware/errors.js`: eine Stelle für alle Fehlerseiten; htmx-Fehler als Fragment (`HX-Retarget: #htmx-error`) | Kein doppelter Code in `app.js`; kein Stacktrace im Browser, Fehler-ID verbindet Seite und Protokoll |
 | Benutzerhandbuch als Markdown-Datei in `docs/`, zur Laufzeit mit `lib/markdown.js` gerendert (mtime-Cache) | Ein Stand für Datei und Anwendung, keine neue Abhängigkeit; der Renderer escaped zuerst und erlaubt nur sichere Links |
 
-## Routen (M5)
+### Routen (M5)
 `/` Dashboard (Projektampel mit Trend, Karten, Heads-up, Sicherungshinweis) · `/ampel/:dim` (gesamt, termine, budget, umfang, ressourcen, zulieferer) mit `POST …/ueberschreiben|aufheben` · `/luecken` (`?modul`, `?q`) · `/statusberichte` (`?q`, `?ampel`, `?aktuell=1`, `?archiv=1`, Sortierung), `/statusberichte/neu` (`?basis=ID` = neue Version), `/statusberichte/:id`, `/:id/druck`, `POST /:id/archivieren|wiederherstellen` (kein Bearbeiten) · `/review`, `POST /review/start`, `POST /review/:id/punkt|abschliessen`, `GET /review/:id`; der Abschluss leitet auf `/tagebuch/neu?art=woche&review=ID` · `/einarbeitung` mit `/einarbeitung/uebergabe/neu|:id/bearbeiten|archivieren|wiederherstellen` und `/einarbeitung/zugaenge/…` · `/heads-up` (`?ansicht`, `POST /:id/erledigt|bearbeiten|archivieren|wiederherstellen`). `npm run backup` sichert nach `BACKUP_DIR`.
 
-## M5-Entscheidungen
+### M5-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | Eine Migration `007_cockpit.sql` mit allen sechs Tabellen. `status_overrides` nutzt `ended_at` statt `archived_at` (aufgehobene bleiben als Verlauf, je Dimension höchstens eine aktive per Partial-Unique-Index). `status_reports.snapshot` (JSON) friert den Datenstand ein, ein Datenbank-Trigger verbietet jede Änderung außer `archived_at` | Gespeicherte Berichte sind unveränderlich, auch gegen Programmierfehler abgesichert |
@@ -145,10 +212,10 @@ erDiagram
 | Backup per `VACUUM INTO` (`services/backup.js`, `scripts/backup.js`); das Dashboard liest das Datum aus dem Dateinamen in `BACKUP_DIR` | Konsistent auch bei laufender App |
 | `services/reviewlog.js` (nur `lastCompletedOn`) trennt Cockpit/Lücken vom Review-Service | Vermeidet zyklische Abhängigkeit |
 
-## Routen (M4)
+### Routen (M4)
 `/besprechungen` (Sicht `?sicht=zu-versenden`, Filter Status/Regeltermin) · `/besprechungen/neu|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `GET|POST /besprechungen/:id/uebernehmen` (Protokoll → Aufgaben, Entscheidungen, RAID) · `/tagebuch` (`?art=tag|woche`, `?q`) · `/tagebuch/neu|:id` · `POST /tagebuch/:id/ergaenzen|archivieren|wiederherstellen` (kein Bearbeiten, kein Löschen) · `/abnahmen` (Filter Ergebnis/Meilenstein, `?gruppe=meilenstein`) · `/abnahmen/neu?meilenstein=ID|:id|:id/bearbeiten|status|archivieren|wiederherstellen` · `POST /abnahmen/:id/pruefung|kriterien|maengel`, `…/maengel/:iid/behoben`, `…/positionen/:iid/entfernen` · `/lessons` (`?art=lesson|retro`, `?gruppe=meilenstein`) mit den Register-Routen · `/kommunikation` → `/kommunikation/termine` (Regeltermine) · `/kommunikation/berichte` (+ `POST …/:id/versendet`) · `/kommunikation/stakeholder` (+ `GET|POST …/:sid`) · `/glossar` (`?q`, `?buchstabe`). Alle Register-Module haben zusätzlich `/neu`, `/:id`, `/:id/bearbeiten`, `/:id/archivieren`, `/:id/wiederherstellen`.
 
-## M4-Entscheidungen
+### M4-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | `better-sqlite3` ersetzt durch das in Node enthaltene `node:sqlite`; die Hülle in `src/db/index.js` liefert `transaction()` (verschachtelt über Savepoints), `pragma()`, Array-/Named-Parameter und einfache Zeilenobjekte | Keine native Zusatzbibliothek, Services und Tests blieben unverändert; FTS5 ist enthalten (M6) |
@@ -161,10 +228,10 @@ erDiagram
 | Kommunikationsplan: drei Ansichten mit je eigenem Router (`mountRegister` braucht pro Router ein `router.param('id')`) | Wiederverwendung des Register-Musters für Regeltermine und Berichte; Stakeholder-Kommunikation ist eine Zeile je Stakeholder (`comm_stakeholder`), Änderungen stehen im Verlauf des Stakeholders |
 | Glossar und Lessons ohne Sonderstrukturen (normale Tabellen, Suche als einfache Textsuche über `matchesText`) | Die globale FTS5-Suche (M6) kann sie ohne Umbau aufnehmen |
 
-## Routen (M3)
+### Routen (M3)
 `/aufgaben` (Sichten per `?sicht=heute|14tage|blockiert|verantwortlich`) · `/raid?typ=risk|assumption|issue|dependency` (`POST /raid/:id/geprueft`, `/raid/:id/umwandeln`) · `/entscheidungen?ansicht=offen|getroffen|ersetzt|alle` · `/aenderungen` (mit Summen) · `/lieferanten` (+ `/lieferanten/checkliste/:iid/umschalten`) · `/lieferungen` (`POST …/:id/nachgefragt`) · `/maengel` · `/schnittstellen` (`POST …/:id/spezifikation`) · `/fragen` · `POST /verknuepfungen`, `/verknuepfungen/:id/entfernen`. Jedes Register-Modul hat zusätzlich `/neu`, `/:id`, `/:id/bearbeiten`, `/:id/status`, `/:id/archivieren`, `/:id/wiederherstellen`. Filter, Sortierung (`sort`, `dir`) und Sicht stehen in der URL.
 
-## M3-Entscheidungen
+### M3-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | `services/register.js` (Lesen, Anlegen, Teiländerung mit Verlauf, Archiv) und `routes/crud.js` (Liste, Neu, Detail, Bearbeiten, Status, Archiv) tragen alle Register-Module; Module liefern nur Schema, Anreicherung (Ampel, Hinweise) und Views | Sieben neue Module ohne Copy-and-paste, einheitliches Verhalten (Verlauf, Soft-Delete, htmx-Neurendern) |
@@ -176,10 +243,10 @@ erDiagram
 | Lieferanten-Ampel = schlechteste Ampel seiner Lieferungen (`deliveryStats`) | Vorbereitung für die Dimension „Zulieferer“ im Dashboard (M5) |
 | „… dazu anlegen“ (`?von=typ:id`) legt Aufgaben und Entscheidungen mit Rückverweis an | Vorbereitung für Protokoll → Aufgaben/Entscheidungen (M4) |
 
-## Routen (M2)
+### Routen (M2)
 `/stakeholder` (Register, Filter/Sortierung in der URL) · `/stakeholder/matrix` · `/stakeholder/erwartungen` · `/stakeholder/neu|:id|:id/bearbeiten|archivieren|wiederherstellen|kontakt|erwartungen` · `/arbeitspakete` (Baum, htmx-Statuswechsel) · `/arbeitspakete/neu|:id|:id/bearbeiten|status|checkliste|abhaengigkeiten|archivieren|wiederherstellen` · `/raci` (Zelle `POST /raci/zelle/:wp/:col`, Spalten) · `/meilensteine` · `/meilensteine/historie` · `/meilensteine/neu|:id|:id/bearbeiten|status|arbeitspakete`.
 
-## M2-Entscheidungen
+### M2-Entscheidungen
 | Entscheidung | Begründung |
 |---|---|
 | Verantwortlicher (A) und Ausführende (R) eines Arbeitspakets kommen ausschließlich aus der RACI-Matrix | Eine Quelle der Wahrheit, keine Synchronisation |
@@ -190,8 +257,5 @@ erDiagram
 | Inline-Statuswechsel rendert per htmx die ganze Liste neu (Filter aus `HX-Current-URL`), Detailseiten laden per `HX-Refresh` neu | Abgeleitete Werte (Ampel, Summen) bleiben konsistent |
 | Prüf-/Ampellogik in `services/status.js` (rein, `today` injiziert), RACI-Prüfung in `services/raci.js` | Testbar, zentral |
 
-## Routen (M1)
+### Routen (M1)
 `GET /` Startseite/Dashboard-Rahmen · `GET/POST /projekt` (Stammdaten anzeigen/bearbeiten) · `POST /projekt/kriterien…`, `/projekt/rahmen…` · `GET/POST /projekte`, `/projekte/neu`, `POST /projekte/:id/wechseln|archivieren|wiederherstellen` · `GET /hilfe` · `GET /health`. Weitere Routen werden je Meilenstein ergänzt.
-
-## Teststrategie
-`node:test` + `supertest` gegen `createApp` mit einem Manager im Speichermodus (`createClient`, `appForDb`; Migrationen laufen real, je Projekt eine In-Memory-DB). `test/manager.test.js` und `test/portability.test.js` prüfen Registry, Scan, `SCHEMA_NEWER` und das Kopieren des Datenordners auf echten Dateien. Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
