@@ -69,17 +69,34 @@ const register = createRegister({
   },
 });
 
+// Empfohlene Angaben je Status (Hinweise statt Hürden). Dieselbe Liste markiert im Formular die
+// Felder, die für den aktuellen Status wichtig sind.
+const RECOMMENDED = {
+  vorgeschlagen: {
+    options: 'Keine Optionen beschrieben.',
+    recommendation: 'Keine Empfehlung formuliert.',
+    decider_id: 'Kein Entscheider festgelegt.',
+    due_date: 'Entscheidung ohne Frist.',
+  },
+  beschlossen: {
+    decision: 'Der Beschluss selbst ist nicht festgehalten.',
+    rationale: 'Keine Begründung festgehalten.',
+  },
+  verworfen: {},
+  überholt: {
+    superseded_by_id: 'Nicht angegeben, wodurch die Entscheidung überholt ist.',
+  },
+};
+const recommendedFields = Object.fromEntries(
+  STATUSES.map((s) => [s, Object.fromEntries(Object.keys(RECOMMENDED[s]).map((k) => [k, true]))]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(d) {
-  const out = [];
-  if (d.status === 'vorgeschlagen') {
-    if (!d.due_date) out.push('Entscheidung ohne Frist.');
-    if (!d.decider_id) out.push('Kein Entscheider festgelegt.');
-    if (!d.recommendation) out.push('Keine Empfehlung formuliert.');
-  }
-  if (d.status === 'beschlossen' && !d.rationale) out.push('Keine Begründung festgehalten.');
-  if (d.status === 'überholt' && !d.superseded_by_id)
-    out.push('Nicht angegeben, wodurch die Entscheidung überholt ist.');
-  return out;
+  return Object.entries(RECOMMENDED[d.status] || {})
+    .filter(([k]) => isEmpty(d[k]))
+    .map(([, msg]) => msg);
 }
 
 function enrich(d, people, codes, today) {
@@ -193,6 +210,8 @@ module.exports = {
   STATUSES,
   VIEWS,
   SORT_KEYS,
+  RECOMMENDED,
+  recommendedFields,
   decisionSchema,
   register,
   hintsFor,

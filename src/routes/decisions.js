@@ -47,6 +47,10 @@ function formModel(req, extra = {}) {
       ...sh.stakeholderOptions(db, req.project.id),
     ],
     statusOptions: decisions.STATUSES.map((s) => ({ value: s, label: s })),
+    // Markierung „empfohlen“ für den Status, mit dem das Formular geöffnet wird
+    recommended:
+      decisions.recommendedFields[extra.values?.status] ||
+      decisions.recommendedFields.vorgeschlagen,
     supersedeOptions: [
       { value: '', label: '– keine –' },
       ...decisions.decisionOptions(db, req.project.id, extra.item?.id ?? null),

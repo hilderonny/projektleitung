@@ -17,10 +17,7 @@
   {href: '/entscheidungen?ansicht=alle', label: 'Alle (' ~ counts.alle ~ ')', key: 'alle'}
 ], query.ansicht) }}
 
-{% call ui.help('Was gehört ins Entscheidungslog?') %}
-<p>Jede Entscheidung mit Auswirkung auf <strong>Architektur, Umfang, Termin, Budget oder Sicherheit</strong>, auch wenn sie nur mündlich fiel. Eine offene Entscheidung („vorgeschlagen“) braucht einen <strong>Entscheider</strong> und eine <strong>Frist</strong>. Das Dashboard weist auf Entscheidungen hin, die in den nächsten 7 Tagen oder schon überfällig sind.</p>
-<p>Wird eine Entscheidung später ersetzt, setzen Sie sie auf „überholt“ und nennen Sie die neue Entscheidung. Aus einer Entscheidung folgen oft Aufgaben: Auf der Detailseite legen Sie sie direkt an.</p>
-{% endcall %}
+{% include "entscheidungen/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/entscheidungen" class="filters" data-autosubmit>

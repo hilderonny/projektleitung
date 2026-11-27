@@ -143,6 +143,8 @@ Der Hilfetext zeigt für die jeweilige Art Regeln und ein Beispiel. Fehlendes ze
 ### Entscheidungen
 Halten Sie fest, **wer was warum entschieden hat**. Offene Entscheidungen haben eine Frist und eine Folge, falls sie zu spät fällt. Tritt eine neue Entscheidung an die Stelle einer alten, markieren Sie die alte als „überholt“.
 
+Was empfohlen ist, hängt vom Status ab: Solange eine Entscheidung **vorgeschlagen** ist, sind es Optionen, Empfehlung, Entscheider und Frist. Ist sie **beschlossen**, sind es der Beschluss selbst und die Begründung. Bei **überholt** ist es die Entscheidung, die sie ersetzt. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen.
+
 ### Änderungen (Änderungsanträge)
 Jeder Änderungswunsch wird als Antrag erfasst, mit Aufwand, **Zusatzkosten** und Terminfolge. Innerhalb der Toleranz entscheiden Sie, darüber entscheiden Auftraggeber oder Lenkungskreis; die Anwendung weist darauf hin. Die Summen genehmigter Änderungen fließen in die Budget-Ampel ein. Ist-Kosten erfasst die Anwendung nicht, nur Plan- und Änderungskosten.
 

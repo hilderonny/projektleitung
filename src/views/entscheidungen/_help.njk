@@ -1,0 +1,19 @@
+{# Hilfetext Entscheidungen (Liste und Formular). Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% call ui.help('Was gehört ins Entscheidungslog, und wie halte ich eine Entscheidung gut fest?') %}
+<p><strong>Wozu?</strong> In ein paar Monaten fragt jemand: „Warum haben wir das so gemacht?“ Hier steht die Antwort. Jede Entscheidung mit Auswirkung auf <strong>Architektur, Umfang, Termin, Budget oder Sicherheit</strong> gehört hinein, auch wenn sie nur mündlich fiel. Offene Entscheidungen mit Frist erscheinen auf dem Dashboard, sobald sie in 7 Tagen fällig oder überfällig sind.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+<ul>
+  <li><strong>Als Frage formulieren, solange sie offen ist:</strong> „Eigene Benutzerverwaltung oder zentrales SSO?“ Dann ist klar, was zu entscheiden ist.</li>
+  <li><strong>Entscheidungen vorbereiten:</strong> Ausgangslage in zwei bis drei Sätzen, zwei oder mehr Optionen mit Vor- und Nachteilen und Kosten, dazu Ihre Empfehlung. So kann der Entscheider schnell entscheiden.</li>
+  <li><strong>Entscheider und Frist festlegen,</strong> dazu die Folge bei Verzug. Eine Entscheidung ohne Frist bleibt liegen.</li>
+  <li><strong>Nach dem Beschluss:</strong> Was wurde entschieden, warum, und welche Alternativen wurden verworfen? Die Begründung ist das Wertvollste, sie geht sonst als Erstes verloren.</li>
+  <li><strong>Quelle und Auswirkungen notieren:</strong> Protokoll, Mail oder Ticket, betroffene Arbeitspakete und Mehraufwand. Folgen daraus Aufgaben, legen Sie sie auf der Detailseite direkt an.</li>
+  <li><strong>Nichts löschen:</strong> Wird eine Entscheidung später ersetzt, setzen Sie sie auf „überholt“ und nennen Sie die neue.</li>
+</ul>
+<p><strong>Beispiel</strong> (aus der Vorlage im Projekthandbuch):</p>
+<ul>
+  <li>Gut: „Authentifizierung über zentrales SSO statt eigener Benutzerverwaltung“ · Begründung: Sicherheitsvorgabe, weniger Betriebsaufwand · verworfen: eigene Benutzerverwaltung (höherer Aufwand), Zertifikate · Entscheider: Auftraggeber · Quelle: Protokoll vom 12.11. · Auswirkungen: AP-2, AP-3, +2 PT.</li>
+  <li>Weniger gut: „SSO“ ohne Begründung und ohne Quelle (in drei Monaten weiß niemand mehr, warum).</li>
+</ul>
+<p>Fehlende empfohlene Angaben erscheinen unter <a href="/luecken?modul=entscheidungen">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

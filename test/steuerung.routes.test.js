@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createClient, recommendedIn } = require('./helpers');
 const tasks = require('../src/services/tasks');
 const raid = require('../src/services/raid');
+const decisions = require('../src/services/decisions');
 
 async function setup() {
   const c = await createClient();
@@ -11,6 +12,32 @@ async function setup() {
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+test('Entscheidungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/entscheidungen/neu');
+  assert.deepEqual(
+    recommendedIn(form.text).sort(),
+    Object.keys(decisions.RECOMMENDED.vorgeschlagen).sort(),
+  );
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  await c.post('/entscheidungen/neu', {
+    title: 'SSO oder eigene Benutzerverwaltung?',
+    status: 'beschlossen',
+  });
+  const d = one(c, 'SELECT * FROM decisions');
+  const edit = await c.get(`/entscheidungen/${d.id}/bearbeiten`);
+  assert.deepEqual(
+    recommendedIn(edit.text).sort(),
+    Object.keys(decisions.RECOMMENDED.beschlossen).sort(),
+  );
+  const show = await c.get(`/entscheidungen/${d.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Der Beschluss selbst ist nicht festgehalten\./);
+  assert.deepEqual(decisions.hintsFor({ status: 'verworfen' }), []);
+});
 
 test('RAID: Markierung „empfohlen“ und Hinweise je Typ aus derselben Quelle', async () => {
   const c = await setup();
