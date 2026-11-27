@@ -1,0 +1,19 @@
+{# Hilfetext Meilensteine (Liste und Formular). Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% call ui.help('Was ist ein guter Meilenstein, und wie lege ich ihn an?') %}
+<p><strong>Wozu?</strong> Meilensteine sind die Zwischenziele, an denen Sie und der Auftraggeber den Fortschritt ablesen. Statt „wir sind bei 60 %“ heißt es dann „die Testumgebung ist abgenommen, die Client-Beta noch nicht“. Aus Plan, Prognose und Toleranz berechnet die Anwendung die Termin-Ampel.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+<ul>
+  <li><strong>Ein Ergebnis, keine Tätigkeit:</strong> „X ist abgenommen / freigegeben / bereitgestellt“. Ein Meilenstein ist erreicht oder nicht, „zu 80 % erreicht“ gibt es nicht.</li>
+  <li><strong>5 bis 10 Meilensteine</strong> für das ganze Projekt. Weniger geben kaum Orientierung, mehr verwässern den Überblick. Für Kleinteiliges gibt es Arbeitspakete und Aufgaben.</li>
+  <li><strong>Plantermin = Zusage, Prognose = ehrlicher Stand.</strong> Den Plantermin ändern Sie nur nach Absprache, die Prognose immer dann, wenn Sie es besser wissen. Jede Verschiebung braucht eine Begründung und landet in der <a href="/meilensteine/historie">Terminhistorie</a>.</li>
+  <li><strong>Prüfbare Abnahmekriterien,</strong> ein Kriterium pro Zeile. Fragen Sie sich: Woran würde ein Außenstehender erkennen, dass der Meilenstein erreicht ist?</li>
+  <li><strong>Zwei Personen benennen:</strong> wer den Meilenstein verantwortet und wer ihn abnimmt. Oft sind das verschiedene Personen, zum Beispiel IT-Betrieb liefert, IT-Leitung nimmt ab.</li>
+  <li><strong>Voraussetzungen verknüpfen:</strong> Auf der Detailseite ordnen Sie die Arbeitspakete zu, die fertig sein müssen.</li>
+</ul>
+<p><strong>Beispiel</strong> (aus dem Demo-Projekt):</p>
+<ul>
+  <li>Gut: „Infrastruktur bereit“ · verantwortlich Petra Wendt (IT-Betrieb) · Abnahme durch Tobias Krüger (IT-Leitung) · Kriterien: „Server erreichbar“, „Monitoring eingerichtet“, „Backup getestet“.</li>
+  <li>Weniger gut: „Server aufsetzen“ (eine Tätigkeit) mit dem Kriterium „läuft“ (nicht prüfbar).</li>
+</ul>
+<p>Sie müssen nicht alles auf einmal ausfüllen. Fehlende empfohlene Angaben erscheinen unter <a href="/luecken?modul=meilensteine">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

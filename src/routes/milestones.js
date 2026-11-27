@@ -43,7 +43,7 @@ function listModel(req, raw) {
     query,
     rows,
     activeCount,
-    recommended: ms.RECOMMENDED,
+    recommendedCount: ms.RECOMMENDED_COUNT,
     statusOptions: ms.STATUSES,
     sort: query.sort,
     dir: query.dir,
@@ -71,6 +71,7 @@ function formModel(req, extra = {}) {
     personOptions: [{ value: '', label: '– nicht festgelegt –' }, ...people],
     statusOptions: STATUS_OPTIONS,
     ampelOptions: AMPEL_OPTIONS,
+    recommended: ms.recommendedFields,
     ...extra,
   };
 }

@@ -14,7 +14,29 @@ const { stakeholderLabel } = require('./stakeholders');
 const links = require('./links');
 
 const STATUSES = ['offen', 'in Arbeit', 'in Abnahme', 'abgenommen', 'abgebrochen'];
-const RECOMMENDED = { min: 5, max: 10 };
+const CLOSED = ['abgenommen', 'abgebrochen'];
+// Empfohlene Anzahl laut Handbuch
+const RECOMMENDED_COUNT = { min: 5, max: 10 };
+
+// Empfohlene Angaben: Speichern geht ohne sie, fehlende erscheinen (bei offenen Meilensteinen)
+// unter „Lücken & Hinweise“. Dieselbe Liste markiert die Felder im Formular als „empfohlen“.
+const RECOMMENDED = {
+  plan_date: 'Kein Plantermin.',
+  responsible_id: 'Kein Verantwortlicher festgelegt.',
+  acceptance_by_id: 'Nicht festgelegt, wer abnimmt.',
+  acceptance_criteria: 'Keine Abnahmekriterien beschrieben.',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
+// Hinweise zu einem Meilenstein; abgenommene und abgebrochene brauchen keine mehr
+function hints(m) {
+  if (CLOSED.includes(m.status)) return [];
+  return Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(m[k]))
+    .map(([, msg]) => msg);
+}
 
 const LABELS = {
   title: 'Titel',
@@ -95,6 +117,7 @@ function listWithMeta(
         responsible: people.get(m.responsible_id) || '',
         acceptance_by: people.get(m.acceptance_by_id) || '',
         wp_count: wpCounts.get(m.id) || 0,
+        hints: hints(m),
       };
     });
   const codeNum = (m) => Number(m.code.replace(/\D/g, '')) || 0;
@@ -306,6 +329,9 @@ function unlinkWorkPackage(db, projectId, milestoneId, wpId) {
 module.exports = {
   STATUSES,
   RECOMMENDED,
+  RECOMMENDED_COUNT,
+  recommendedFields,
+  hints,
   milestoneSchema,
   getMilestone,
   listWithMeta,

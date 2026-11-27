@@ -81,20 +81,13 @@ function collect(db, project, today, { modul = '', q = '', backupDir = null } = 
     ),
   );
 
-  const open = milestones
-    .listWithMeta(db, pid, today)
-    .filter((m) => !['abgenommen', 'abgebrochen'].includes(m.status));
   put(
     'meilensteine',
-    open
-      .map((m) => {
-        const hints = [];
-        if (!m.plan_date) hints.push('Kein Plantermin.');
-        if (!m.responsible_id) hints.push('Kein Verantwortlicher festgelegt.');
-        if (!m.acceptance_criteria) hints.push('Keine Abnahmekriterien beschrieben.');
-        return item('meilensteine', m.code, m.title, `/meilensteine/${m.id}`, hints);
-      })
-      .filter((i) => i.hints.length),
+    withHints(
+      milestones.listWithMeta(db, pid, today),
+      'meilensteine',
+      (m) => `/meilensteine/${m.id}`,
+    ),
   );
 
   put(

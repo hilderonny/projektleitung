@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createClient, recommendedIn } = require('./helpers');
 const sh = require('../src/services/stakeholders');
+const ms = require('../src/services/milestones');
 
 async function setup() {
   const c = await createClient();
@@ -44,6 +45,26 @@ test('Stakeholder: Markierung „empfohlen“ und Hinweise kommen aus derselben 
   };
   assert.deepEqual(sh.hints(full), []);
   assert.deepEqual(sh.hints({ ...full, attitude: '0', fear: '' }), []);
+});
+
+test('Meilensteine: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/meilensteine/neu');
+  assert.deepEqual(recommendedIn(form.text).sort(), Object.keys(ms.RECOMMENDED).sort());
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  await c.post('/meilensteine/neu', { title: 'Infrastruktur bereit' });
+  const m = one(c, 'SELECT * FROM milestones');
+  const show = await c.get(`/meilensteine/${m.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Nicht festgelegt, wer abnimmt\./);
+  const gaps = await c.get('/luecken?modul=meilensteine');
+  assert.match(gaps.text, /Kein Plantermin\./);
+
+  // Abgenommene Meilensteine brauchen keine Hinweise mehr
+  assert.deepEqual(ms.hints({ status: 'abgenommen' }), []);
+  assert.equal(ms.hints({ status: 'offen' }).length, Object.keys(ms.RECOMMENDED).length);
 });
 
 test('alle neuen Seiten rendern (leer)', async () => {
