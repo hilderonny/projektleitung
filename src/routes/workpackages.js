@@ -62,6 +62,7 @@ function formModel(req, extra = {}) {
     ],
     statusOptions: STATUS_OPTIONS,
     ampelOptions: AMPEL_OPTIONS,
+    recommended: wps.recommendedFields,
     ...extra,
   };
 }

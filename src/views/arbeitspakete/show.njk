@@ -17,9 +17,12 @@
   </div>
 </div>
 
-{% if wp.hints.length %}
-<div class="callout callout-warn" role="note">{{ ui.icon('alert') }} <strong>Hinweise:</strong>
-  <ul class="list-plain">{% for h in wp.hints %}<li>{{ h }}</li>{% endfor %}</ul>
+{% if wp.hints.length and not wp.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben, die noch fehlen. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(wp.hints) }}
+  <p><a class="btn btn-sm" href="/arbeitspakete/{{ wp.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a> <a class="btn btn-sm btn-quiet" href="/raci">RACI-Matrix</a></p>
 </div>
 {% endif %}
 

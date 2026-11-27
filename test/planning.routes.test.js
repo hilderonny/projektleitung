@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createClient, recommendedIn } = require('./helpers');
 const sh = require('../src/services/stakeholders');
 const ms = require('../src/services/milestones');
+const wps = require('../src/services/workpackages');
 
 async function setup() {
   const c = await createClient();
@@ -65,6 +66,25 @@ test('Meilensteine: Markierung „empfohlen“ und Hinweise kommen aus derselben
   // Abgenommene Meilensteine brauchen keine Hinweise mehr
   assert.deepEqual(ms.hints({ status: 'abgenommen' }), []);
   assert.equal(ms.hints({ status: 'offen' }).length, Object.keys(ms.RECOMMENDED).length);
+});
+
+test('Arbeitspakete: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/arbeitspakete/neu');
+  assert.deepEqual(recommendedIn(form.text).sort(), Object.keys(wps.RECOMMENDED).sort());
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  await c.post('/arbeitspakete/neu', { title: 'Infrastruktur' });
+  const parent = one(c, 'SELECT * FROM work_packages');
+  await c.post('/arbeitspakete/neu', { title: 'Serverbereitstellung', parent_id: parent.id });
+  const child = one(c, 'SELECT * FROM work_packages WHERE parent_id = ?', parent.id);
+  const show = await c.get(`/arbeitspakete/${child.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Ziel \/ Ergebnis beschrieben/);
+  // Übergeordnete Pakete: nur der Hinweis auf die RACI-Matrix, keine Formularfelder
+  const p = wps.listWithMeta(c.db, 1, '2026-11-27').find((w) => w.id === parent.id);
+  assert.deepEqual(p.hints, ['Kein Verantwortlicher (A) in der RACI-Matrix']);
 });
 
 test('alle neuen Seiten rendern (leer)', async () => {

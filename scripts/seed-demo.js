@@ -350,6 +350,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_rest: '6',
       status: 'in Arbeit',
       progress: '70',
+      goal: 'Netzwerkzonen, Firewall-Freigaben und Zertifikate sind eingerichtet und dokumentiert.',
       open_points: 'Firewall-Freigabe zum ERP noch offen.',
     });
     wp('ap3', { title: 'Client-Anwendung', start_date: d(-60), end_date: d(50) });
@@ -375,6 +376,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_actual: '0',
       effort_rest: '25',
       status: 'offen',
+      goal: 'Der Client lässt sich per Softwareverteilung auf allen Arbeitsplätzen installieren.',
     });
     wp('ap4', {
       title: 'Server-Anwendung und Schnittstellen',
@@ -391,6 +393,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_rest: '18',
       status: 'blockiert',
       progress: '65',
+      goal: 'Datenbank und API für Aufträge, Kunden und Artikel sind produktionsreif.',
       open_points: 'Warten auf Zugang zur ERP-Testumgebung.',
       risks_note: 'R-001',
     });
@@ -404,6 +407,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_rest: '23',
       status: 'in Arbeit',
       progress: '35',
+      goal: 'Aufträge werden automatisch ans ERP übergeben, Fehler werden gemeldet.',
     });
     wp('ap5', {
       title: 'Datenmigration',
@@ -413,6 +417,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_actual: '0',
       effort_rest: '45',
       status: 'offen',
+      goal: 'Die Aufträge der letzten 5 Jahre sind bereinigt im neuen System.',
     });
     wp('ap6', {
       title: 'Test und Abnahme',
@@ -422,6 +427,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_actual: '0',
       effort_rest: '50',
       status: 'offen',
+      goal: 'Der Abnahmetest mit der Fachabteilung ist bestanden.',
     });
     wp('ap7', {
       title: 'Schulung und Rollout',
@@ -431,6 +437,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_actual: '0',
       effort_rest: '40',
       status: 'offen',
+      goal: 'Alle 45 Vertriebsmitarbeitenden sind geschult und arbeiten im neuen System.',
     });
     for (const [wk, kind, text] of [
       ['ap1', 'deliverable', 'Fachkonzept (freigegeben)'],

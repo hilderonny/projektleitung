@@ -133,13 +133,24 @@ function listArchived(db, projectId) {
   );
 }
 
-// Hinweise statt Hürden: Lücken im Arbeitspaket
+// Empfohlene Formularfelder (Hinweise statt Hürden). Gelten für Pakete ohne Unterpakete; bei
+// übergeordneten Paketen werden Aufwand und Fortschritt aus den Unterpaketen berechnet.
+// Dieselbe Liste markiert die Felder im Formular als „empfohlen“. Der Verantwortliche (A) kommt
+// aus der RACI-Matrix und ist deshalb ein eigener Hinweis.
+const RECOMMENDED = {
+  goal: 'Kein Ziel / Ergebnis beschrieben',
+  end_date: 'Kein Endtermin',
+  effort_plan: 'Kein Planaufwand',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(wp, { assignment, predecessors }) {
   const hints = [];
   if (!assignment.a.length) hints.push('Kein Verantwortlicher (A) in der RACI-Matrix');
   if (!wp.hasChildren) {
-    if (!wp.end_date) hints.push('Kein Endtermin');
-    if (!wp.effort_plan) hints.push('Kein Planaufwand');
+    for (const [k, msg] of Object.entries(RECOMMENDED)) if (isEmpty(wp[k])) hints.push(msg);
   }
   for (const p of predecessors) {
     if (p.end_date && wp.start_date && p.end_date > wp.start_date)
@@ -410,6 +421,8 @@ function milestonesOf(db, projectId, wpId) {
 
 module.exports = {
   STATUSES,
+  RECOMMENDED,
+  recommendedFields,
   workPackageSchema,
   checklistSchema,
   getWorkPackage,

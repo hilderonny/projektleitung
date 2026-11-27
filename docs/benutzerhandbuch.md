@@ -114,6 +114,8 @@ Empfohlen sind Name, Rolle im Projekt, Kernerwartung, Strategie und Kontaktveran
 ### Arbeitspakete und RACI
 Arbeitspakete bilden den Projektstrukturplan (`AP-1`, `AP-2.1` …) mit Zeitraum, Aufwand (Plan, Ist, Rest) und Status. Aufwand und Fortschritt von Oberpaketen werden aus den Unterpaketen summiert. In der **RACI-Matrix** legen Sie pro Paket fest, wer verantwortet (A, genau eine Person), wer ausführt (R), wer gefragt wird (C) und wer informiert wird (I). Die Anwendung prüft, ob jedes Paket genau ein A und mindestens ein R hat.
 
+Bei Paketen ohne Unterpakete sind Ziel/Ergebnis, Endtermin und Planaufwand empfohlen. Fehlendes zeigt die Detailseite unter **Noch offen**, zusammen mit einem fehlenden Verantwortlichen (A) aus der RACI-Matrix und Terminüberschneidungen mit Vorgängerpaketen.
+
 ### Meilensteine
 Ein Meilenstein hat Plantermin, Prognose, Verantwortlichen, Abnahmeverantwortlichen und Abnahmekriterien. Empfohlen sind Plantermin, Verantwortlicher, „Abnahme durch“ und Abnahmekriterien. Fehlen sie bei einem offenen Meilenstein, zeigt die Detailseite sie unter **Noch offen** an. Der Hilfetext erklärt, was einen guten Meilenstein ausmacht, mit einem Beispiel aus dem Demo-Projekt. **Verschieben Sie einen Termin, müssen Sie die Verschiebung begründen**; sie landet in der Terminhistorie (Reiter „Terminhistorie“). Den Status eines Meilensteins setzt normalerweise die Abnahme (siehe unten).
 
