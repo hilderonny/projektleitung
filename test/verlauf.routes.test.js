@@ -272,12 +272,16 @@ test('Tagebuch: Pflicht, nur ergänzbar (keine Bearbeiten-Route), Archiv mit Beg
   assert.match((await c.get('/tagebuch/1')).text, /Begründung: Doppelt/);
 });
 
-test('Tagebuch-Liste: neueste oben, KW-Gruppen, Hinweis auf fehlenden Wochenrückblick', async () => {
+test('Tagebuch-Liste: neueste oben, KW-Gruppen, Hinweis auf fehlenden Wochenrückblick', async (t) => {
+  // Fester Mittwoch: Der Rückblick der laufenden Woche ist erst ab Freitag fällig,
+  // sonst hinge das Ergebnis vom Wochentag des Testlaufs ab.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 10, 25, 12, 0, 0) });
+  const today = todayIso();
   const c = await setup();
   // ein Eintrag in der Vorwoche ohne Rückblick
-  const lastWeek = day(-8);
+  const lastWeek = addDays(today, -8);
   await c.post('/tagebuch/neu', { kind: 'tag', entry_date: lastWeek, body: 'Altes' });
-  await c.post('/tagebuch/neu', { kind: 'tag', entry_date: TODAY, body: 'Neues' });
+  await c.post('/tagebuch/neu', { kind: 'tag', entry_date: today, body: 'Neues' });
   const list = await c.get('/tagebuch');
   assert.ok(list.text.indexOf('Neues') < list.text.indexOf('Altes'));
   assert.match(list.text, /Wochenrückblick fehlt für/);
