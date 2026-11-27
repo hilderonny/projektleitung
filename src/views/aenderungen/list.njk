@@ -13,16 +13,7 @@
   <div class="actions"><a class="btn btn-primary" href="/aenderungen/neu">{{ ui.icon('plus') }}Neuer Änderungsantrag</a></div>
 </div>
 
-{% call ui.help('Wie läuft eine Änderung ab?') %}
-<ol>
-  <li><strong>Erfassen:</strong> Der Wunsch kommt an (Mail, Gespräch, Meeting): sofort eintragen.</li>
-  <li><strong>Bewerten:</strong> Aufwand, Kosten, Termin, Risiko und Alternativen mit den Fachleuten klären; Status „bewertet“.</li>
-  <li><strong>Entscheiden:</strong> Innerhalb der Toleranz entscheidet die Projektleitung, darüber der Auftraggeber oder Lenkungskreis. Die App weist auf Überschreitungen hin.</li>
-  <li><strong>Umsetzen:</strong> Pläne anpassen (Arbeitspakete, Meilensteine, Budget) und die Entscheidung im <a href="/entscheidungen">Entscheidungslog</a> vermerken.</li>
-  <li><strong>Kommunizieren:</strong> Antragsteller und Betroffene informieren. Freundlich und sachlich: „Gute Idee. Ich bewerte, was sie für Termin und Budget bedeutet, und gebe Ihnen bis [Datum] Rückmeldung.“</li>
-</ol>
-<p>Verknüpfen Sie betroffene Arbeitspakete über deren ID (z. B. AP-2.1) auf der Detailseite. Genehmigte und umgesetzte Anträge fließen in die Summen unten ein.</p>
-{% endcall %}
+{% include "aenderungen/_help.njk" %}
 
 <div class="card">
   <h2>Auswirkung genehmigter Änderungen (Summe)</h2>

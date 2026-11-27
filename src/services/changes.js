@@ -117,10 +117,44 @@ function relations(db, projectId) {
   return { affected, logged };
 }
 
+// Empfohlene Formularfelder je Status (Hinweise statt Hürden). Die Felder des Antrags gelten immer,
+// Bewertung und Entscheidung kommen mit dem Status hinzu. Dieselben Listen markieren im Formular
+// die Felder für den Status, mit dem es geöffnet wird.
+const NO_DECIDER = 'Kein Entscheider festgelegt.';
+const RECOMMENDED_BASE = {
+  requester: 'Kein Antragsteller eingetragen.',
+  description: 'Die gewünschte Änderung ist nicht beschrieben.',
+  reason: 'Keine Begründung des Antrags.',
+};
+const RECOMMENDED_BY_STATUS = {
+  beantragt: {},
+  bewertet: { options_text: 'Keine Optionen beschrieben.', decider_id: NO_DECIDER },
+  genehmigt: { decider_id: NO_DECIDER, decision_reason: 'Die Entscheidung ist nicht begründet.' },
+  abgelehnt: { decider_id: NO_DECIDER, decision_reason: 'Die Entscheidung ist nicht begründet.' },
+  zurückgestellt: {
+    decider_id: NO_DECIDER,
+    decision_reason: 'Die Entscheidung ist nicht begründet.',
+  },
+  umgesetzt: {},
+};
+const recommendedFor = (status) => ({
+  ...RECOMMENDED_BASE,
+  ...(RECOMMENDED_BY_STATUS[status] || {}),
+});
+const recommendedFields = Object.fromEntries(
+  STATUSES.map((s) => [
+    s,
+    Object.fromEntries(Object.keys(recommendedFor(s)).map((k) => [k, true])),
+  ]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(cr, { pending, tolerance, affected, logged }) {
-  const out = [];
+  const out = Object.entries(recommendedFor(cr.status))
+    .filter(([k]) => isEmpty(cr[k]))
+    .map(([, msg]) => msg);
   if (pending.pending) out.push(`Seit ${pending.days} Tagen unbewertet.`);
-  if (cr.status === 'bewertet' && !cr.decider_id) out.push('Kein Entscheider festgelegt.');
   if (tolerance.exceeds && ['beantragt', 'bewertet', 'genehmigt'].includes(cr.status))
     out.push(
       `Über der Toleranz: Auftraggeber/Lenkungskreis entscheidet. ${tolerance.reasons.join('; ')}.`,
@@ -276,6 +310,8 @@ module.exports = {
   STATUSES,
   PRIORITIES,
   SORT_KEYS,
+  recommendedFor,
+  recommendedFields,
   changeSchema,
   register,
   listItems,

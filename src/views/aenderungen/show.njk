@@ -18,7 +18,14 @@
   </div>
 </div>
 
-{{ ui.hints(item.hints) }}
+{% if item.hints.length and not item.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben und offene Schritte. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(item.hints) }}
+  <p><a class="btn btn-sm" href="/aenderungen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 
 <div class="grid grid-2">
   <div class="card">

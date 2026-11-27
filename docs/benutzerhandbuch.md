@@ -148,6 +148,8 @@ Was empfohlen ist, hängt vom Status ab: Solange eine Entscheidung **vorgeschlag
 ### Änderungen (Änderungsanträge)
 Jeder Änderungswunsch wird als Antrag erfasst, mit Aufwand, **Zusatzkosten** und Terminfolge. Innerhalb der Toleranz entscheiden Sie, darüber entscheiden Auftraggeber oder Lenkungskreis; die Anwendung weist darauf hin. Die Summen genehmigter Änderungen fließen in die Budget-Ampel ein. Ist-Kosten erfasst die Anwendung nicht, nur Plan- und Änderungskosten.
 
+Empfohlen sind immer Antragsteller, Beschreibung und Begründung, ab „bewertet“ zusätzlich Optionen und Entscheider, nach der Entscheidung der Entscheider und die Begründung der Entscheidung. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen. Die Detailseite zeigt unter **Noch offen** auch die übrigen Hinweise, zum Beispiel eine Toleranzüberschreitung oder den fehlenden Eintrag im Entscheidungslog.
+
 ### Lieferanten, Lieferungen, Mängel
 Pro Lieferant gibt es eine Checkliste für den Start, Lieferungen (`L-01.1`) und Mängel (`MG-001`). Die Anwendung weist darauf hin, wann Sie nachfragen sollten, und färbt die Lieferantenampel nach der schlechtesten Lieferung.
 

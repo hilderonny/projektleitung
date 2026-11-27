@@ -4,6 +4,7 @@ const { createClient, recommendedIn } = require('./helpers');
 const tasks = require('../src/services/tasks');
 const raid = require('../src/services/raid');
 const decisions = require('../src/services/decisions');
+const changes = require('../src/services/changes');
 
 async function setup() {
   const c = await createClient();
@@ -37,6 +38,29 @@ test('Entscheidungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus 
   assert.match(show.text, /Noch offen/);
   assert.match(show.text, /Der Beschluss selbst ist nicht festgehalten\./);
   assert.deepEqual(decisions.hintsFor({ status: 'verworfen' }), []);
+});
+
+test('Änderungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/aenderungen/neu');
+  assert.deepEqual(
+    recommendedIn(form.text).sort(),
+    Object.keys(changes.recommendedFor('beantragt')).sort(),
+  );
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  await c.post('/aenderungen/neu', { title: 'Excel-Export', status: 'bewertet' });
+  const cr = one(c, 'SELECT * FROM change_requests');
+  const edit = await c.get(`/aenderungen/${cr.id}/bearbeiten`);
+  assert.deepEqual(
+    recommendedIn(edit.text).sort(),
+    Object.keys(changes.recommendedFor('bewertet')).sort(),
+  );
+  const show = await c.get(`/aenderungen/${cr.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Keine Optionen beschrieben\./);
+  assert.match(show.text, /Kein Antragsteller eingetragen\./);
 });
 
 test('RAID: Markierung „empfohlen“ und Hinweise je Typ aus derselben Quelle', async () => {

@@ -53,6 +53,9 @@ function formModel(req, extra = {}) {
     ],
     statusOptions: toOptions(changes.STATUSES),
     priorityOptions: toOptions(changes.PRIORITIES),
+    // Markierung „empfohlen“ für den Status, mit dem das Formular geöffnet wird
+    recommended:
+      changes.recommendedFields[extra.values?.status] || changes.recommendedFields.beantragt,
     ...extra,
   };
 }

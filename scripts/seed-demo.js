@@ -978,12 +978,15 @@ function seedDemo(db, { today = todayIso() } = {}) {
       effort_external_pt: '20',
       cost_eur: '60000',
       shift_days: '14',
+      options_text:
+        'A: im Client umsetzen (+25 PT, +14 Tage) · B: Standardbericht im Server, Aufruf aus dem Client (+8 PT) · C: nach Go-live als Folgeprojekt · Empfehlung: B',
       decider_id: S.vogt,
       status: 'bewertet',
     });
     change('c3', {
       title: 'Zweite Druckvorlage für Lieferscheine',
       description: 'Lieferscheine in Landessprache.',
+      reason: 'Kunden in Polen und Tschechien reklamieren deutschsprachige Lieferscheine.',
       requester: 'Innendienst',
       request_date: d(-10),
       priority: 'niedrig',
@@ -995,6 +998,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
     change('c4', {
       title: 'Anbindung der Buchhaltung',
       description: 'Rechnungsexport direkt in die Buchhaltung.',
+      reason: 'Spart der Buchhaltung die manuelle Erfassung der Rechnungen.',
       requester: 'Ralf Brandes',
       request_date: d(-40),
       priority: 'niedrig',
