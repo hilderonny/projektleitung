@@ -127,6 +127,17 @@ Empfohlen sind Verantwortlicher, Fälligkeitsdatum und erwartetes Ergebnis. Steh
 ### RAID-Log
 Vier Arten in einer Liste: **R**isiken (Wahrscheinlichkeit × Auswirkung ergibt den Risikowert), **A**nnahmen, **I**ssues (eingetretene Probleme) und **D**ependencies (Abhängigkeiten). Mit **Geprüft** vermerken Sie, dass Sie einen Eintrag angesehen haben; nach 14 Tagen ohne Prüfung erscheint ein Hinweis. Tritt ein Risiko ein, wandeln Sie es mit **In Issue umwandeln** um.
 
+Was empfohlen ist, hängt von der Art ab:
+
+| Art | Empfohlen |
+|---|---|
+| Risiko | Wahrscheinlichkeit, Auswirkung, Maßnahme, Verantwortlicher |
+| Annahme | Prüftermin, Verantwortlicher, Konsequenz, wenn sie falsch ist |
+| Issue | Maßnahme, Verantwortlicher, Frist |
+| Abhängigkeit | Von → An, Zusage, Kontaktperson, Bedarfstermin |
+
+Der Hilfetext zeigt für die jeweilige Art Regeln und ein Beispiel. Fehlendes zeigt die Detailseite unter **Noch offen**.
+
 ### Entscheidungen
 Halten Sie fest, **wer was warum entschieden hat**. Offene Entscheidungen haben eine Frist und eine Folge, falls sie zu spät fällt. Tritt eine neue Entscheidung an die Stelle einer alten, markieren Sie die alte als „überholt“.
 

@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createClient, recommendedIn } = require('./helpers');
 const tasks = require('../src/services/tasks');
+const raid = require('../src/services/raid');
 
 async function setup() {
   const c = await createClient();
@@ -10,6 +11,29 @@ async function setup() {
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+test('RAID: Markierung „empfohlen“ und Hinweise je Typ aus derselben Quelle', async () => {
+  const c = await setup();
+  for (const type of raid.TYPE_KEYS) {
+    const form = await c.get(`/raid/neu?typ=${type}`);
+    assert.deepEqual(
+      recommendedIn(form.text).sort(),
+      Object.keys(raid.RECOMMENDED[type]).sort(),
+      `Typ ${type}`,
+    );
+    assert.match(form.text, /placeholder="z\. B\. /);
+    assert.match(form.text, /Wie mache ich es gut\?/);
+  }
+  await c.post('/raid/neu', { type: 'assumption', title: 'Testumgebung steht ab 01.12.' });
+  const a = one(c, "SELECT * FROM raid_items WHERE type = 'assumption'");
+  const show = await c.get(`/raid/${a.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Nicht beschrieben, was passiert, wenn die Annahme falsch ist\./);
+  // W und A fehlen: ein gemeinsamer Hinweis
+  const risk = raid.hintsFor({ type: 'risk', status: 'offen' }, { converted: null, closed: false });
+  assert.equal(risk.filter((h) => /Noch nicht bewertet/.test(h)).length, 1);
+  assert.deepEqual(raid.hintsFor({ type: 'risk' }, { closed: true }), []);
+});
 
 test('Aufgaben: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
   const c = await setup();

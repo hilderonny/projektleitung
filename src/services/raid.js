@@ -166,33 +166,51 @@ const register = createRegister({
 
 const isClosed = (item) => TYPES[item.type].closed.includes(item.status);
 
+// Empfohlene Angaben je Typ: Speichern geht ohne sie, fehlende erscheinen als Hinweis (nur bei
+// offenen Einträgen). Dieselbe Liste markiert die Felder im Formular als „empfohlen“.
+const NO_RESPONSIBLE = 'Kein Verantwortlicher festgelegt.';
+const NOT_RATED = 'Noch nicht bewertet (Wahrscheinlichkeit und Auswirkung).';
+const RECOMMENDED = {
+  risk: {
+    probability: NOT_RATED,
+    impact: NOT_RATED,
+    measure: 'Risiko ohne Maßnahme.',
+    responsible_id: NO_RESPONSIBLE,
+  },
+  assumption: {
+    due_date: 'Kein Prüftermin.',
+    responsible_id: NO_RESPONSIBLE,
+    consequence: 'Nicht beschrieben, was passiert, wenn die Annahme falsch ist.',
+  },
+  issue: {
+    measure: 'Issue ohne Maßnahme.',
+    responsible_id: NO_RESPONSIBLE,
+    due_date: 'Keine Frist.',
+  },
+  dependency: {
+    direction: 'Nicht festgelegt, wer von wem etwas braucht (Von → An).',
+    promised_date: 'Noch keine Zusage.',
+    contact: 'Keine Kontaktperson.',
+    due_date: `Kein Termin („${TYPES.dependency.dueLabel}“).`,
+  },
+};
+const recommendedFields = Object.fromEntries(
+  TYPE_KEYS.map((t) => [t, Object.fromEntries(Object.keys(RECOMMENDED[t]).map((k) => [k, true]))]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(item, { converted, closed }) {
   if (closed) return [];
-  const out = [];
-  const cfg = TYPES[item.type];
-  if (item.type === 'risk') {
-    if (!item.probability || !item.impact)
-      out.push('Noch nicht bewertet (Wahrscheinlichkeit und Auswirkung).');
-    if (!item.measure) out.push('Risiko ohne Maßnahme.');
-    if (!item.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-    if (item.status === 'eingetreten' && !converted)
-      out.push('Eingetreten: als Issue erfassen („In Issue umwandeln“).');
-  }
-  if (item.type === 'assumption') {
-    if (!item.due_date) out.push('Kein Prüftermin.');
-    if (!item.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-  }
-  if (item.type === 'issue') {
-    if (!item.measure) out.push('Issue ohne Maßnahme.');
-    if (!item.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-    if (!item.due_date) out.push('Keine Frist.');
-  }
-  if (item.type === 'dependency') {
-    if (!item.promised_date) out.push('Noch keine Zusage.');
-    if (!item.contact) out.push('Keine Kontaktperson.');
-    if (!item.due_date) out.push(`Kein Termin („${cfg.dueLabel}“).`);
-  }
-  return out;
+  // Set: W und A teilen sich einen Hinweis
+  const out = new Set(
+    Object.entries(RECOMMENDED[item.type])
+      .filter(([k]) => isEmpty(item[k]))
+      .map(([, msg]) => msg),
+  );
+  if (item.type === 'risk' && item.status === 'eingetreten' && !converted)
+    out.add('Eingetreten: als Issue erfassen („In Issue umwandeln“).');
+  return [...out];
 }
 
 function enrich(item, ctx) {
@@ -398,6 +416,8 @@ module.exports = {
   PRIORITIES,
   SCALE,
   SORT_KEYS,
+  RECOMMENDED,
+  recommendedFields,
   raidSchema,
   register,
   hintsFor,

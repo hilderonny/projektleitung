@@ -70,6 +70,7 @@ function formModel(req, extra = {}) {
       ...sh.stakeholderOptions(db, req.project.id),
     ],
     statusOptions: cfg.statuses.map((s) => ({ value: s, label: s })),
+    recommended: raid.recommendedFields[type],
     scaleOptions: [{ value: '', label: '– nicht bewertet –' }, ...raid.SCALE],
     categoryOptions: [
       { value: '', label: '–' },
