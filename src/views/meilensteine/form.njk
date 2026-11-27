@@ -5,12 +5,12 @@
   <div>
     <div class="breadcrumb"><a href="/meilensteine">Meilensteine</a> › {% if m %}<a href="/meilensteine/{{ m.id }}">{{ m.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
     <h1>{% if m %}{{ m.code }} bearbeiten{% else %}Neuer Meilenstein{% endif %}</h1>
-    {% if not m %}<p>Formuliere das Ergebnis, nicht die Tätigkeit: „X ist abgenommen / freigegeben / bereitgestellt“.</p>{% endif %}
+    {% if not m %}<p>Formulieren Sie das Ergebnis, nicht die Tätigkeit: „X ist abgenommen / freigegeben / bereitgestellt“.</p>{% endif %}
   </div>
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="{{ action }}" novalidate>
@@ -21,7 +21,7 @@
       {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
       {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4') }}
       {{ ui.field('plan_date', 'Plantermin', values, errors, type='date', cls='col-4', hint='Die vereinbarte Zusage.') }}
-      {{ ui.field('forecast_date', 'Prognose', values, errors, type='date', cls='col-4', hint='Dein aktueller ehrlicher Stand. Leer = wie Plan.') }}
+      {{ ui.field('forecast_date', 'Prognose', values, errors, type='date', cls='col-4', hint='Ihr aktueller ehrlicher Stand. Leer = wie Plan.') }}
       <div class="col-4"></div>
       {{ ui.field('responsible_id', 'Verantwortlich', values, errors, type='select', options=personOptions, cls='col-6') }}
       {{ ui.field('acceptance_by_id', 'Abnahme durch', values, errors, type='select', options=personOptions, cls='col-6') }}
@@ -33,7 +33,7 @@
   {% if m %}
   <div class="card" id="termin">
     <h2>Terminänderung begründen</h2>
-    <p class="muted small">Nur ausfüllen, wenn du Plantermin oder Prognose eines bereits terminierten Meilensteins änderst. Die Verschiebung wird mit diesem Grund in der Terminhistorie festgehalten.</p>
+    <p class="muted small">Nur ausfüllen, wenn Sie Plantermin oder Prognose eines bereits terminierten Meilensteins ändern. Die Verschiebung wird mit diesem Grund in der Terminhistorie festgehalten.</p>
     <div class="form-grid">
       {{ ui.field('shift_reason', 'Grund der Verschiebung', values, errors, cls='col-8') }}
       {{ ui.field('shift_approved_by', 'Genehmigt durch / CR-ID', values, errors, cls='col-4', hint='z. B. Auftraggeber oder CR-003') }}
@@ -43,7 +43,7 @@
 
   <div class="card">
     <h2>Ampel</h2>
-    <p class="muted small">Die Ampel wird aus Abweichung, Toleranz und Überfälligkeit berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig; sie bleibt sichtbar.</p>
+    <p class="muted small">Die Ampel wird aus Abweichung, Toleranz und Überfälligkeit berechnet. Sie können sie bewusst überschreiben, dann ist eine Begründung nötig; sie bleibt sichtbar.</p>
     <div class="form-grid">
       {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
       {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}

@@ -10,7 +10,7 @@
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="{{ action }}" novalidate>
@@ -48,7 +48,7 @@
 
   <div class="card">
     <h2>Ampel</h2>
-    <p class="muted small">Die Ampel wird aus Endtermin, Status und Aufwand berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig; sie bleibt sichtbar.</p>
+    <p class="muted small">Die Ampel wird aus Endtermin, Status und Aufwand berechnet. Sie können sie bewusst überschreiben, dann ist eine Begründung nötig; sie bleibt sichtbar.</p>
     <div class="form-grid">
       {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
       {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}

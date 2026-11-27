@@ -9,8 +9,8 @@
   </div>
 </div>
 
-{% call ui.help('So liest du die Zeitleiste') %}
-<p>Oben siehst du die <strong>Meilensteine nach Monaten</strong>: ◇ ist der Plantermin, ▲ die aktuelle Prognose (nur wenn sie abweicht), ● der Tag der Abnahme. Darunter steht die <strong>Ereignisliste</strong> in zeitlicher Reihenfolge; die Zeile „Heute“ trennt Vergangenes von Kommendem. Mit den Filtern grenzt du Ereignisarten und Zeitraum ein; der Filter steht in der Adresse und lässt sich als Lesezeichen speichern.</p>
+{% call ui.help('So lesen Sie die Zeitleiste') %}
+<p>Oben sehen Sie die <strong>Meilensteine nach Monaten</strong>: ◇ ist der Plantermin, ▲ die aktuelle Prognose (nur wenn sie abweicht), ● der Tag der Abnahme. Darunter steht die <strong>Ereignisliste</strong> in zeitlicher Reihenfolge; die Zeile „Heute“ trennt Vergangenes von Kommendem. Mit den Filtern grenzen Sie Ereignisarten und Zeitraum ein; der Filter steht in der Adresse und lässt sich als Lesezeichen speichern.</p>
 {% endcall %}
 
 <div class="card">
@@ -32,7 +32,7 @@
 
 {% if tl.totalAll == 0 %}
   {% call ui.empty('calendar', 'Noch nichts auf der Zeitleiste') %}
-    <p>Die Zeitleiste füllt sich von selbst, sobald du Meilensteine mit Terminen, Abnahmen, Entscheidungen oder Statusberichte anlegst. Beginne mit dem ersten Meilenstein.</p>
+    <p>Die Zeitleiste füllt sich von selbst, sobald Sie Meilensteine mit Terminen, Abnahmen, Entscheidungen oder Statusberichte anlegen. Beginnen Sie mit dem ersten Meilenstein.</p>
     <p><a class="btn btn-primary" href="/meilensteine/neu">Meilenstein anlegen</a></p>
   {% endcall %}
 {% else %}
@@ -63,7 +63,7 @@
   {% if tl.grid.capped %}<p class="small muted">Die Übersicht zeigt die ersten 24 Monate; grenze den Zeitraum ein, um spätere Monate zu sehen.</p>{% endif %}
   <p class="small muted">◇ Plan · ▲ Prognose · ● Ist (abgenommen)</p>
   {% else %}
-  <p class="muted">Keine Meilensteine mit Terminen im gewählten Zeitraum. Trage Plantermine an den Meilensteinen ein.</p>
+  <p class="muted">Keine Meilensteine mit Terminen im gewählten Zeitraum. Tragen Sie Plantermine an den Meilensteinen ein.</p>
   {% endif %}
 </section>
 

@@ -45,7 +45,7 @@ router.post('/projekte', (req, res) => {
     throw err;
   }
   setCookie(res, 'pid', uid);
-  res.flash('Projekt angelegt. Ergänze jetzt die Eckdaten.');
+  res.flash('Projekt angelegt. Ergänzen Sie jetzt die Eckdaten.');
   res.redirect('/projekt/bearbeiten');
 });
 

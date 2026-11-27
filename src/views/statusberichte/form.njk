@@ -6,17 +6,17 @@
   <div>
     <div class="breadcrumb"><a href="/statusberichte">Statusberichte</a> › {% if basis %}Neue Version{% else %}Neu{% endif %}</div>
     <h1>{% if basis %}Neue Version von {{ basis.code }}{% else %}Statusbericht erzeugen{% endif %}</h1>
-    <p>Der Datenstand unten kommt aus deinen aktuellen Daten. Ergänze die Texte und speichere den Bericht als Version: Er wird dann eingefroren und nicht mehr umgeschrieben.</p>
+    <p>Der Datenstand unten kommt aus Ihren aktuellen Daten. Ergänzen Sie die Texte und speichern Sie den Bericht als Version: Er wird dann eingefroren und nicht mehr umgeschrieben.</p>
   </div>
 </div>
 
 {% call ui.help('Wie entsteht ein Statusbericht?') %}
-<p>Ein Statusbericht informiert Auftraggeber und Lenkungskreis in wenigen Minuten: <strong>Ampel auf einen Blick, Entscheidungsbedarf zuerst, dann Erreichtes und Ausblick</strong>. Alle Zahlen und Tabellen erzeugt das Cockpit aus den Daten; du ergänzt nur das, was nur du weißt: zwei Sätze Gesamteinschätzung, das Erreichte, den Ausblick.</p>
-<p>„Erreicht“ und „Geplant“ sind Vorschläge aus erledigten und anstehenden Aufgaben, Meilensteinen und Entscheidungen, streiche oder ergänze nach Belieben. Fehler im gespeicherten Bericht korrigierst du über „Neue Version“: Die alte Version bleibt als Nachweis erhalten.</p>
+<p>Ein Statusbericht informiert Auftraggeber und Lenkungskreis in wenigen Minuten: <strong>Ampel auf einen Blick, Entscheidungsbedarf zuerst, dann Erreichtes und Ausblick</strong>. Alle Zahlen und Tabellen erzeugt das Cockpit aus den Daten; Sie ergänzen nur das, was nur Sie wissen: zwei Sätze Gesamteinschätzung, das Erreichte, den Ausblick.</p>
+<p>„Erreicht“ und „Geplant“ sind Vorschläge aus erledigten und anstehenden Aufgaben, Meilensteinen und Entscheidungen, streichen oder ergänzen Sie nach Belieben. Fehler im gespeicherten Bericht korrigieren Sie über „Neue Version“: Die alte Version bleibt als Nachweis erhalten.</p>
 {% endcall %}
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="/statusberichte/neu" novalidate>

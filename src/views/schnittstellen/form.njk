@@ -9,7 +9,7 @@
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 {% if item and item.spec_status == 'eingefroren' %}
 <div class="callout" role="note">{{ ui.icon('shield') }} <span><strong>Die Spezifikation ist eingefroren.</strong> Änderungen an Version, Link oder Status sind nur mit einem genehmigten Änderungsantrag möglich: trage dafür unten die CR-ID ein.</span></div>
@@ -33,7 +33,7 @@
       {{ ui.field('agreed_on', 'Abgestimmt am', values, errors, type='date', cls='col-4') }}
       {{ ui.field('agreed_by', 'Abgestimmt von', values, errors, cls='col-4', hint='z. B. beide Seiten') }}
       {% if item and item.spec_status == 'eingefroren' %}
-      {{ ui.field('change_ref', 'Änderungsantrag (CR-ID)', values, errors, cls='col-4', hint='Nur nötig, wenn du Version, Link oder Status der eingefrorenen Spezifikation änderst.') }}
+      {{ ui.field('change_ref', 'Änderungsantrag (CR-ID)', values, errors, cls='col-4', hint='Nur nötig, wenn Sie Version, Link oder Status der eingefrorenen Spezifikation ändern.') }}
       {% endif %}
     </div>
   </div>
@@ -57,7 +57,7 @@
 
   <div class="card">
     <h2>Ampel</h2>
-    <p class="muted small">Die Ampel wird aus „testbar ab“, Spezifikations- und Umsetzungsstatus berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
+    <p class="muted small">Die Ampel wird aus „testbar ab“, Spezifikations- und Umsetzungsstatus berechnet. Sie können sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
     <div class="form-grid">
       {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
       {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}

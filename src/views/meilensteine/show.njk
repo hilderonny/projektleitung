@@ -34,7 +34,7 @@
     <h2>Abnahmekriterien</h2>
     {% set lines = criteriaLines | zeilen %}
     {% if lines.length %}<ul class="list-plain">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
-    {% else %}<p class="muted">Noch keine Kriterien. Woran erkennst du, dass dieser Meilenstein erreicht ist?</p>{% endif %}
+    {% else %}<p class="muted">Noch keine Kriterien. Woran erkennen Sie, dass dieser Meilenstein erreicht ist?</p>{% endif %}
     {% if m.notes %}<h3 class="card-sub">Notizen</h3><p class="prewrap">{{ m.notes }}</p>{% endif %}
   </div>
 </div>

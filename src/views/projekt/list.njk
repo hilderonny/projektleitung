@@ -2,12 +2,12 @@
 {% import "macros/ui.njk" as ui with context %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Projekte</h1><p>Alle Daten gehören zu genau einem Projekt. Hier wechselst oder archivierst du Projekte.</p></div>
+  <div><h1>Projekte</h1><p>Alle Daten gehören zu genau einem Projekt. Hier wechseln oder archivieren Sie Projekte.</p></div>
   <div class="actions"><a class="btn btn-primary" href="/projekte/neu">{{ ui.icon('plus') }}Neues Projekt</a></div>
 </div>
 
 {% call ui.help('Was ist ein Projekt in dieser Anwendung?') %}
-<p>Alle Daten (Aufgaben, Risiken, Berichte …) gehören zu genau einem Projekt. Du kannst mehrere Projekte nebeneinander führen und oben links zwischen ihnen wechseln. Archivierte Projekte bleiben erhalten und lassen sich wiederherstellen; gelöscht wird nichts.</p>
+<p>Alle Daten (Aufgaben, Risiken, Berichte …) gehören zu genau einem Projekt. Sie können mehrere Projekte nebeneinander führen und oben links zwischen ihnen wechseln. Archivierte Projekte bleiben erhalten und lassen sich wiederherstellen; gelöscht wird nichts.</p>
 {% endcall %}
 
 <div class="card">
@@ -32,7 +32,7 @@
     </tbody>
   </table></div>
   {% else %}
-  {% call ui.empty('folder', 'Kein aktives Projekt') %}<p><a href="/projekte/neu">Lege ein Projekt an</a>, um zu beginnen.</p>{% endcall %}
+  {% call ui.empty('folder', 'Kein aktives Projekt') %}<p><a href="/projekte/neu">Legen Sie ein Projekt an</a>, um zu beginnen.</p>{% endcall %}
   {% endif %}
 </div>
 

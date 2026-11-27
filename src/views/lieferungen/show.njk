@@ -42,7 +42,7 @@
     <h2>Abnahmekriterien</h2>
     {% set lines = item.acceptance_criteria | zeilen %}
     {% if lines.length %}<ul class="list-plain">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
-    {% else %}<p class="muted">Noch keine Kriterien. Woran erkennst du, dass die Lieferung in Ordnung ist?</p>{% endif %}
+    {% else %}<p class="muted">Noch keine Kriterien. Woran erkennen Sie, dass die Lieferung in Ordnung ist?</p>{% endif %}
     {% if item.notes %}<h3 class="card-sub">Bemerkung</h3><p class="prewrap">{{ item.notes }}</p>{% endif %}
   </div>
 </div>

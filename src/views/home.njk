@@ -41,8 +41,8 @@
     {% endfor %}
   </div>
   {% call ui.help('Wie entsteht die Ampel?') %}
-  <p>Jede Dimension wird aus deinen Daten <strong>berechnet</strong>: Termine aus den Meilensteinen und überfälligen Arbeitspaketen, Budget aus genehmigten Änderungen und Aufwandsprognose, Umfang/Qualität aus Änderungsanträgen, Abnahmen und Schnittstellen, Ressourcen aus Aufgaben und Arbeitspaketen, Zulieferer aus Lieferungen und Abhängigkeiten. Die <strong>Gesamtampel ist die schlechteste Dimension</strong>.</p>
-  <p>Du kannst jede Ampel mit einer <strong>Begründung</strong> überschreiben, etwa wenn du mehr weißt als die Daten. Die Begründung steht dann hier im Dashboard, und mit einem Klick gilt wieder der berechnete Wert. Der Trend (↑ besser · → gleich · ↓ schlechter) vergleicht mit dem letzten gespeicherten Statusbericht oder der letzten abgeschlossenen Wochenreview.</p>
+  <p>Jede Dimension wird aus Ihren Daten <strong>berechnet</strong>: Termine aus den Meilensteinen und überfälligen Arbeitspaketen, Budget aus genehmigten Änderungen und Aufwandsprognose, Umfang/Qualität aus Änderungsanträgen, Abnahmen und Schnittstellen, Ressourcen aus Aufgaben und Arbeitspaketen, Zulieferer aus Lieferungen und Abhängigkeiten. Die <strong>Gesamtampel ist die schlechteste Dimension</strong>.</p>
+  <p>Sie können jede Ampel mit einer <strong>Begründung</strong> überschreiben, etwa wenn Sie mehr wissen als die Daten. Die Begründung steht dann hier im Dashboard, und mit einem Klick gilt wieder der berechnete Wert. Der Trend (↑ besser · → gleich · ↓ schlechter) vergleicht mit dem letzten gespeicherten Statusbericht oder der letzten abgeschlossenen Wochenreview.</p>
   {% endcall %}
 </section>
 
@@ -73,7 +73,7 @@
 {% if stepsOpen %}
 <div class="card" id="erste-schritte">
   <div class="card-head"><h2>Erste Schritte</h2></div>
-  <p class="muted">Das Cockpit füllt sich, sobald du Daten erfasst. Beginne mit dem Projektauftrag, er ist die Referenz für alle weiteren Diskussionen.</p>
+  <p class="muted">Das Cockpit füllt sich, sobald Sie Daten erfassen. Beginnen Sie mit dem Projektauftrag, er ist die Referenz für alle weiteren Diskussionen.</p>
   <ul class="steps">
     {% for s in steps %}
     <li>
@@ -103,7 +103,7 @@
       {% endfor %}</tbody>
     </table></div>
     {% else %}
-    {% call ui.empty('flag', 'Noch keine offenen Meilensteine') %}<p>Meilensteine sind die Zwischenziele, an denen du den Fortschritt misst, zum Beispiel „Testumgebung bereit“ oder „Pilotbetrieb gestartet“.</p><p><a class="btn" href="/meilensteine/neu">Meilenstein anlegen</a></p>{% endcall %}
+    {% call ui.empty('flag', 'Noch keine offenen Meilensteine') %}<p>Meilensteine sind die Zwischenziele, an denen Sie den Fortschritt messen, zum Beispiel „Testumgebung bereit“ oder „Pilotbetrieb gestartet“.</p><p><a class="btn" href="/meilensteine/neu">Meilenstein anlegen</a></p>{% endcall %}
     {% endif %}
   </section>
 
@@ -194,7 +194,7 @@
     {% elif dash.suppliers.total %}
     <p class="muted">Keine offenen Lieferungen.</p>
     {% else %}
-    {% call ui.empty('truck', 'Noch keine Lieferanten') %}<p>Externe Firmen, die etwas liefern (Hardware, Software, Dienstleistung), pflegst du hier samt Lieferterminen.</p><p><a class="btn" href="/lieferanten/neu">Lieferant anlegen</a></p>{% endcall %}
+    {% call ui.empty('truck', 'Noch keine Lieferanten') %}<p>Externe Firmen, die etwas liefern (Hardware, Software, Dienstleistung), pflegen Sie hier samt Lieferterminen.</p><p><a class="btn" href="/lieferanten/neu">Lieferant anlegen</a></p>{% endcall %}
     {% endif %}
   </section>
 
@@ -243,7 +243,7 @@
 </section>
 
 {% call ui.help('Was ist das hier?') %}
-<p>Diese Seite fasst den Projektstand auf einer Seite zusammen, so wie die Datei <em>STATUS.md</em> im Handbuch: Sie muss in <strong>fünf Minuten</strong> lesbar sein. Alles hier kommt aus deinen Daten, es gibt keine Doppelpflege. Jede Karte führt zur Liste, jede ID zum Objekt.</p>
-<p>Grundregel: <strong>Eine Aufgabe hat einen Verantwortlichen, ein Datum und ein Ergebnis.</strong> Wöchentlich gehst du die <a href="/review">Review-Checkliste</a> durch, und alle paar Wochen erzeugst du einen <a href="/statusberichte/neu">Statusbericht</a> für den Auftraggeber.</p>
+<p>Diese Seite fasst den Projektstand auf einer Seite zusammen, so wie die Datei <em>STATUS.md</em> im Handbuch: Sie muss in <strong>fünf Minuten</strong> lesbar sein. Alles hier kommt aus Ihren Daten, es gibt keine Doppelpflege. Jede Karte führt zur Liste, jede ID zum Objekt.</p>
+<p>Grundregel: <strong>Eine Aufgabe hat einen Verantwortlichen, ein Datum und ein Ergebnis.</strong> Wöchentlich gehen Sie die <a href="/review">Review-Checkliste</a> durch, und alle paar Wochen erzeugen Sie einen <a href="/statusberichte/neu">Statusbericht</a> für den Auftraggeber.</p>
 {% endcall %}
 {% endblock %}

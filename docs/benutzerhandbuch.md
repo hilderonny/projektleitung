@@ -1,33 +1,33 @@
 # Benutzerhandbuch Projektleitungs-Cockpit
 
-Dieses Handbuch erklärt dir, wie du die Anwendung im Projektalltag nutzt. Es ist für Projektleiterinnen und Projektleiter geschrieben, die nicht jeden Fachbegriff kennen müssen. Wenn dir ein Wort unklar ist, schau ins [Glossar](/glossar) oder in die [Hilfe](/hilfe).
+Dieses Handbuch erklärt Ihnen, wie Sie die Anwendung im Projektalltag nutzen. Es ist für Projektleiterinnen und Projektleiter geschrieben, die nicht jeden Fachbegriff kennen müssen. Wenn Ihnen ein Wort unklar ist, schauen Sie ins [Glossar](/glossar) oder in die [Hilfe](/hilfe).
 
-Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige, lokale Anwendung. Alles bleibt auf deinem Rechner. Es gibt keine Anmeldung, keinen Versand von E-Mails und keine Cloud.
+Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige, lokale Anwendung. Alles bleibt auf Ihrem Rechner. Es gibt keine Anmeldung, keinen Versand von E-Mails und keine Cloud.
 
 ## Einstieg in 10 Minuten
 
-**1. Anwendung starten.** Öffne ein Terminal im Projektordner und gib `npm start` ein. Öffne dann im Browser `http://127.0.0.1:3000`.
+**1. Anwendung starten.** Öffnen Sie ein Terminal im Projektordner und geben Sie `npm start` ein. Öffnen Sie dann im Browser `http://127.0.0.1:3000`.
 
-**2. Projekt anlegen.** Beim ersten Start fragt dich die Anwendung nach dem Projektnamen. Auftraggeber und Projektleitung kannst du gleich mit eintragen.
+**2. Projekt anlegen.** Beim ersten Start fragt Sie die Anwendung nach dem Projektnamen. Auftraggeber und Projektleitung können Sie gleich mit eintragen.
 
-**3. Die Startseite zeigt dir drei erste Schritte.** Sie führen dich zu „Projektauftrag“. Trage dort ein:
+**3. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
 
 - Auftraggeber, Projektleitung, Start- und Endtermin, Budgetrahmen
 - das Hauptziel in einem Satz und mindestens ein messbares Erfolgskriterium
 - was im Umfang enthalten ist und was ausdrücklich **nicht**
 - die Toleranzen (zum Beispiel Termin ± 7 Tage, Budget ± 10 %). Sie bestimmen später die Ampeln.
 
-**4. Menschen erfassen.** Unter „Stakeholder“ legst du Auftraggeber, Fachbereich, Lieferanten und Betrieb an. Wichtig sind Einfluss, Interesse und die Haltung (unterstützend, neutral, skeptisch).
+**4. Menschen erfassen.** Unter „Stakeholder“ legen Sie Auftraggeber, Fachbereich, Lieferanten und Betrieb an. Wichtig sind Einfluss, Interesse und die Haltung (unterstützend, neutral, skeptisch).
 
-**5. Meilensteine anlegen.** Unter „Meilensteine“ trägst du die wichtigen Termine ein, zum Beispiel „Anforderungen freigegeben“ und „Go-live“.
+**5. Meilensteine anlegen.** Unter „Meilensteine“ tragen Sie die wichtigen Termine ein, zum Beispiel „Anforderungen freigegeben“ und „Go-live“.
 
-**6. Aufgaben und Risiken.** Lege unter „Aufgaben“ an, was als Nächstes ansteht (eine Person, ein Datum, ein Ergebnis). Unter „RAID-Log“ hältst du Risiken fest, die dir Sorgen machen.
+**6. Aufgaben und Risiken.** Legen Sie unter „Aufgaben“ an, was als Nächstes ansteht (eine Person, ein Datum, ein Ergebnis). Unter „RAID-Log“ halten Sie Risiken fest, die Ihnen Sorgen machen.
 
-**7. Wochenreview.** Einmal pro Woche öffnest du „Wochenreview“ und gehst die Checkliste durch. Das dauert etwa 30 Minuten und hält alles aktuell.
+**7. Wochenreview.** Einmal pro Woche öffnen Sie „Wochenreview“ und gehen die Checkliste durch. Das dauert etwa 30 Minuten und hält alles aktuell.
 
-> Tipp: Du musst nicht alles sofort ausfüllen. Die Anwendung weist dich unter „Lücken & Hinweise“ darauf hin, was fehlt, ohne dich zu blockieren.
+> Tipp: Sie müssen nicht alles sofort ausfüllen. Die Anwendung weist Sie unter „Lücken & Hinweise“ darauf hin, was fehlt, ohne Sie zu blockieren.
 
-Wenn du erst einmal alles ausprobieren möchtest, lege das Demo-Projekt an (siehe [Demo-Daten](#demo-daten)).
+Wenn Sie erst einmal alles ausprobieren möchten, legen Sie das Demo-Projekt an (siehe [Demo-Daten](#demo-daten)).
 
 ## Aufbau der Navigation
 
@@ -40,28 +40,28 @@ Links steht das Menü in vier Gruppen, oben stehen der Projektumschalter, das Su
 | Steuerung | Aufgaben, RAID-Log, Entscheidungen, Änderungen, Lieferanten, Schnittstellen |
 | Verlauf | Besprechungen, Projekttagebuch, Statusberichte, Abnahmen, Lessons Learned, Kommunikationsplan, Glossar |
 
-**Neu** (Taste <kbd>n</kbd>) öffnet ein Menü, mit dem du von überall ein neues Objekt anlegst, zum Beispiel eine Aufgabe, ein Risiko oder einen Tagebucheintrag.
+**Neu** (Taste <kbd>n</kbd>) öffnet ein Menü, mit dem Sie von überall ein neues Objekt anlegen, zum Beispiel eine Aufgabe, ein Risiko oder einen Tagebucheintrag.
 
 **Suche** (Taste <kbd>/</kbd>) springt in das Suchfeld.
 
-**IDs.** Jedes Objekt bekommt eine feste Nummer: `S-03` für einen Stakeholder, `AP-2.1` für ein Arbeitspaket, `M-04` für einen Meilenstein, `R-007` für ein Risiko, `E-021` für eine Entscheidung, `CR-003` für einen Änderungsantrag. Die Nummern werden nie wiederverwendet. Du kannst sie in Protokollen und Mails verwenden; die Suche findet sie.
+**IDs.** Jedes Objekt bekommt eine feste Nummer: `S-03` für einen Stakeholder, `AP-2.1` für ein Arbeitspaket, `M-04` für einen Meilenstein, `R-007` für ein Risiko, `E-021` für eine Entscheidung, `CR-003` für einen Änderungsantrag. Die Nummern werden nie wiederverwendet. Sie können sie in Protokollen und Mails verwenden; die Suche findet sie.
 
 **Archivieren statt Löschen.** Fast überall gibt es „Archivieren“. Das Objekt verschwindet aus den Listen, bleibt aber erhalten und lässt sich über den Filter „Archiv“ wiederherstellen.
 
 ## Ein typischer Wochenablauf
 
-Das Wochenreview ist der Kern deiner Pflegeroutine. Du startest es unter „Wochenreview“ mit **Review starten** und hakst die Punkte ab (zum Beispiel: Aufgaben der nächsten 14 Tage prüfen, Zulieferer abfragen, RAID-Log durchsehen, Ampeln prüfen, Datensicherung prüfen). Zu jedem Punkt gibt es einen Link auf die passende Seite und eine aktuelle Zahl.
+Das Wochenreview ist der Kern Ihrer Pflegeroutine. Sie starten es unter „Wochenreview“ mit **Review starten** und haken die Punkte ab (zum Beispiel: Aufgaben der nächsten 14 Tage prüfen, Zulieferer abfragen, RAID-Log durchsehen, Ampeln prüfen, Datensicherung prüfen). Zu jedem Punkt gibt es einen Link auf die passende Seite und eine aktuelle Zahl.
 
 1. **Montag oder Freitag:** Review starten, Punkt für Punkt durchgehen.
-2. **Unter „Lücken & Hinweise“** siehst du alles, was fehlt oder veraltet ist, mit Link zur Stelle. Erledige das Wichtigste.
-3. **Review abschließen:** Die Anwendung öffnet danach einen vorbereiteten **Wochenrückblick** im Projekttagebuch. Prüfe den Text, ergänze ihn und speichere ihn.
+2. **Unter „Lücken & Hinweise“** sehen Sie alles, was fehlt oder veraltet ist, mit Link zur Stelle. Erledigen Sie das Wichtigste.
+3. **Review abschließen:** Die Anwendung öffnet danach einen vorbereiteten **Wochenrückblick** im Projekttagebuch. Prüfen Sie den Text, ergänzen Sie ihn und speichern Sie ihn.
 4. **Alle zwei bis vier Wochen:** einen Statusbericht erzeugen (siehe unten).
 
-Nicht abgehakte Punkte blockieren den Abschluss nicht. Die Anwendung erinnert dich aber auf der Startseite, wenn die letzte Review mehr als sieben Tage zurückliegt.
+Nicht abgehakte Punkte blockieren den Abschluss nicht. Die Anwendung erinnert Sie aber auf der Startseite, wenn die letzte Review mehr als sieben Tage zurückliegt.
 
 ## Die Startseite (Dashboard)
 
-Oben steht die **Projektampel** mit Trend. Darunter siehst du fünf Dimensionen (Termine, Budget, Umfang/Qualität, Ressourcen/Team, Zulieferer), Kennzahlen, Fristen, Heads-up-Notizen und Hinweise.
+Oben steht die **Projektampel** mit Trend. Darunter sehen Sie fünf Dimensionen (Termine, Budget, Umfang/Qualität, Ressourcen/Team, Zulieferer), Kennzahlen, Fristen, Heads-up-Notizen und Hinweise.
 
 ### Ampel und Überschreibung
 
@@ -73,7 +73,7 @@ Oben steht die **Projektampel** mit Trend. Darunter siehst du fünf Dimensionen 
 
 Die Farbe wird nie allein verwendet; zu jedem Status gehören ein Symbol und ein Text.
 
-Die **Gesamtampel ist die schlechteste der fünf Dimensionen**. Jede Dimension wird aus deinen Daten berechnet. Einige Beispiele:
+Die **Gesamtampel ist die schlechteste der fünf Dimensionen**. Jede Dimension wird aus Ihren Daten berechnet. Einige Beispiele:
 
 - **Termine:** ein überfälliger Meilenstein ist rot, ein Verzug innerhalb der Toleranz ist gelb.
 - **Budget:** genehmigte Zusatzkosten aus Änderungsanträgen gegen das Budget und der Aufwand der Arbeitspakete gegen den Plan.
@@ -81,67 +81,79 @@ Die **Gesamtampel ist die schlechteste der fünf Dimensionen**. Jede Dimension w
 - **Ressourcen/Team:** überfällige Aufgaben, blockierte Arbeitspakete, Personalrisiken.
 - **Zulieferer:** Lieferungen und Abhängigkeiten.
 
-Klicke eine Ampel an, um zu sehen, **warum** sie so steht. Wenn du mehr weißt als die Daten, kannst du sie **mit Begründung überschreiben** (Seite der Ampel, „Überschreiben“). Die Überschreibung ist sichtbar markiert („manuell“) und gilt, bis du sie über **Aufheben** zurücknimmst. Frühere Überschreibungen bleiben mit Begründung im Verlauf. Prüfe sie bei jeder Review; vergessene Überschreibungen verfälschen das Bild.
+Klicken Sie eine Ampel an, um zu sehen, **warum** sie so steht. Wenn Sie mehr wissen als die Daten, können Sie sie **mit Begründung überschreiben** (Seite der Ampel, „Überschreiben“). Die Überschreibung ist sichtbar markiert („manuell“) und gilt, bis Sie sie über **Aufheben** zurücknehmen. Frühere Überschreibungen bleiben mit Begründung im Verlauf. Prüfen Sie sie bei jeder Review; vergessene Überschreibungen verfälschen das Bild.
 
 Der **Trend** (besser, gleich, schlechter) vergleicht mit dem letzten Statusbericht oder der letzten abgeschlossenen Wochenreview.
 
 ## Lücken und Hinweise
 
-Unter „Lücken & Hinweise“ sammelt die Anwendung alles, was fehlt oder zu alt ist: ein Arbeitspaket ohne Verantwortlichen, ein Risiko ohne Maßnahme, eine Entscheidung ohne Frist, ein Protokoll, das noch nicht verschickt wurde, ein Stakeholder, der länger nicht kontaktiert wurde. Du kannst nach Bereich filtern. Alles ist ein **Hinweis, keine Sperre**. Du entscheidest, was du erledigst.
+Unter „Lücken & Hinweise“ sammelt die Anwendung alles, was fehlt oder zu alt ist: ein Arbeitspaket ohne Verantwortlichen, ein Risiko ohne Maßnahme, eine Entscheidung ohne Frist, ein Protokoll, das noch nicht verschickt wurde, ein Stakeholder, der länger nicht kontaktiert wurde. Sie können nach Bereich filtern. Alles ist ein **Hinweis, keine Sperre**. Sie entscheiden, was Sie erledigen.
+
+**Markierungen in den Formularen:**
+
+| Markierung | Bedeutung |
+|---|---|
+| rotes Sternchen (Pflichtfeld) | Ohne diese Angabe wird nicht gespeichert. |
+| „(empfohlen)“ | Darf leer bleiben. Solange es fehlt, erscheint ein Hinweis unter „Lücken & Hinweise“. |
+| keine | Optional. |
+
+Grauer, kursiver Text in einem leeren Feld ist ein **Beispiel**, kein vorausgefüllter Wert. Er verschwindet, sobald Sie tippen. Die Regel, worauf es ankommt, steht dauerhaft unter dem Feld.
 
 ## Planung
 
 ### Projektauftrag
-Hier stehen Ziel, Umfang, Budget, Termine, Toleranzen, Erfolgskriterien und Rahmenbedingungen. Änderungen werden im Verlauf festgehalten. Im Abschnitt **Versionen** am Ende der Seite hältst du bewusst eine neue Fassung des Auftrags fest (Version, Datum, Änderung, Freigabe).
+Hier stehen Ziel, Umfang, Budget, Termine, Toleranzen, Erfolgskriterien und Rahmenbedingungen. Änderungen werden im Verlauf festgehalten. Im Abschnitt **Versionen** am Ende der Seite halten Sie bewusst eine neue Fassung des Auftrags fest (Version, Datum, Änderung, Freigabe).
+
+Der aufklappbare Hilfetext oben auf der Seite erklärt, wie Sie die Felder gut ausfüllen, mit Beispielen aus dem Demo-Projekt. Fehlen empfohlene Angaben, zeigt die Seite sie im Kasten **Noch offen**. Empfohlen sind Auftraggeber, Projektleitung, Start und Ende, Budgetrahmen, Freigabedatum, Ausgangslage, Hauptziel, Umfang (enthalten und nicht enthalten), beide Toleranzen und mindestens ein Erfolgskriterium mit Messgröße, Zielwert und Messmethode.
 
 ### Stakeholder
-Eine Zeile je Person oder Gruppe: Einfluss, Interesse, Haltung, Erwartung, Befürchtung, Strategie. Die Anwendung ordnet sie in einer **Matrix** ein (eng steuern, zufriedenstellen, einbeziehen, beobachten) und erinnert an überfällige Kontakte. Unter **Erwartungen** hältst du fest, was jemand erwartet und was du geantwortet hast.
+Eine Zeile je Person oder Gruppe: Einfluss, Interesse, Haltung, Erwartung, Befürchtung, Strategie. Die Anwendung ordnet sie in einer **Matrix** ein (eng steuern, zufriedenstellen, einbeziehen, beobachten) und erinnert an überfällige Kontakte. Unter **Erwartungen** halten Sie fest, was jemand erwartet und was Sie geantwortet haben.
 
 ### Arbeitspakete und RACI
-Arbeitspakete bilden den Projektstrukturplan (`AP-1`, `AP-2.1` …) mit Zeitraum, Aufwand (Plan, Ist, Rest) und Status. Aufwand und Fortschritt von Oberpaketen werden aus den Unterpaketen summiert. In der **RACI-Matrix** legst du pro Paket fest, wer verantwortet (A, genau eine Person), wer ausführt (R), wer gefragt wird (C) und wer informiert wird (I). Die Anwendung prüft, ob jedes Paket genau ein A und mindestens ein R hat.
+Arbeitspakete bilden den Projektstrukturplan (`AP-1`, `AP-2.1` …) mit Zeitraum, Aufwand (Plan, Ist, Rest) und Status. Aufwand und Fortschritt von Oberpaketen werden aus den Unterpaketen summiert. In der **RACI-Matrix** legen Sie pro Paket fest, wer verantwortet (A, genau eine Person), wer ausführt (R), wer gefragt wird (C) und wer informiert wird (I). Die Anwendung prüft, ob jedes Paket genau ein A und mindestens ein R hat.
 
 ### Meilensteine
-Ein Meilenstein hat Plantermin, Prognose, Verantwortlichen, Abnahmeverantwortlichen und Abnahmekriterien. **Verschiebst du einen Termin, musst du die Verschiebung begründen**; sie landet in der Terminhistorie (Reiter „Terminhistorie“). Den Status eines Meilensteins setzt normalerweise die Abnahme (siehe unten).
+Ein Meilenstein hat Plantermin, Prognose, Verantwortlichen, Abnahmeverantwortlichen und Abnahmekriterien. **Verschieben Sie einen Termin, müssen Sie die Verschiebung begründen**; sie landet in der Terminhistorie (Reiter „Terminhistorie“). Den Status eines Meilensteins setzt normalerweise die Abnahme (siehe unten).
 
 ## Steuerung
 
 ### Aufgaben
-Eine Aufgabe hat einen Verantwortlichen, ein Fälligkeitsdatum und ein erwartetes Ergebnis. Über die Sichten „Heute und überfällig“, „Nächste 14 Tage“, „Blockiert“ und „Nach Verantwortlichem“ behältst du den Überblick. Den Status änderst du direkt in der Liste.
+Eine Aufgabe hat einen Verantwortlichen, ein Fälligkeitsdatum und ein erwartetes Ergebnis. Über die Sichten „Heute und überfällig“, „Nächste 14 Tage“, „Blockiert“ und „Nach Verantwortlichem“ behalten Sie den Überblick. Den Status ändern Sie direkt in der Liste.
 
 ### RAID-Log
-Vier Arten in einer Liste: **R**isiken (Wahrscheinlichkeit × Auswirkung ergibt den Risikowert), **A**nnahmen, **I**ssues (eingetretene Probleme) und **D**ependencies (Abhängigkeiten). Mit **Geprüft** vermerkst du, dass du einen Eintrag angesehen hast; nach 14 Tagen ohne Prüfung erscheint ein Hinweis. Tritt ein Risiko ein, wandelst du es mit **In Issue umwandeln** um.
+Vier Arten in einer Liste: **R**isiken (Wahrscheinlichkeit × Auswirkung ergibt den Risikowert), **A**nnahmen, **I**ssues (eingetretene Probleme) und **D**ependencies (Abhängigkeiten). Mit **Geprüft** vermerken Sie, dass Sie einen Eintrag angesehen haben; nach 14 Tagen ohne Prüfung erscheint ein Hinweis. Tritt ein Risiko ein, wandeln Sie es mit **In Issue umwandeln** um.
 
 ### Entscheidungen
-Halte fest, **wer was warum entschieden hat**. Offene Entscheidungen haben eine Frist und eine Folge, falls sie zu spät fällt. Tritt eine neue Entscheidung an die Stelle einer alten, markierst du die alte als „überholt“.
+Halten Sie fest, **wer was warum entschieden hat**. Offene Entscheidungen haben eine Frist und eine Folge, falls sie zu spät fällt. Tritt eine neue Entscheidung an die Stelle einer alten, markieren Sie die alte als „überholt“.
 
 ### Änderungen (Änderungsanträge)
-Jeder Änderungswunsch wird als Antrag erfasst, mit Aufwand, **Zusatzkosten** und Terminfolge. Innerhalb der Toleranz entscheidest du, darüber entscheiden Auftraggeber oder Lenkungskreis; die Anwendung weist darauf hin. Die Summen genehmigter Änderungen fließen in die Budget-Ampel ein. Ist-Kosten erfasst die Anwendung nicht, nur Plan- und Änderungskosten.
+Jeder Änderungswunsch wird als Antrag erfasst, mit Aufwand, **Zusatzkosten** und Terminfolge. Innerhalb der Toleranz entscheiden Sie, darüber entscheiden Auftraggeber oder Lenkungskreis; die Anwendung weist darauf hin. Die Summen genehmigter Änderungen fließen in die Budget-Ampel ein. Ist-Kosten erfasst die Anwendung nicht, nur Plan- und Änderungskosten.
 
 ### Lieferanten, Lieferungen, Mängel
-Pro Lieferant gibt es eine Checkliste für den Start, Lieferungen (`L-01.1`) und Mängel (`MG-001`). Die Anwendung weist darauf hin, wann du nachfragen solltest, und färbt die Lieferantenampel nach der schlechtesten Lieferung.
+Pro Lieferant gibt es eine Checkliste für den Start, Lieferungen (`L-01.1`) und Mängel (`MG-001`). Die Anwendung weist darauf hin, wann Sie nachfragen sollten, und färbt die Lieferantenampel nach der schlechtesten Lieferung.
 
 ### Schnittstellen
-Beschreibe jede Schnittstelle (Anbieter, Verbraucher, Protokoll, Sicherheit, Datenschutz). Ist eine Spezifikation **eingefroren**, kannst du sie nur noch mit einem genehmigten Änderungsantrag (CR-ID) ändern. Offene Fragen verwaltest du unter **Fragen** (`Q-001`).
+Beschreiben Sie jede Schnittstelle (Anbieter, Verbraucher, Protokoll, Sicherheit, Datenschutz). Ist eine Spezifikation **eingefroren**, können Sie sie nur noch mit einem genehmigten Änderungsantrag (CR-ID) ändern. Offene Fragen verwalten Sie unter **Fragen** (`Q-001`).
 
 ## Verlauf
 
 ### Besprechungen und Protokolle
-Lege ein Protokoll mit Teilnehmern, Ergebnissen und offenen Punkten an. Status: Entwurf, versendet, genehmigt. Die Anwendung erinnert, wenn ein Protokoll nicht innerhalb von 24 Stunden verschickt wurde; Einwände sind innerhalb von drei Arbeitstagen möglich. Die Anwendung **versendet nichts**; du verschickst das Protokoll selbst und setzt den Status.
+Legen Sie ein Protokoll mit Teilnehmern, Ergebnissen und offenen Punkten an. Status: Entwurf, versendet, genehmigt. Die Anwendung erinnert, wenn ein Protokoll nicht innerhalb von 24 Stunden verschickt wurde; Einwände sind innerhalb von drei Arbeitstagen möglich. Die Anwendung **versendet nichts**; Sie verschicken das Protokoll selbst und setzen den Status.
 
-**Protokoll → Aufgaben, Entscheidungen, Risiken:** Auf der Protokollseite wählst du **Aus dem Protokoll übernehmen**. In einer Tabelle trägst du Zeilen für Aufgaben, Entscheidungen und RAID-Einträge ein (Titel, Verantwortlicher, Datum). Alles wird in **einem Schritt** angelegt. Stimmt eine Zeile nicht, wird **nichts** angelegt, und du siehst, welche Zeile den Fehler hat. Die neuen Objekte sind mit dem Protokoll verknüpft.
+**Protokoll → Aufgaben, Entscheidungen, Risiken:** Auf der Protokollseite wählen Sie **Aus dem Protokoll übernehmen**. In einer Tabelle tragen Sie Zeilen für Aufgaben, Entscheidungen und RAID-Einträge ein (Titel, Verantwortlicher, Datum). Alles wird in **einem Schritt** angelegt. Stimmt eine Zeile nicht, wird **nichts** angelegt, und Sie sehen, welche Zeile den Fehler hat. Die neuen Objekte sind mit dem Protokoll verknüpft.
 
 ### Projekttagebuch
-Das Tagebuch ist das Gedächtnis des Projekts. **Ein gespeicherter Eintrag wird nie geändert.** Korrekturen und Ergänzungen fügst du als Zusatz mit Zeitstempel unter dem Eintrag an („Ergänzen“). Es gibt Tageseinträge und **Wochenrückblicke** (Ampel, Erreicht, Nicht erreicht, neue Risiken, nächste Woche, Stimmung). Archivieren geht nur mit Begründung.
+Das Tagebuch ist das Gedächtnis des Projekts. **Ein gespeicherter Eintrag wird nie geändert.** Korrekturen und Ergänzungen fügen Sie als Zusatz mit Zeitstempel unter dem Eintrag an („Ergänzen“). Es gibt Tageseinträge und **Wochenrückblicke** (Ampel, Erreicht, Nicht erreicht, neue Risiken, nächste Woche, Stimmung). Archivieren geht nur mit Begründung.
 
 ### Statusberichte
-Unter „Statusberichte“ → **Neu** erzeugst du einen Bericht. Die Anwendung schlägt Ampeln, Kennzahlen, Erreichtes und Geplantes aus deinen Daten vor; du streichst und ergänzt. Mit dem Speichern wird der Bericht **eingefroren**: Er ist nicht mehr änderbar, auch der Datenstand bleibt erhalten. So bleibt nachvollziehbar, was du wann berichtet hast.
+Unter „Statusberichte“ → **Neu** erzeugen Sie einen Bericht. Die Anwendung schlägt Ampeln, Kennzahlen, Erreichtes und Geplantes aus Ihren Daten vor; Sie streichen und ergänzen. Mit dem Speichern wird der Bericht **eingefroren**: Er ist nicht mehr änderbar, auch der Datenstand bleibt erhalten. So bleibt nachvollziehbar, was Sie wann berichtet haben.
 
-- **Korrigieren:** Öffne den Bericht und wähle **Neue Version (Korrektur)**. Es entsteht ein neuer Bericht mit höherer Versionsnummer; der alte bleibt bestehen.
-- **Drucken:** Öffne den Bericht und wähle **Druckansicht**. Dort kannst du über den Browser drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) oder als PDF speichern.
-- **Versand:** Die Anwendung verschickt nichts. Mit „versendet“ vermerkst du, dass du den Bericht verschickt hast; das aktualisiert den Kommunikationsplan.
+- **Korrigieren:** Öffnen Sie den Bericht und wählen Sie **Neue Version (Korrektur)**. Es entsteht ein neuer Bericht mit höherer Versionsnummer; der alte bleibt bestehen.
+- **Drucken:** Öffnen Sie den Bericht und wählen Sie **Druckansicht**. Dort können Sie über den Browser drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) oder als PDF speichern.
+- **Versand:** Die Anwendung verschickt nichts. Mit „versendet“ vermerken Sie, dass Sie den Bericht verschickt haben; das aktualisiert den Kommunikationsplan.
 
 ### Abnahmen
-Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins werden als Prüfliste übernommen; du bewertest jedes Kriterium und erfasst Mängel mit Schweregrad, Frist und Verantwortlichem. Das **Ergebnis setzt den Meilensteinstatus**:
+Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins werden als Prüfliste übernommen; Sie bewerten jedes Kriterium und erfassen Mängel mit Schweregrad, Frist und Verantwortlichem. Das **Ergebnis setzt den Meilensteinstatus**:
 
 | Abnahmeergebnis | Meilenstein wird |
 |---|---|
@@ -153,45 +165,45 @@ Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins
 Eine neue, noch offene Abnahme stuft einen bereits abgenommenen Meilenstein nicht zurück.
 
 ### Lessons Learned
-Erkenntnisse und **Retros** nach Meilensteinen. Maßnahmen legst du direkt als Aufgabe an. Auf der Liste weist die Anwendung auf abgenommene Meilensteine ohne Retro hin.
+Erkenntnisse und **Retros** nach Meilensteinen. Maßnahmen legen Sie direkt als Aufgabe an. Auf der Liste weist die Anwendung auf abgenommene Meilensteine ohne Retro hin.
 
 ### Kommunikationsplan
 Drei Reiter: **Regeltermine** (zum Beispiel Jour fixe, Lenkungskreis), **Berichte** (wer bekommt welchen Bericht wie oft) und **Stakeholder** (Informationsbedarf und Kanal je Person). Fällige Berichte erscheinen als Hinweis.
 
 ### Glossar
-Abkürzungen und Fachbegriffe. Gedacht für alle Beteiligten und für deine Vertretung.
+Abkürzungen und Fachbegriffe. Gedacht für alle Beteiligten und für Ihre Vertretung.
 
 ## Zeitleiste
 
 Die **Zeitleiste** (Menü „Überblick“) zeigt das Projekt in zeitlicher Reihenfolge.
 
 - Oben stehen die **Meilensteine nach Monaten**: ◇ Plantermin, ▲ Prognose (nur wenn sie abweicht), ● Tag der Abnahme.
-- Darunter folgen die **Ereignisse** nach Monaten: Meilensteine, Terminverschiebungen (mit Begründung), Abnahmen, Entscheidungen, Statusberichte, abgeschlossene Wochenreviews und eine Auswahl aus dem Tagebuch (Wochenrückblicke und Tage mit gelber oder roter Ampel). Besprechungen blendest du bei Bedarf ein.
+- Darunter folgen die **Ereignisse** nach Monaten: Meilensteine, Terminverschiebungen (mit Begründung), Abnahmen, Entscheidungen, Statusberichte, abgeschlossene Wochenreviews und eine Auswahl aus dem Tagebuch (Wochenrückblicke und Tage mit gelber oder roter Ampel). Besprechungen blenden Sie bei Bedarf ein.
 - Die Zeile **Heute** trennt Vergangenes von Kommendem.
-- **Filter** nach Ereignisart und Zeitraum stehen in der Adresse; du kannst die Seite als Lesezeichen speichern.
+- **Filter** nach Ereignisart und Zeitraum stehen in der Adresse; Sie können die Seite als Lesezeichen speichern.
 
 ## Suche
 
 Das Suchfeld oben durchsucht **alle** Bereiche des aktuellen Projekts: Aufgaben, RAID, Entscheidungen, Änderungen, Arbeitspakete, Meilensteine, Stakeholder, Lieferanten, Lieferungen, Mängel, Schnittstellen, Fragen, Besprechungen, Tagebuch, Abnahmen, Lessons, Glossar, Statusberichte und Heads-up-Notizen.
 
-- Gib ein oder mehrere Wörter ein. Gefunden wird, was **alle** Wörter enthält; Wortanfänge genügen.
+- Geben Sie ein oder mehrere Wörter ein. Gefunden wird, was **alle** Wörter enthält; Wortanfänge genügen.
 - Groß- und Kleinschreibung und Umlaute spielen keine Rolle. „pruefung“ findet „Prüfung“.
-- Gibst du eine **ID** ein (`R-007`, `AP-2.1`), steht das Objekt mit dieser ID ganz oben.
+- Geben Sie eine **ID** ein (`R-007`, `AP-2.1`), steht das Objekt mit dieser ID ganz oben.
 - Treffer sind nach Art gruppiert und zeigen ID, Titel, Status und einen Textausschnitt mit markiertem Treffer.
 - **Archivierte** Einträge werden nur mit „Archiv einbeziehen“ durchsucht.
 - Sonderzeichen wie Anführungszeichen oder Klammern sind unproblematisch; sie werden ignoriert.
 
 ## Einarbeitung und Übergabe (Vertretung)
 
-Unter „Einarbeitung“ stellt die Anwendung zusammen, was eine Vertretung wissen muss: Lesereihenfolge, wichtigste Fakten, Regeltermine, Fälligkeiten der nächsten 28 Tage, Eskalationswege und offene Zusagen. Du pflegst nur zwei Dinge selbst:
+Unter „Einarbeitung“ stellt die Anwendung zusammen, was eine Vertretung wissen muss: Lesereihenfolge, wichtigste Fakten, Regeltermine, Fälligkeiten der nächsten 28 Tage, Eskalationswege und offene Zusagen. Sie pflegen nur zwei Dinge selbst:
 
 - das **Übergabeprotokoll** (Zeitraum, Vertretung, Notfallkontakt, besondere Hinweise, mündliche Zusagen)
 - die **Zugangsfundorte** (System, **wo** der Zugang liegt, wer ihn vergibt)
 
-> **Keine Passwörter!** Trage nie Passwörter ein, nur Fundorte („Passwortmanager, Tresor Projekt X“). Die Anwendung warnt, wenn eine Eingabe nach einem Passwort aussieht (zum Beispiel „Passwort: …“). Die Warnung blockiert nichts; entfernen musst du den Wert selbst.
+> **Keine Passwörter!** Tragen Sie nie Passwörter ein, nur Fundorte („Passwortmanager, Tresor Projekt X“). Die Anwendung warnt, wenn eine Eingabe nach einem Passwort aussieht (zum Beispiel „Passwort: …“). Die Warnung blockiert nichts; entfernen müssen Sie den Wert selbst.
 
 ### Heads-up
-Unter „Heads-up“ stehen kurze Notizen, die in keine Tabelle passen („Urlaub im Kernteam“, „Wartungsfenster am Sonntag“). Sie erscheinen auf der Startseite, bis das Ablaufdatum erreicht ist oder du sie als erledigt markierst.
+Unter „Heads-up“ stehen kurze Notizen, die in keine Tabelle passen („Urlaub im Kernteam“, „Wartungsfenster am Sonntag“). Sie erscheinen auf der Startseite, bis das Ablaufdatum erreicht ist oder Sie sie als erledigt markieren.
 
 ## Datensicherung und Wiederherstellung
 
@@ -203,7 +215,7 @@ Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.
 npm run backup
 ```
 
-Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopiere Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
+Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopieren Sie Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
 
 **Wiederherstellen (eine Datei zurückkopieren):**
 
@@ -224,31 +236,31 @@ Zum Ausprobieren gibt es ein fertiges Demo-Projekt:
 npm run seed:demo
 ```
 
-Es wird als normales Projekt neben deinen eigenen angelegt und erscheint im Projektumschalter oben links (nach dem Neuladen der Seite). Alle Termine der Demo liegen relativ zu **heute**; wenn du die Demo später neu erzeugst (`npm run seed:demo -- --force`), stimmen Ampeln und „überfällig“ wieder. Deine eigenen Projekte werden dabei nie verändert. Wenn du die Demo nicht mehr brauchst, archivierst du sie unter „Projekte“.
+Es wird als normales Projekt neben Ihren eigenen angelegt und erscheint im Projektumschalter oben links (nach dem Neuladen der Seite). Alle Termine der Demo liegen relativ zu **heute**; wenn Sie die Demo später neu erzeugen (`npm run seed:demo -- --force`), stimmen Ampeln und „überfällig“ wieder. Ihre eigenen Projekte werden dabei nie verändert. Wenn Sie die Demo nicht mehr brauchen, archivieren Sie sie unter „Projekte“.
 
 ## Häufige Fragen
 
-**Warum ist meine Ampel rot, obwohl ich nichts geändert habe?** Termine laufen weiter: Ein Meilenstein, dessen Termin gestern war, ist heute überfällig. Öffne die Ampel, dort stehen die Gründe.
+**Warum ist meine Ampel rot, obwohl ich nichts geändert habe?** Termine laufen weiter: Ein Meilenstein, dessen Termin gestern war, ist heute überfällig. Öffnen Sie die Ampel, dort stehen die Gründe.
 
-**Kann ich eine Ampel einfach auf grün setzen?** Ja, mit Begründung (siehe „Ampel und Überschreibung“). Die Überschreibung bleibt sichtbar, bis du sie aufhebst.
+**Kann ich eine Ampel einfach auf grün setzen?** Ja, mit Begründung (siehe „Ampel und Überschreibung“). Die Überschreibung bleibt sichtbar, bis Sie sie aufheben.
 
-**Ich habe etwas falsch eingetragen. Was tun?** Fast alles kannst du bearbeiten. Ausnahmen sind absichtlich eingefroren: gespeicherte Statusberichte (neue Version anlegen) und Tagebucheinträge (mit „Ergänzen“ korrigieren).
+**Ich habe etwas falsch eingetragen. Was tun?** Fast alles können Sie bearbeiten. Ausnahmen sind absichtlich eingefroren: gespeicherte Statusberichte (neue Version anlegen) und Tagebucheinträge (mit „Ergänzen“ korrigieren).
 
-**Wie lösche ich einen Eintrag?** Archiviere ihn. Er verschwindet aus den Listen, bleibt aber für Verlauf und Verknüpfungen erhalten und lässt sich wiederherstellen.
+**Wie lösche ich einen Eintrag?** Archivieren Sie ihn. Er verschwindet aus den Listen, bleibt aber für Verlauf und Verknüpfungen erhalten und lässt sich wiederherstellen.
 
-**Die Suche findet etwas nicht.** Prüfe, ob es archiviert ist („Archiv einbeziehen“). Suche nach Wortanfängen und mit weniger Wörtern. Ein Eintrag aus einem anderen Projekt erscheint nur nach dem Projektwechsel.
+**Die Suche findet etwas nicht.** Prüfen Sie, ob es archiviert ist („Archiv einbeziehen“). Suchen Sie nach Wortanfängen und mit weniger Wörtern. Ein Eintrag aus einem anderen Projekt erscheint nur nach dem Projektwechsel.
 
-**Es erscheint eine Fehlerseite mit einer Fehler-ID.** Lade die Seite neu. Hilft das nicht, notiere die Fehler-ID und den Zeitpunkt; die technischen Details stehen in `data/logs/app.log`. Deine gespeicherten Daten sind nicht betroffen.
+**Es erscheint eine Fehlerseite mit einer Fehler-ID.** Laden Sie die Seite neu. Hilft das nicht, notieren Sie die Fehler-ID und den Zeitpunkt; die technischen Details stehen in `data/logs/app.log`. Ihre gespeicherten Daten sind nicht betroffen.
 
-**Meldung „Die Anfrage konnte nicht bestätigt werden.“** Das Sicherheitstoken der Seite ist abgelaufen, zum Beispiel weil die Seite sehr lange offen war. Lade die Seite neu und versuche es erneut.
+**Meldung „Die Anfrage konnte nicht bestätigt werden.“** Das Sicherheitstoken der Seite ist abgelaufen, zum Beispiel weil die Seite sehr lange offen war. Laden Sie die Seite neu und versuchen Sie es erneut.
 
-**Kann ich mehrere Projekte führen?** Ja. Oben links wechselst du das Projekt. Die Daten sind strikt getrennt.
+**Kann ich mehrere Projekte führen?** Ja. Oben links wechseln Sie das Projekt. Die Daten sind strikt getrennt.
 
 ## Grenzen
 
 - **Keine Passwörter speichern.** Nur Fundorte.
 - **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person auf einem Rechner gedacht und nur über `127.0.0.1` erreichbar.
-- **Kein Versand von E-Mails.** Du verschickst Berichte und Protokolle selbst und vermerkst es.
+- **Kein Versand von E-Mails.** Sie verschicken Berichte und Protokolle selbst und vermerken es.
 - **Keine Ist-Kosten.** Die Anwendung kennt Budget, Toleranz und Zusatzkosten aus Änderungsanträgen, aber keine gebuchten Kosten.
 - **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Projektdatenbank.
 - **Keine automatische Wiederherstellung** aus der Anwendung heraus (siehe Datensicherung).

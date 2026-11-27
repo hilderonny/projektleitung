@@ -19,7 +19,7 @@ npm run seed:demo    # Demo-Projekt als normales Projekt im Datenordner (-- --fo
 Konfiguration per Umgebungsvariablen: `PORT` (3000), `DATA_DIR` (`./data`), `BACKUP_DIR` (`<DATA_DIR>/backups`), `LOG_DIR` (`<DATA_DIR>/logs`).
 
 ## Konventionen
-- UI vollständig deutsch, Datum Anzeige `TT.MM.JJJJ`, Speicherung ISO `JJJJ-MM-TT`. Code/Bezeichner/Commits englisch, Kommentare knapp deutsch.
+- UI vollständig deutsch, **Anrede „Sie“** (auch Hilfetexte, Meldungen, Benutzerhandbuch; `test/anrede.test.js` prüft auf Du-Pronomen), Datum Anzeige `TT.MM.JJJJ`, Speicherung ISO `JJJJ-MM-TT`. Code/Bezeichner/Commits englisch, Kommentare knapp deutsch.
 - Schichten: `routes/` (HTTP, Validierung) → `services/` (Fachlogik, kein HTTP) → `db/` (SQL). **Keine Geschäftslogik in Templates.**
 - Alle Daten hängen an `project_id`. Alle Queries parametrisiert. **Jedes Projekt hat eine eigene Datenbank** (`data/projects/<uid>/project.db`); `project_id` ist dort immer 1 (siehe M7).
 - Soft-Delete über `archived_at`; endgültiges Löschen nur mit Bestätigung.

@@ -42,8 +42,8 @@
 {% endif %}
 
 {% call ui.help('So funktioniert die Übernahme') %}
-<p>Trage in die Tabellen ein, was aus der Besprechung folgt. Leere Zeilen werden ignoriert. Mit „Weitere Zeile“ kommen neue hinzu. Beim Speichern wird <strong>alles oder nichts</strong> angelegt, jeweils mit Rückverweis auf dieses Protokoll.</p>
-<p>Bei Entscheidungen gilt: Steht ein Beschluss im Feld „Beschluss“, wird die Entscheidung als <em>beschlossen</em> mit dem Datum der Besprechung angelegt, sonst als <em>vorgeschlagen</em>. Weitere Angaben ergänzt du danach in den jeweiligen Modulen.</p>
+<p>Tragen Sie in die Tabellen ein, was aus der Besprechung folgt. Leere Zeilen werden ignoriert. Mit „Weitere Zeile“ kommen neue hinzu. Beim Speichern wird <strong>alles oder nichts</strong> angelegt, jeweils mit Rückverweis auf dieses Protokoll.</p>
+<p>Bei Entscheidungen gilt: Steht ein Beschluss im Feld „Beschluss“, wird die Entscheidung als <em>beschlossen</em> mit dem Datum der Besprechung angelegt, sonst als <em>vorgeschlagen</em>. Weitere Angaben ergänzen Sie danach in den jeweiligen Modulen.</p>
 {% endcall %}
 
 <form method="post" action="/besprechungen/{{ item.id }}/uebernehmen" novalidate>

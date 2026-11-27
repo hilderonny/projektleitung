@@ -35,7 +35,7 @@ const MODULE_PURPOSE = {
 const CONCEPTS = [
   [
     'Ampel',
-    'Im Plan, Gefahr oder Plan verfehlt. Wird aus deinen Daten berechnet und lässt sich mit Begründung überschreiben.',
+    'Im Plan, Gefahr oder Plan verfehlt. Wird aus Ihren Daten berechnet und lässt sich mit Begründung überschreiben.',
   ],
   [
     'Toleranz',

@@ -99,7 +99,7 @@
       <h3>Meilensteine</h3>
       {% if milestones.length %}
       <ul class="list-plain">{% for m in milestones %}<li><a href="/meilensteine/{{ m.id }}"><span class="code">{{ m.code }}</span> {{ m.title }}</a></li>{% endfor %}</ul>
-      {% else %}<p class="muted small">Mit keinem Meilenstein verknüpft. Die Verknüpfung legst du am <a href="/meilensteine">Meilenstein</a> an.</p>{% endif %}
+      {% else %}<p class="muted small">Mit keinem Meilenstein verknüpft. Die Verknüpfung legen Sie am <a href="/meilensteine">Meilenstein</a> an.</p>{% endif %}
     </div>
   </div>
   {% if not wp.archived_at %}

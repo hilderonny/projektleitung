@@ -1,11 +1,11 @@
 {% import "macros/ui.njk" as ui with context %}
 {% if not rows.length %}
 {% call ui.empty('grid', 'Noch keine Arbeitspakete') %}
-  <p>Die Zeilen der Matrix sind deine <a href="/arbeitspakete">Arbeitspakete</a>. Lege zuerst einige an.</p>
+  <p>Die Zeilen der Matrix sind Ihre <a href="/arbeitspakete">Arbeitspakete</a>. Legen Sie zuerst einige an.</p>
 {% endcall %}
 {% elif not columns.length %}
 {% call ui.empty('users', 'Noch keine Beteiligten') %}
-  <p>Füge unten Spalten hinzu: entweder Stakeholder aus dem <a href="/stakeholder">Register</a> oder freie Rollen wie „Architekt“ oder „Entwicklung Server“.</p>
+  <p>Fügen Sie unten Spalten hinzu: entweder Stakeholder aus dem <a href="/stakeholder">Register</a> oder freie Rollen wie „Architekt“ oder „Entwicklung Server“.</p>
 {% endcall %}
 {% else %}
 {% if invalidCount %}
@@ -51,6 +51,6 @@
   </tfoot>
 </table></div>
 {% if overloaded.length %}
-<p class="small muted">Hinweis: Ab {{ overloadThreshold }} Zeilen mit A oder R wird „viel“ angezeigt. Prüfe, ob die Person überlastet ist oder Verantwortung delegiert werden kann.</p>
+<p class="small muted">Hinweis: Ab {{ overloadThreshold }} Zeilen mit A oder R wird „viel“ angezeigt. Prüfen Sie, ob die Person überlastet ist oder Verantwortung delegiert werden kann.</p>
 {% endif %}
 {% endif %}

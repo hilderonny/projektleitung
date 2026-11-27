@@ -12,7 +12,7 @@ const TEXTS = {
   413: ['Eingabe zu groß', 'Die Eingabe ist zu umfangreich. Bitte kürzen und erneut senden.'],
   500: [
     'Unerwarteter Fehler',
-    'Es ist ein Fehler aufgetreten. Deine Daten sind nicht verloren; bereits gespeicherte Änderungen bleiben erhalten.',
+    'Es ist ein Fehler aufgetreten. Ihre Daten sind nicht verloren; bereits gespeicherte Änderungen bleiben erhalten.',
   ],
 };
 

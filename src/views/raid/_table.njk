@@ -71,10 +71,10 @@
 <p class="muted">Keine archivierten Einträge dieses Typs.</p>
 {% elif counts[query.typ].open == 0 and not query.q and not query.status and not query.stale %}
 {% call ui.empty('shield', 'Noch keine ' ~ cfg.plural) %}
-  {% if query.typ == 'risk' %}<p>Ein Risiko beschreibst du als Kette „Ursache → Ereignis → Folge“, zum Beispiel „Zulieferer X liefert die Schnittstellenspezifikation verspätet → Entwicklung Client verzögert sich → Meilenstein M-05 gefährdet“. Bewerte Wahrscheinlichkeit und Auswirkung von 1 bis 4 und nenne eine Maßnahme.</p>
-  {% elif query.typ == 'assumption' %}<p>Eine Annahme ist etwas, das du für wahr hältst, aber nicht abgesichert hast, zum Beispiel „Testumgebung steht ab 01.12. bereit (Aussage IT-Betrieb)“. Lege einen Termin fest, bis wann du sie prüfst.</p>
-  {% elif query.typ == 'issue' %}<p>Ein Issue ist ein Problem, das jetzt besteht. Meist entsteht es aus einem eingetretenen Risiko: Wandle das Risiko dann per Knopf um.</p>
-  {% else %}<p>Eine Abhängigkeit ist etwas, das du von jemand anderem brauchst, zum Beispiel „Netzwerkfreischaltung für die Testumgebung (Netzwerkteam → Projekt) bis 15.12.“.</p>{% endif %}
+  {% if query.typ == 'risk' %}<p>Ein Risiko beschreiben Sie als Kette „Ursache → Ereignis → Folge“, zum Beispiel „Zulieferer X liefert die Schnittstellenspezifikation verspätet → Entwicklung Client verzögert sich → Meilenstein M-05 gefährdet“. Bewerten Sie Wahrscheinlichkeit und Auswirkung von 1 bis 4 und nennen Sie eine Maßnahme.</p>
+  {% elif query.typ == 'assumption' %}<p>Eine Annahme ist etwas, das Sie für wahr halten, aber nicht abgesichert haben, zum Beispiel „Testumgebung steht ab 01.12. bereit (Aussage IT-Betrieb)“. Legen Sie einen Termin fest, bis wann Sie sie prüfen.</p>
+  {% elif query.typ == 'issue' %}<p>Ein Issue ist ein Problem, das jetzt besteht. Meist entsteht es aus einem eingetretenen Risiko: Wandeln Sie das Risiko dann per Knopf um.</p>
+  {% else %}<p>Eine Abhängigkeit ist etwas, das Sie von jemand anderem brauchen, zum Beispiel „Netzwerkfreischaltung für die Testumgebung (Netzwerkteam → Projekt) bis 15.12.“.</p>{% endif %}
   <p><a class="btn btn-primary" href="/raid/neu?typ={{ query.typ }}">Ersten Eintrag anlegen</a></p>
 {% endcall %}
 {% else %}

@@ -5,7 +5,7 @@
   <div>
     <div class="breadcrumb">Steuerung</div>
     <h1>Lieferungen und Leistungen</h1>
-    <p>Wer liefert was bis wann: mit Fälligkeit, Ampel und Hinweis, wann du nachfragen solltest.</p>
+    <p>Wer liefert was bis wann: mit Fälligkeit, Ampel und Hinweis, wann Sie nachfragen sollten.</p>
   </div>
   <div class="actions"><a class="btn btn-primary" href="/lieferungen/neu">{{ ui.icon('plus') }}Neue Lieferung</a></div>
 </div>
@@ -13,8 +13,8 @@
 {% include "lieferanten/_tabs.njk" %}
 
 {% call ui.help('Wann frage ich nach?') %}
-<p>Frage <strong>14 bis 21 Tage vor der Fälligkeit</strong> aktiv beim Lieferanten nach, solange die Lieferung noch nicht „geliefert“ oder „abgenommen“ ist. Die App markiert diese Lieferungen mit <em>Jetzt nachfragen</em>. Mit „Nachgefragt“ vermerkst du die Nachfrage; der Hinweis ruht dann 7 Tage.</p>
-<p>Jede Lieferung braucht messbare <strong>Abnahmekriterien</strong>. Wird ein Mangel festgestellt, erfasst du ihn im Reiter „Mängel“ mit Frist für die Nachbesserung.</p>
+<p>Fragen Sie <strong>14 bis 21 Tage vor der Fälligkeit</strong> aktiv beim Lieferanten nach, solange die Lieferung noch nicht „geliefert“ oder „abgenommen“ ist. Die App markiert diese Lieferungen mit <em>Jetzt nachfragen</em>. Mit „Nachgefragt“ vermerken Sie die Nachfrage; der Hinweis ruht dann 7 Tage.</p>
+<p>Jede Lieferung braucht messbare <strong>Abnahmekriterien</strong>. Wird ein Mangel festgestellt, erfassen Sie ihn im Reiter „Mängel“ mit Frist für die Nachbesserung.</p>
 {% endcall %}
 
 {% if askCount and not query.archiv %}

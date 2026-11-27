@@ -5,12 +5,12 @@
   <div>
     <div class="breadcrumb"><a href="/entscheidungen">Entscheidungen</a> › {% if item %}<a href="/entscheidungen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
     <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neue Entscheidung{% endif %}</h1>
-    {% if not item %}<p>Stelle die Frage, nenne Optionen und Empfehlung, und lege Entscheider und Frist fest.</p>{% endif %}
+    {% if not item %}<p>Stellen Sie die Frage, nennen Sie Optionen und Empfehlung, und legen Sie Entscheider und Frist fest.</p>{% endif %}
   </div>
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 {% if source %}
@@ -36,7 +36,7 @@
 
   <div class="card">
     <h2>Beschluss</h2>
-    <p class="muted small">Ausfüllen, sobald entschieden wurde. Das Entscheidungsdatum wird bei „beschlossen“ automatisch auf heute gesetzt, wenn du nichts einträgst.</p>
+    <p class="muted small">Ausfüllen, sobald entschieden wurde. Das Entscheidungsdatum wird bei „beschlossen“ automatisch auf heute gesetzt, wenn Sie nichts eintragen.</p>
     <div class="form-grid">
       {{ ui.field('decision', 'Entscheidung', values, errors, type='textarea', rows=3, cls='col-12') }}
       {{ ui.field('rationale', 'Begründung', values, errors, type='textarea', rows=3, cls='col-12') }}

@@ -16,8 +16,8 @@
 <div class="callout callout-warn">{{ ui.icon('key') }}<span><strong>Keine Passwörter, Zugangsdaten oder Tokens speichern.</strong> Hier stehen nur Hinweise, wo Zugänge liegen und wer sie vergibt.</span></div>
 
 {% call ui.help('Wie nutze ich diese Seite?') %}
-<p><strong>Für die Vertretung:</strong> Lies die Punkte von oben nach unten. Der Abschnitt „Das Wichtigste in drei Sätzen“ genügt für den ersten Überblick, die Tabelle „Fällig in den nächsten 4 Wochen“ sagt dir, was in deiner Zeit ansteht.</p>
-<p><strong>Für die Projektleitung vor der Abwesenheit:</strong> Lege ein Übergabeprotokoll an (Zeitraum, Erreichbarkeit, offene Zusagen) und pflege die Fundorte der Zugänge. Alles andere entsteht automatisch aus deinen Daten.</p>
+<p><strong>Für die Vertretung:</strong> Lesen Sie die Punkte von oben nach unten. Der Abschnitt „Das Wichtigste in drei Sätzen“ genügt für den ersten Überblick, die Tabelle „Fällig in den nächsten 4 Wochen“ sagt Ihnen, was in Ihrer Zeit ansteht.</p>
+<p><strong>Für die Projektleitung vor der Abwesenheit:</strong> Legen Sie ein Übergabeprotokoll an (Zeitraum, Erreichbarkeit, offene Zusagen) und pflegen Sie die Fundorte der Zugänge. Alles andere entsteht automatisch aus Ihren Daten.</p>
 {% endcall %}
 
 <section class="card" aria-labelledby="e-start">
@@ -53,7 +53,7 @@
     {% endfor %}</tbody>
   </table></div>
   {% else %}
-  <p class="muted">Noch keine Regeltermine. Teambesprechung, Lenkungskreis oder Lieferanten-Jour-fixe legst du im <a href="/kommunikation/termine/neu">Kommunikationsplan</a> an, sie erscheinen dann hier.</p>
+  <p class="muted">Noch keine Regeltermine. Teambesprechung, Lenkungskreis oder Lieferanten-Jour-fixe legen Sie im <a href="/kommunikation/termine/neu">Kommunikationsplan</a> an, sie erscheinen dann hier.</p>
   {% endif %}
 </section>
 
@@ -111,7 +111,7 @@
   <ul>{% for c in o.commitments.derived %}<li>{{ c.kind }} <a href="{{ c.url }}"><span class="code">{{ c.code }}</span> {{ c.title }}</a>: {{ c.note }}</li>{% endfor %}</ul>
   {% endif %}
   {% if not o.commitments.manual.length and not o.commitments.derived.length %}
-  <p class="muted">Nichts erfasst. Hier gehört alles hin, was nirgends sonst dokumentiert ist, zum Beispiel „Herr X wurde Zugang zur Testumgebung bis Monatsende versprochen“. Trage es im Übergabeprotokoll unter „Offene Zusagen und Besonderheiten“ ein.</p>
+  <p class="muted">Nichts erfasst. Hier gehört alles hin, was nirgends sonst dokumentiert ist, zum Beispiel „Herr X wurde Zugang zur Testumgebung bis Monatsende versprochen“. Tragen Sie es im Übergabeprotokoll unter „Offene Zusagen und Besonderheiten“ ein.</p>
   {% endif %}
 </section>
 
@@ -138,7 +138,7 @@
   {% endif %}
   {% else %}
   {% call ui.empty('clipboard', 'Noch kein Übergabeprotokoll') %}
-  <p>Bevor du dich vertreten lässt, hältst du hier fest: Zeitraum, Erreichbarkeit im Notfall, was besonders zu beachten ist und welche informellen Zusagen laufen. Die Vertretung bestätigt es.</p>
+  <p>Bevor Sie sich vertreten lassen, halten Sie hier fest: Zeitraum, Erreichbarkeit im Notfall, was besonders zu beachten ist und welche informellen Zusagen laufen. Die Vertretung bestätigt es.</p>
   <p><a class="btn btn-primary" href="/einarbeitung/uebergabe/neu">Übergabeprotokoll anlegen</a></p>
   {% endcall %}
   {% endif %}
@@ -158,7 +158,7 @@
   </table></div>
   {% else %}
   {% call ui.empty('key', 'Noch keine Fundorte') %}
-  <p>Trage ein, <em>wo</em> Zugänge liegen, nicht die Zugänge selbst, zum Beispiel „Ticket-System, Passwortmanager Tresor Projekt, vergeben durch IT-Betrieb“. Typisch sind Repository, Ticket-System, Projektpostfach, Dokumentenablage und die Testumgebungen.</p>
+  <p>Tragen Sie ein, <em>wo</em> Zugänge liegen, nicht die Zugänge selbst, zum Beispiel „Ticket-System, Passwortmanager Tresor Projekt, vergeben durch IT-Betrieb“. Typisch sind Repository, Ticket-System, Projektpostfach, Dokumentenablage und die Testumgebungen.</p>
   <p><a class="btn btn-primary" href="/einarbeitung/zugaenge/neu">Ersten Fundort anlegen</a></p>
   {% endcall %}
   {% endif %}

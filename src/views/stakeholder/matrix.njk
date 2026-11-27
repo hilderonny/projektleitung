@@ -24,7 +24,7 @@
 {% set activeTab = 'matrix' %}
 {% include "stakeholder/_tabs.njk" %}
 
-{% call ui.help('So liest du die Matrix') %}
+{% call ui.help('So lesen Sie die Matrix') %}
 <p>Einfluss gilt als <strong>hoch</strong>, wenn im Register H steht. Interesse gilt als <strong>hoch</strong> bei H oder M. Die Felder geben die Strategie vor: <em>eng steuern</em> heißt regelmäßig sprechen und früh einbinden, <em>zufriedenstellen</em> gezielt und kurz informieren, <em>einbeziehen</em> Feedback einholen, <em>beobachten</em> nur informieren.</p>
 {% endcall %}
 
@@ -44,7 +44,7 @@
 </div>
 {% else %}
 <div class="card">
-{% call ui.empty('users', 'Die Matrix füllt sich automatisch') %}<p>Lege Stakeholder mit Einfluss und Interesse an, dann erscheinen sie hier im passenden Feld.</p><p><a class="btn btn-primary" href="/stakeholder/neu">Stakeholder anlegen</a></p>{% endcall %}
+{% call ui.empty('users', 'Die Matrix füllt sich automatisch') %}<p>Legen Sie Stakeholder mit Einfluss und Interesse an, dann erscheinen sie hier im passenden Feld.</p><p><a class="btn btn-primary" href="/stakeholder/neu">Stakeholder anlegen</a></p>{% endcall %}
 </div>
 {% endif %}
 {% endblock %}

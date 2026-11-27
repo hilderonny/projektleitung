@@ -2,7 +2,7 @@
 {% import "macros/ui.njk" as ui with context %}
 {% block content %}
 <div class="page-head"><div><div class="breadcrumb">Überblick</div><h1>Hilfe</h1>
-  <p>Hier findest du das Benutzerhandbuch, die wichtigsten Begriffe und eine Übersicht aller Bereiche.</p></div></div>
+  <p>Hier finden Sie das Benutzerhandbuch, die wichtigsten Begriffe und eine Übersicht aller Bereiche.</p></div></div>
 
 <div class="card">
   <h2>Benutzerhandbuch</h2>
@@ -19,7 +19,7 @@
     <dt>IDs</dt><dd>Jedes Objekt hat eine feste ID (z. B. R-007, M-04). Sie wird nie wiederverwendet, damit Verweise in Protokollen und Mails eindeutig bleiben. Die Suche findet jede ID.</dd>
     {% for c in concepts %}{% if c[0] != 'Ampel' %}<dt>{{ c[0] }}</dt><dd>{{ c[1] }}</dd>{% endif %}{% endfor %}
   </dl>
-  <p class="small muted">Weitere Fachbegriffe stehen im <a href="/glossar">Glossar</a> deines Projekts; dort kannst du eigene ergänzen.</p>
+  <p class="small muted">Weitere Fachbegriffe stehen im <a href="/glossar">Glossar</a> Ihres Projekts; dort können Sie eigene ergänzen.</p>
 </div>
 
 <div class="card">
@@ -42,11 +42,11 @@
 
 <div class="card">
   <h2>Hinweis zu Zugangsdaten</h2>
-  <p>Speichere hier <strong>keine Passwörter</strong>. Trage nur ein, wo sie liegen (z. B. „Passwortmanager, Tresor Projekt X“) und wer Zugang vergibt. Die Anwendung warnt, wenn eine Eingabe nach einem Passwort aussieht.</p>
+  <p>Speichern Sie hier <strong>keine Passwörter</strong>. Tragen Sie nur ein, wo sie liegen (z. B. „Passwortmanager, Tresor Projekt X“) und wer Zugang vergibt. Die Anwendung warnt, wenn eine Eingabe nach einem Passwort aussieht.</p>
 </div>
 
 <div class="card">
   <h2>Wenn etwas nicht klappt</h2>
-  <p>Erscheint eine Fehlerseite, notiere die <strong>Fehler-ID</strong> (z. B. E-3F9A2C) und den Zeitpunkt; die Details stehen im Protokoll im Ordner <code>data/logs</code>. Deine bereits gespeicherten Daten sind davon nicht betroffen. Eine Sicherung erstellst du mit <code>npm run backup</code>; wie du sie zurückspielst, steht im Handbuch.</p>
+  <p>Erscheint eine Fehlerseite, notieren Sie die <strong>Fehler-ID</strong> (z. B. E-3F9A2C) und den Zeitpunkt; die Details stehen im Protokoll im Ordner <code>data/logs</code>. Ihre bereits gespeicherten Daten sind davon nicht betroffen. Eine Sicherung erstellen Sie mit <code>npm run backup</code>; wie Sie sie zurückspielen, steht im Handbuch.</p>
 </div>
 {% endblock %}

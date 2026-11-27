@@ -29,10 +29,10 @@
 {% elif total == 0 %}
 {% call ui.empty('truck', 'Noch keine Lieferungen') %}
   {% if supplierCount == 0 %}
-  <p>Lege zuerst einen Lieferanten an. Dann erfasst du hier, was er bis wann liefern soll, zum Beispiel „Schnittstellenspezifikation v1.0, fällig am 15.12.“ mit Abnahmekriterium „Review durch Architekt“.</p>
+  <p>Legen Sie zuerst einen Lieferanten an. Dann erfassen Sie hier, was er bis wann liefern soll, zum Beispiel „Schnittstellenspezifikation v1.0, fällig am 15.12.“ mit Abnahmekriterium „Review durch Architekt“.</p>
   <p><a class="btn btn-primary" href="/lieferanten/neu">Lieferanten anlegen</a></p>
   {% else %}
-  <p>Erfasse, was ein Lieferant bis wann liefern soll, zum Beispiel „Schnittstellenspezifikation v1.0, fällig am 15.12.“ mit Abnahmekriterium „Review durch Architekt“.</p>
+  <p>Erfassen Sie, was ein Lieferant bis wann liefern soll, zum Beispiel „Schnittstellenspezifikation v1.0, fällig am 15.12.“ mit Abnahmekriterium „Review durch Architekt“.</p>
   <p><a class="btn btn-primary" href="/lieferungen/neu">Erste Lieferung erfassen</a></p>
   {% endif %}
 {% endcall %}

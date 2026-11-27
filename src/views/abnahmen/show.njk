@@ -73,7 +73,7 @@
     {% if not item.archived_at %}<div class="form-actions"><button class="btn btn-primary" type="submit">Prüfung speichern</button></div>{% endif %}
   </form>
   {% else %}
-  <p class="muted">Keine Kriterien vorhanden. Am <a href="/meilensteine/{{ item.milestone_id }}">Meilenstein</a> lassen sich Abnahmekriterien hinterlegen; hier kannst du eigene ergänzen.</p>
+  <p class="muted">Keine Kriterien vorhanden. Am <a href="/meilensteine/{{ item.milestone_id }}">Meilenstein</a> lassen sich Abnahmekriterien hinterlegen; hier können Sie eigene ergänzen.</p>
   {% endif %}
   {% if not item.archived_at %}
   <form method="post" action="/abnahmen/{{ item.id }}/kriterien" class="inline-add two">

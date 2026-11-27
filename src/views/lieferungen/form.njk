@@ -10,7 +10,7 @@
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="{{ action }}" novalidate>
@@ -27,13 +27,13 @@
       {{ ui.field('promised_date', 'Zugesagt', values, errors, type='date', cls='col-3') }}
       {{ ui.field('last_asked', 'Zuletzt nachgefragt', values, errors, type='date', cls='col-3') }}
       {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-3') }}
-      {{ ui.field('acceptance_criteria', 'Abnahmekriterien', values, errors, type='textarea', rows=3, cls='col-12', hint='Woran erkennst du, dass die Lieferung in Ordnung ist? z. B. „Review durch Architekt“.') }}
-      {{ ui.field('notes', 'Bemerkung', values, errors, type='textarea', rows=3, cls='col-12', hint='Abhängige Arbeitspakete oder Meilensteine verknüpfst du auf der Detailseite über deren ID.') }}
+      {{ ui.field('acceptance_criteria', 'Abnahmekriterien', values, errors, type='textarea', rows=3, cls='col-12', hint='Woran erkennen Sie, dass die Lieferung in Ordnung ist? z. B. „Review durch Architekt“.') }}
+      {{ ui.field('notes', 'Bemerkung', values, errors, type='textarea', rows=3, cls='col-12', hint='Abhängige Arbeitspakete oder Meilensteine verknüpfen Sie auf der Detailseite über deren ID.') }}
     </div>
   </div>
   <div class="card">
     <h2>Ampel</h2>
-    <p class="muted small">Die Ampel wird aus Fälligkeit, Zusage, Status und Mängeln berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
+    <p class="muted small">Die Ampel wird aus Fälligkeit, Zusage, Status und Mängeln berechnet. Sie können sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
     <div class="form-grid">
       {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
       {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}

@@ -5,14 +5,14 @@
   <div>
     <div class="breadcrumb"><a href="/stakeholder">Stakeholder</a> › Erwartungen</div>
     <h1>Erwartungsmanagement</h1>
-    <p>Offene Wünsche und Erwartungen aller Stakeholder und deine Antworten darauf.</p>
+    <p>Offene Wünsche und Erwartungen aller Stakeholder und Ihre Antworten darauf.</p>
   </div>
 </div>
 {% set activeTab = 'erwartungen' %}
 {% include "stakeholder/_tabs.njk" %}
 
 {% call ui.help('Wozu Erwartungsmanagement?') %}
-<p>Unausgesprochene Erwartungen sind eine häufige Ursache für Konflikte am Projektende. Notiere, was jemand erwartet, bewerte es ehrlich („machen wir“, „nicht im Umfang“, „nur als Änderungsantrag“) und teile die Antwort mit.</p>
+<p>Unausgesprochene Erwartungen sind eine häufige Ursache für Konflikte am Projektende. Notieren Sie, was jemand erwartet, bewerten Sie es ehrlich („machen wir“, „nicht im Umfang“, „nur als Änderungsantrag“) und teilen Sie die Antwort mit.</p>
 {% endcall %}
 
 <div class="card">
@@ -32,7 +32,7 @@
     <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
   </form>
   {% else %}
-  <p class="muted">Lege zuerst <a href="/stakeholder/neu">einen Stakeholder</a> an.</p>
+  <p class="muted">Legen Sie zuerst <a href="/stakeholder/neu">einen Stakeholder</a> an.</p>
   {% endif %}
 </div>
 {% endblock %}

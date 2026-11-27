@@ -20,7 +20,7 @@
 </div>
 
 {% call ui.help('So funktioniert die Suche') %}
-<p>Gib ein oder mehrere Wörter ein. Gefunden wird alles, was <strong>alle</strong> Wörter enthält; Wortanfänge genügen („abnah“ findet „Abnahme“). Groß- und Kleinschreibung sowie Umlaute spielen keine Rolle („pruefung“ findet „Prüfung“). Wer eine ID wie <code>R-007</code> oder <code>AP-2.1</code> eingibt, bekommt das Objekt mit dieser ID zuerst. Archivierte Einträge werden nur mit „Archiv einbeziehen“ durchsucht.</p>
+<p>Geben Sie ein oder mehrere Wörter ein. Gefunden wird alles, was <strong>alle</strong> Wörter enthält; Wortanfänge genügen („abnah“ findet „Abnahme“). Groß- und Kleinschreibung sowie Umlaute spielen keine Rolle („pruefung“ findet „Prüfung“). Wer eine ID wie <code>R-007</code> oder <code>AP-2.1</code> eingibt, bekommt das Objekt mit dieser ID zuerst. Archivierte Einträge werden nur mit „Archiv einbeziehen“ durchsucht.</p>
 {% endcall %}
 
 {% if result.empty %}
@@ -29,13 +29,13 @@
       <p>Die Eingabe enthält keine Buchstaben oder Ziffern. Versuche es mit einem Wort oder einer ID.</p>
     {% endcall %}
   {% else %}
-    {% call ui.empty('search', 'Wonach suchst du?') %}
-      <p>Tippe oben einen Begriff oder eine ID ein. Tipp: Mit der Taste <kbd>/</kbd> springst du von jeder Seite ins Suchfeld.</p>
+    {% call ui.empty('search', 'Wonach suchen Sie?') %}
+      <p>Tippen Sie oben einen Begriff oder eine ID ein. Tipp: Mit der Taste <kbd>/</kbd> springen Sie von jeder Seite ins Suchfeld.</p>
     {% endcall %}
   {% endif %}
 {% elif result.total == 0 %}
   {% call ui.empty('search', 'Nichts gefunden') %}
-    <p>Zu „{{ query.q }}“ gibt es keinen Treffer{% if not query.archiv %} bei den aktiven Einträgen{% endif %}. Prüfe die Schreibweise, nimm weniger Wörter oder suche mit Wortanfang.</p>
+    <p>Zu „{{ query.q }}“ gibt es keinen Treffer{% if not query.archiv %} bei den aktiven Einträgen{% endif %}. Prüfen Sie die Schreibweise, nehmen Sie weniger Wörter oder suchen Sie mit Wortanfang.</p>
     {% if not query.archiv %}<p><a class="btn" href="/suche?q={{ query.q | urlencode }}&amp;archiv=1{% if query.typ %}&amp;typ={{ query.typ | urlencode }}{% endif %}">Archiv einbeziehen</a></p>{% endif %}
   {% endcall %}
 {% else %}

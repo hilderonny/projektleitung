@@ -22,7 +22,7 @@
 {% call ui.help('Was gehört ins Tagebuch?') %}
 <p>Das Tagebuch beantwortet später: <em>„Was wussten wir wann, und was haben wir getan?“</em> Täglich 2–5 Stichpunkte: Was ist passiert, was wurde vereinbart, was ist offen? Am Freitag folgt der <strong>Wochenrückblick</strong> mit Ampel, Erreichtem und Ausblick.</p>
 <p>Verweise auf IDs (z. B. <code>R-001</code>, <code>E-007</code>, <code>AP-2.1</code>) statt Inhalte zu wiederholen: Die Verweise werden automatisch verlinkt und erscheinen am verwiesenen Objekt unter „Erwähnt in“.</p>
-<p>Ein Fehler im Eintrag? Ergänze eine <strong>Korrektur</strong> am Eintrag. Das Original bleibt sichtbar, so bleibt nachvollziehbar, was zu welcher Zeit bekannt war.</p>
+<p>Ein Fehler im Eintrag? Ergänzen Sie eine <strong>Korrektur</strong> am Eintrag. Das Original bleibt sichtbar, so bleibt nachvollziehbar, was zu welcher Zeit bekannt war.</p>
 {% endcall %}
 
 <div class="card">
@@ -50,7 +50,7 @@
   <p class="muted">Keine archivierten Einträge.</p>
   {% elif total == 0 %}
   {% call ui.empty('book', 'Noch keine Einträge') %}
-    <p>Schreibe kurz auf, was heute war, zum Beispiel: „Telefonat mit Lieferant X: Spezifikation kommt 5 Tage später (→ R-001 angehoben)“.</p>
+    <p>Schreiben Sie kurz auf, was heute war, zum Beispiel: „Telefonat mit Lieferant X: Spezifikation kommt 5 Tage später (→ R-001 angehoben)“.</p>
     <p><a class="btn btn-primary" href="/tagebuch/neu">Ersten Eintrag schreiben</a></p>
   {% endcall %}
   {% else %}

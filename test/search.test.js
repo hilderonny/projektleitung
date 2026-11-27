@@ -191,7 +191,7 @@ test('Route /suche: Treffer, markiert und ohne unsicheres HTML; leere und seltsa
   assert.match(res.text, /RAID-Eintrag/);
 
   assert.equal((await c.get('/suche')).status, 200);
-  assert.match((await c.get('/suche')).text, /Wonach suchst du/);
+  assert.match((await c.get('/suche')).text, /Wonach suchen Sie/);
   for (const q of ['*', '"', 'AND', '(', encodeURIComponent('<script>')]) {
     const r = await c.get(`/suche?q=${q}`);
     assert.equal(r.status, 200, q);

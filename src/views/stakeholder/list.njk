@@ -13,8 +13,8 @@
 {% include "stakeholder/_tabs.njk" %}
 
 {% call ui.help('Wozu ein Stakeholder-Register?') %}
-<p>Stakeholder sind alle, die das Projekt beeinflussen oder von ihm betroffen sind. Bewerte <strong>Einfluss</strong> und <strong>Interesse</strong> (H hoch · M mittel · N niedrig) und die <strong>Haltung</strong> (unterstützend, neutral, skeptisch). Daraus entsteht automatisch die <a href="/stakeholder/matrix">Matrix</a> mit einer Empfehlung, wie eng du die Person einbindest.</p>
-<p>Besonders wichtig: skeptische Stakeholder mit hohem Einfluss. Sprich früh mit ihnen und halte fest, was sie befürchten.</p>
+<p>Stakeholder sind alle, die das Projekt beeinflussen oder von ihm betroffen sind. Bewerten Sie <strong>Einfluss</strong> und <strong>Interesse</strong> (H hoch · M mittel · N niedrig) und die <strong>Haltung</strong> (unterstützend, neutral, skeptisch). Daraus entsteht automatisch die <a href="/stakeholder/matrix">Matrix</a> mit einer Empfehlung, wie eng Sie die Person einbinden.</p>
+<p>Besonders wichtig: skeptische Stakeholder mit hohem Einfluss. Sprechen Sie früh mit ihnen und halten Sie fest, was sie befürchten.</p>
 {% endcall %}
 
 <div class="card">
@@ -57,7 +57,7 @@
   </table></div>
   {% elif total == 0 and not query.archiv %}
   {% call ui.empty('users', 'Noch keine Stakeholder erfasst') %}
-    <p>Beginne mit dem Auftraggeber und den Bereichen, die dem Projekt zustimmen müssen (z. B. IT-Betrieb, IT-Sicherheit, Datenschutz, Fachabteilung).</p>
+    <p>Beginnen Sie mit dem Auftraggeber und den Bereichen, die dem Projekt zustimmen müssen (z. B. IT-Betrieb, IT-Sicherheit, Datenschutz, Fachabteilung).</p>
     <p><a class="btn btn-primary" href="/stakeholder/neu">Ersten Stakeholder anlegen</a></p>
   {% endcall %}
   {% else %}

@@ -5,12 +5,12 @@
   <div>
     <div class="breadcrumb"><a href="/aenderungen">Änderungsliste</a> › {% if item %}<a href="/aenderungen/{{ item.id }}">{{ item.code }}</a> › Bearbeiten{% else %}Neu{% endif %}</div>
     <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neuer Änderungsantrag{% endif %}</h1>
-    {% if not item %}<p>Erst erfassen, dann bewerten. Die Bewertung kannst du später ergänzen.</p>{% endif %}
+    {% if not item %}<p>Erst erfassen, dann bewerten. Die Bewertung können Sie später ergänzen.</p>{% endif %}
   </div>
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="{{ action }}" novalidate>
@@ -30,7 +30,7 @@
 
   <div class="card">
     <h2>Bewertung durch die Projektleitung</h2>
-    <p class="muted small">Betroffene Arbeitspakete verknüpfst du auf der Detailseite über deren ID. Negative Werte (Einsparungen) sind erlaubt.</p>
+    <p class="muted small">Betroffene Arbeitspakete verknüpfen Sie auf der Detailseite über deren ID. Negative Werte (Einsparungen) sind erlaubt.</p>
     <div class="form-grid">
       {{ ui.field('effort_pt', 'Zusatzaufwand (PT)', values, errors, cls='col-3') }}
       {{ ui.field('effort_external_pt', 'davon extern (PT)', values, errors, cls='col-3') }}
@@ -46,7 +46,7 @@
 
   <div class="card">
     <h2>Entscheidung und Umsetzung</h2>
-    <p class="muted small">Innerhalb der Toleranz entscheidet die Projektleitung, darüber der Auftraggeber oder Lenkungskreis. Das Entscheidungsdatum wird bei genehmigt, abgelehnt und zurückgestellt automatisch auf heute gesetzt, wenn du nichts einträgst.</p>
+    <p class="muted small">Innerhalb der Toleranz entscheidet die Projektleitung, darüber der Auftraggeber oder Lenkungskreis. Das Entscheidungsdatum wird bei genehmigt, abgelehnt und zurückgestellt automatisch auf heute gesetzt, wenn Sie nichts eintragen.</p>
     <div class="form-grid">
       {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4') }}
       {{ ui.field('decider_id', 'Entscheider', values, errors, type='select', options=personOptions, cls='col-4') }}

@@ -22,7 +22,7 @@
 <p class="muted">Keine archivierten Mängel.</p>
 {% elif total == 0 %}
 {% call ui.empty('alert', 'Keine Mängel erfasst') %}
-  <p>Das ist erst einmal gut. Wird bei der Prüfung einer Lieferung ein Mangel oder eine Abweichung festgestellt, erfasst du ihn hier mit Frist für die Nachbesserung.</p>
+  <p>Das ist erst einmal gut. Wird bei der Prüfung einer Lieferung ein Mangel oder eine Abweichung festgestellt, erfassen Sie ihn hier mit Frist für die Nachbesserung.</p>
   {% if deliveryCount %}<p><a class="btn btn-primary" href="/maengel/neu">Mangel erfassen</a></p>{% else %}<p>Mängel hängen an einer <a href="/lieferungen">Lieferung</a>.</p>{% endif %}
 {% endcall %}
 {% else %}

@@ -7,15 +7,15 @@
     <h1>{% if item %}{{ item.code }} bearbeiten{% else %}Neu: {{ cfg.label }}{% endif %}</h1>
     {% if not item %}
     <p>{% if type == 'risk' %}Beschreibe die Kette Ursache → Ereignis → Folge und bewerte Wahrscheinlichkeit und Auswirkung.
-    {% elif type == 'assumption' %}Was hältst du für wahr, ohne es abgesichert zu haben? Und was passiert, wenn es falsch ist?
+    {% elif type == 'assumption' %}Was halten Sie für wahr, ohne es abgesichert zu haben? Und was passiert, wenn es falsch ist?
     {% elif type == 'issue' %}Was ist jetzt ein Problem? Kein „könnte“, sondern „ist“.
-    {% else %}Was brauchst du von jemand anderem (oder er von dir), und bis wann?{% endif %}</p>
+    {% else %}Was brauchen Sie von jemand anderem (oder er von Ihnen), und bis wann?{% endif %}</p>
     {% endif %}
   </div>
 </div>
 
 {% if errors and (errors | length) %}
-<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Deine Eingaben bleiben erhalten.</div>
+<div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
 
 <form method="post" action="{{ action }}" novalidate>
@@ -72,7 +72,7 @@
   {% if type == 'dependency' %}
   <div class="card">
     <h2>Ampel</h2>
-    <p class="muted small">Die Ampel wird aus Bedarfstermin und Zusage berechnet. Du kannst sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
+    <p class="muted small">Die Ampel wird aus Bedarfstermin und Zusage berechnet. Sie können sie bewusst überschreiben, dann ist eine Begründung nötig.</p>
     <div class="form-grid">
       {{ ui.field('ampel_override', 'Ampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
       {{ ui.field('override_reason', 'Begründung der manuellen Ampel', values, errors, cls='col-8') }}

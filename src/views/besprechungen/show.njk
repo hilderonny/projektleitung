@@ -51,7 +51,7 @@
   {% set agendaLines = item.agenda | zeilen %}
   {% if agendaLines.length %}<ol>{% for l in agendaLines %}<li>{{ l }}</li>{% endfor %}</ol>{% else %}<p class="muted">Keine Agenda erfasst.</p>{% endif %}
   <h2 class="section-gap">Ergebnisse und Diskussion</h2>
-  {% if item.results %}<p class="prewrap">{{ item.results }}</p>{% else %}<p class="muted">Noch keine Ergebnisse. Halte je Thema die Kernpunkte und Beschlüsse fest.</p>{% endif %}
+  {% if item.results %}<p class="prewrap">{{ item.results }}</p>{% else %}<p class="muted">Noch keine Ergebnisse. Halten Sie je Thema die Kernpunkte und Beschlüsse fest.</p>{% endif %}
   {% if item.open_points %}<h3 class="card-sub">Offene Punkte für das nächste Mal</h3><p class="prewrap">{{ item.open_points }}</p>{% endif %}
   {% if textRefs.length %}
   <h3 class="card-sub">Im Text genannt</h3>
