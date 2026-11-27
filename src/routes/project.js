@@ -8,26 +8,32 @@ const router = express.Router();
 
 function viewModel(req) {
   const db = req.db;
-  const p = req.project;
+  const p = projects.getProject(db, req.project.id);
+  const criteria = projects.listCriteria(db, p.id);
+  const constraints = projects.listConstraints(db, p.id);
   return {
-    criteria: projects.listCriteria(db, p.id),
-    constraints: projects.listConstraints(db, p.id),
+    criteria,
+    constraints,
     versions: projects.listVersions(db, p.id),
     changes: history.getHistory(db, 'project', p.id, 30),
+    hints: projects.hints(p, criteria, constraints),
+    recommended: projects.recommendedFields,
   };
 }
+
+const renderEdit = (res, values, errors) =>
+  res.render('projekt/edit', {
+    title: 'Projektauftrag bearbeiten',
+    values,
+    errors,
+    recommended: projects.recommendedFields,
+  });
 
 router.get('/projekt', (req, res) => {
   res.render('projekt/show', { title: 'Projektauftrag', ...viewModel(req), today: todayIso() });
 });
 
-router.get('/projekt/bearbeiten', (req, res) => {
-  res.render('projekt/edit', {
-    title: 'Projektauftrag bearbeiten',
-    values: formValues(req.project),
-    errors: {},
-  });
-});
+router.get('/projekt/bearbeiten', (req, res) => renderEdit(res, formValues(req.project), {}));
 
 // Zahlen im deutschen Format ins Formular geben
 const NUMERIC = [
@@ -45,11 +51,7 @@ function formValues(p) {
 
 router.post('/projekt/bearbeiten', (req, res) => {
   const { data, errors, values } = parseForm(projects.projectSchema, req.body);
-  if (errors) {
-    return res
-      .status(422)
-      .render('projekt/edit', { title: 'Projektauftrag bearbeiten', values, errors });
-  }
+  if (errors) return renderEdit(res.status(422), values, errors);
   projects.updateProject(req.db, req.project.id, data);
   req.projects.refresh(req.project.uid); // Name, Auftraggeber, PL und Zeitraum in die Registry spiegeln
   res.flash('Projektauftrag gespeichert.');

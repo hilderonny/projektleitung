@@ -21,18 +21,21 @@
 {%- else -%}{{ badge('muted', 'minus', 'nicht bewertet') }}{%- endif -%}
 {%- endmacro %}
 
-{# Formularfeld. type: text | date | textarea | select #}
-{% macro field(name, label, values, errors, type='text', required=false, hint='', cls='col-6', rows=4, options=none) -%}
-<div class="field {{ cls }}{% if errors and errors[name] %} has-error{% endif %}">
-  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span>{% endif %}</label>
+{# Formularfeld. type: text | date | textarea | select
+   required: Pflicht (ohne Angabe kein Speichern) · recommended: empfohlen (Speichern geht, fehlt es,
+   erscheint ein Hinweis unter „Lücken & Hinweise“) · placeholder: kurzes Beispiel im leeren Feld,
+   hint: bleibende Regel unter dem Feld #}
+{% macro field(name, label, values, errors, type='text', required=false, hint='', cls='col-6', rows=4, options=none, recommended=false, placeholder='') -%}
+<div class="field {{ cls }}{% if errors and errors[name] %} has-error{% endif %}"{% if recommended %} data-recommended{% endif %}>
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span>{% elif recommended %} <span class="rec">(empfohlen)</span>{% endif %}</label>
   {% if type == 'textarea' -%}
-  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>{{ values[name] if values and values[name] is not none else '' }}</textarea>
+  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>{{ values[name] if values and values[name] is not none else '' }}</textarea>
   {%- elif type == 'select' -%}
   <select id="f-{{ name }}" name="{{ name }}">
     {% for o in options %}<option value="{{ o.value }}"{% if values and values[name] == o.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
   </select>
   {%- else -%}
-  <input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ values[name] if values and values[name] is not none else '' }}"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+  <input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ values[name] if values and values[name] is not none else '' }}"{% if placeholder and type != 'date' %} placeholder="{{ placeholder }}"{% endif %}{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
   {%- endif %}
   {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
   {% if errors and errors[name] %}<div class="error-text" id="e-{{ name }}" role="alert">{{ icon('alert') }}{{ errors[name] }}</div>{% endif %}

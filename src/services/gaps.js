@@ -18,6 +18,7 @@ const stakeholders = require('./stakeholders');
 const glossary = require('./glossary');
 const workpackages = require('./workpackages');
 const milestones = require('./milestones');
+const projects = require('./projects');
 const { lastCompletedOn } = require('./reviewlog');
 const backup = require('./backup');
 
@@ -25,6 +26,7 @@ const DONE_WP = ['erledigt', 'abgebrochen'];
 
 // Modulreihenfolge der Seite
 const MODULES = [
+  { key: 'projekt', label: 'Projektauftrag', url: '/projekt' },
   { key: 'aufgaben', label: 'Aufgaben', url: '/aufgaben' },
   { key: 'arbeitspakete', label: 'Arbeitspakete', url: '/arbeitspakete' },
   { key: 'meilensteine', label: 'Meilensteine', url: '/meilensteine' },
@@ -55,6 +57,13 @@ function collect(db, project, today, { modul = '', q = '', backupDir = null } = 
   const put = (key, list) => {
     if (list.length) found[key] = [...(found[key] || []), ...list];
   };
+
+  const p = projects.getProject(db, pid);
+  const projectHints = p
+    ? projects.hints(p, projects.listCriteria(db, pid), projects.listConstraints(db, pid))
+    : [];
+  if (projectHints.length)
+    put('projekt', [item('projekt', 'Auftrag', p.name, '/projekt', projectHints)]);
 
   put(
     'aufgaben',

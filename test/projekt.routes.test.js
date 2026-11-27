@@ -9,7 +9,7 @@ test('ohne Projekt wird zur Anlage weitergeleitet', async () => {
   assert.equal(res.headers.location, '/projekte/neu');
   const page = await c.get('/projekte/neu');
   assert.equal(page.status, 200);
-  assert.match(page.text, /Lege dein erstes Projekt an/);
+  assert.match(page.text, /Legen Sie Ihr erstes Projekt an/);
 });
 
 test('CSRF: POST ohne Token wird abgelehnt', async () => {
@@ -102,6 +102,76 @@ test('Projekt anlegen, bearbeiten, Kriterien, Version, archivieren', async () =>
     null,
   );
   assert.equal((await c.get('/')).status, 200);
+});
+
+// Felder, die das Formular als „empfohlen“ markiert
+const recommendedIn = (html) =>
+  [...html.matchAll(/<div class="field[^"]*" data-recommended>\s*<label for="f-(\w+)"/g)].map(
+    (m) => m[1],
+  );
+
+test('Projektauftrag: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const projects = require('../src/services/projects');
+  const c = await createClient();
+  await c.post('/projekte', { name: 'Rollout Beta' });
+
+  const edit = await c.get('/projekt/bearbeiten');
+  assert.deepEqual(
+    recommendedIn(edit.text).sort(),
+    Object.keys(projects.RECOMMENDED).sort(),
+    'jedes empfohlene Feld ist markiert, kein anderes',
+  );
+  assert.match(edit.text, /placeholder="z\. B\. /);
+  assert.match(edit.text, /Pflichtfeld · „empfohlen“/);
+  assert.match(edit.text, /Wie mache ich es gut\?/);
+
+  const show = await c.get('/projekt');
+  assert.deepEqual(recommendedIn(show.text).sort(), ['method', 'metric', 'requirement', 'target']);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Das Hauptziel fehlt\./);
+  assert.match(show.text, /Noch kein messbares Erfolgskriterium\./);
+
+  // Lücken & Hinweise zeigen dieselben Hinweise
+  const gaps = await c.get('/luecken?modul=projekt');
+  assert.match(gaps.text, /Projektauftrag/);
+  assert.match(gaps.text, /Das Hauptziel fehlt\./);
+  assert.match(gaps.text, /Der Projektauftrag ist noch nicht freigegeben\./);
+
+  // Kriterium ohne Zielwert und Methode: eigener Hinweis
+  await c.post('/projekt/kriterien', { criterion: 'Verfügbarkeit', metric: 'Prozent' });
+  assert.match(
+    (await c.get('/projekt')).text,
+    /Erfolgskriterium „Verfügbarkeit“: Zielwert, Messmethode fehlt\./,
+  );
+});
+
+test('Projektauftrag: vollständig ausgefüllt ergibt keine Hinweise', () => {
+  const projects = require('../src/services/projects');
+  const full = {
+    client: 'Fr. Muster',
+    manager: 'Alex',
+    start_date: '2026-01-01',
+    end_date: '2026-12-31',
+    budget_total: 100000,
+    approved_on: '2026-01-05',
+    background: 'Altsystem abgekündigt.',
+    main_goal: 'Neues System ist im Einsatz.',
+    scope_in: 'Server',
+    scope_out: 'Mobile App',
+    tolerance_days: 0, // 0 ist eine gültige Angabe
+    tolerance_budget_pct: 10,
+  };
+  const criterion = {
+    criterion: 'Stabil',
+    metric: 'Verfügbarkeit',
+    target: '99 %',
+    method: 'Monitoring',
+  };
+  assert.deepEqual(projects.hints(full, [criterion], [{ area: 'Betrieb', requirement: 'So' }]), []);
+  assert.deepEqual(projects.hints(full, [criterion], [{ area: 'Betrieb', requirement: ' ' }]), [
+    'Rahmenbedingung „Betrieb“: Die Vorgabe fehlt.',
+  ]);
+  assert.equal(projects.hints({ ...full, scope_out: '' }, [criterion]).length, 1);
 });
 
 test('Projektwechsel trennt Daten', async () => {

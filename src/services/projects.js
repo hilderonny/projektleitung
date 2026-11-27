@@ -47,6 +47,53 @@ const projectSchema = z
     message: 'Das Projektende darf nicht vor dem Start liegen.',
   });
 
+// Empfohlene Angaben: Speichern geht ohne sie, fehlende erscheinen unter „Lücken & Hinweise“.
+// Dieselbe Liste markiert die Felder im Formular als „empfohlen“ (eine Quelle für beides).
+const RECOMMENDED = {
+  client: 'Kein Auftraggeber eingetragen.',
+  manager: 'Keine Projektleitung eingetragen.',
+  start_date: 'Kein Projektstart eingetragen.',
+  end_date: 'Kein Projektende eingetragen.',
+  budget_total: 'Kein Budgetrahmen eingetragen (Grundlage der Budget-Ampel).',
+  approved_on: 'Der Projektauftrag ist noch nicht freigegeben.',
+  background: 'Die Ausgangslage fehlt: Warum gibt es dieses Projekt?',
+  main_goal: 'Das Hauptziel fehlt.',
+  scope_in: 'Es ist nicht beschrieben, was im Umfang enthalten ist.',
+  scope_out: 'Es ist nicht beschrieben, was ausdrücklich nicht zum Umfang gehört.',
+  tolerance_days: 'Keine Termintoleranz festgelegt.',
+  tolerance_budget_pct: 'Keine Budgettoleranz festgelegt.',
+};
+const CRITERION_RECOMMENDED = { metric: 'Messgröße', target: 'Zielwert', method: 'Messmethode' };
+const CONSTRAINT_RECOMMENDED = { requirement: 'Vorgabe' };
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
+// Hinweise zum Projektauftrag (für „Lücken & Hinweise“ und die Projektauftragsseite)
+function hints(project, criteria = [], constraints = []) {
+  const out = Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(project[k]))
+    .map(([, msg]) => msg);
+  if (!criteria.length) out.push('Noch kein messbares Erfolgskriterium.');
+  for (const c of criteria) {
+    const missing = Object.entries(CRITERION_RECOMMENDED)
+      .filter(([k]) => isEmpty(c[k]))
+      .map(([, label]) => label);
+    if (missing.length) out.push(`Erfolgskriterium „${c.criterion}“: ${missing.join(', ')} fehlt.`);
+  }
+  for (const c of constraints) {
+    if (isEmpty(c.requirement)) out.push(`Rahmenbedingung „${c.area}“: Die Vorgabe fehlt.`);
+  }
+  return out;
+}
+
+// Für die Templates: { feld: true } je Formular
+const flags = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, true]));
+const recommendedFields = {
+  project: flags(RECOMMENDED),
+  criterion: flags(CRITERION_RECOMMENDED),
+  constraint: flags(CONSTRAINT_RECOMMENDED),
+};
+
 // Schnellanlage: nur der Name ist Pflicht
 const newProjectSchema = z.object({
   name: required('Projektname'),
@@ -242,6 +289,9 @@ function addVersion(db, projectId, d) {
 }
 
 module.exports = {
+  RECOMMENDED,
+  recommendedFields,
+  hints,
   current,
   projectSchema,
   newProjectSchema,

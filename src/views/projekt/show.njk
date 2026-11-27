@@ -12,10 +12,16 @@
   </div>
 </div>
 
-{% call ui.help('Wozu dient der Projektauftrag?') %}
-<p>Der Projektauftrag ist die <strong>Referenz für alle Diskussionen</strong> über Ziel, Umfang, Termin und Budget. Wenn später jemand etwas Neues wünscht, prüfst du hier: Ist es im Umfang? Wenn nicht, läuft es als Änderungsantrag.</p>
-<p>Gute Erfolgskriterien sind messbar (z. B. „Antwortzeit unter 200 ms bei 500 gleichzeitigen Nutzern“, gemessen im Lasttest).</p>
-{% endcall %}
+{% include "projekt/_help.njk" %}
+
+{% if hints.length %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben, die noch fehlen. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(hints) }}
+  <p><a class="btn btn-sm" href="/projekt/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 
 <div class="card">
   <h2>1. Eckdaten</h2>
@@ -49,17 +55,18 @@
     </tbody>
   </table></div>
   {% else %}
-  {% call ui.empty('check-circle', 'Noch keine Erfolgskriterien') %}<p>Wie erkennst du am Ende, dass das Projekt erfolgreich war? Beispiel: „Verfügbarkeit · 99,5 % · Monitoring“.</p>{% endcall %}
+  {% call ui.empty('check-circle', 'Noch keine Erfolgskriterien') %}<p>Woran erkennen Sie am Ende, dass das Projekt erfolgreich war? Beispiel: „Betrieb stabil · Verfügbarkeit · mindestens 99,5 % · Monitoring“.</p>{% endcall %}
   {% endif %}
 
   <form method="post" action="/projekt/kriterien" class="inline-add">
     {{ ui.csrf() }}
     {% set fv = formValues if formFor == 'kriterien' else {} %}
     {% set fe = formErrors if formFor == 'kriterien' else {} %}
-    {{ ui.field('criterion', 'Kriterium', fv, fe, required=true, cls='') }}
-    {{ ui.field('metric', 'Messgröße', fv, fe, cls='') }}
-    {{ ui.field('target', 'Zielwert', fv, fe, cls='') }}
-    {{ ui.field('method', 'Wie gemessen', fv, fe, cls='') }}
+    {% set rec = recommended.criterion %}
+    {{ ui.field('criterion', 'Kriterium', fv, fe, required=true, cls='', placeholder='z. B. Auftragserfassung ist schneller') }}
+    {{ ui.field('metric', 'Messgröße', fv, fe, cls='', recommended=rec.metric, placeholder='z. B. Minuten je Auftrag') }}
+    {{ ui.field('target', 'Zielwert', fv, fe, cls='', recommended=rec.target, placeholder='z. B. höchstens 4') }}
+    {{ ui.field('method', 'Wie gemessen', fv, fe, cls='', recommended=rec.method, placeholder='z. B. Stichprobe von 50 Aufträgen') }}
     <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
   </form>
 </div>
@@ -90,21 +97,21 @@
     </tbody>
   </table></div>
   {% else %}
-  {% call ui.empty('file', 'Noch keine Rahmenbedingungen') %}<p>Typische Bereiche: Technik, Sicherheit/Datenschutz, Betrieb, Organisation, Rechtliches.</p>{% endcall %}
+  {% call ui.empty('file', 'Noch keine Rahmenbedingungen') %}<p>Vorgaben, die Sie nicht selbst bestimmen, die das Projekt aber einhalten muss. Typische Bereiche: Technik, Sicherheit/Datenschutz, Betrieb, Organisation, Rechtliches. Beispiel: „Betrieb · Wartungsfenster nur sonntags 06–10 Uhr“.</p>{% endcall %}
   {% endif %}
   <form method="post" action="/projekt/rahmen" class="inline-add two">
     {{ ui.csrf() }}
     {% set fv = formValues if formFor == 'rahmen' else {} %}
     {% set fe = formErrors if formFor == 'rahmen' else {} %}
-    {{ ui.field('area', 'Bereich', fv, fe, required=true, cls='') }}
-    {{ ui.field('requirement', 'Vorgabe', fv, fe, cls='') }}
+    {{ ui.field('area', 'Bereich', fv, fe, required=true, cls='', placeholder='z. B. Datenschutz') }}
+    {{ ui.field('requirement', 'Vorgabe', fv, fe, cls='', recommended=recommended.constraint.requirement, placeholder='z. B. Personenbezogene Daten verlassen die EU nicht') }}
     <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
   </form>
 </div>
 
 <div class="card">
   <h2>6. Organisation und Toleranzen</h2>
-  <p class="muted small">Toleranzen der Projektleitung: Entscheidungen innerhalb dieser Grenzen triffst du ohne Rücksprache mit dem Auftraggeber.</p>
+  <p class="muted small">Toleranzen der Projektleitung: Entscheidungen innerhalb dieser Grenzen treffen Sie ohne Rücksprache mit dem Auftraggeber.</p>
   <dl class="kv">
     <dt>Termin je Arbeitspaket</dt><dd>{% if project.tolerance_days !== none %}± {{ project.tolerance_days | zahl }} Tage (Gesamttermin nur durch Auftraggeber){% else %}–{% endif %}</dd>
     <dt>Budget je Teilposition</dt><dd>{% if project.tolerance_budget_pct !== none %}± {{ project.tolerance_budget_pct | zahl }} %{% else %}–{% endif %}</dd>
@@ -114,6 +121,7 @@
 
 <div class="card" id="versionen">
   <h2>7. Änderungshistorie des Projektauftrags</h2>
+  <p class="muted small">Ändert sich nach der Freigabe etwas Wesentliches (Ziel, Umfang, Termin, Budget), halten Sie hier eine neue Version mit Begründung fest.</p>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>Version</th><th>Datum</th><th>Änderung</th><th>Genehmigt durch</th></tr></thead>
     <tbody>
@@ -124,10 +132,10 @@
     {{ ui.csrf() }}
     {% set fv = formValues if formFor == 'versionen' else {} %}
     {% set fe = formErrors if formFor == 'versionen' else {} %}
-    {{ ui.field('version', 'Neue Version', fv, fe, required=true, cls='') }}
+    {{ ui.field('version', 'Neue Version', fv, fe, required=true, cls='', placeholder='z. B. 1.1') }}
     {{ ui.field('version_date', 'Datum', fv if formFor == 'versionen' else {'version_date': today}, fe, type='date', required=true, cls='') }}
-    {{ ui.field('description', 'Was hat sich geändert?', fv, fe, required=true, cls='') }}
-    {{ ui.field('approved_by', 'Genehmigt durch', fv, fe, cls='') }}
+    {{ ui.field('description', 'Was hat sich geändert?', fv, fe, required=true, cls='', placeholder='z. B. Projektende nach CR-002 um 4 Wochen verschoben') }}
+    {{ ui.field('approved_by', 'Genehmigt durch', fv, fe, cls='', placeholder='z. B. Auftraggeber') }}
     <button class="btn" type="submit">{{ ui.icon('plus') }}Version festhalten</button>
   </form>
 </div>
