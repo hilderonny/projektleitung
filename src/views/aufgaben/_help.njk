@@ -1,0 +1,19 @@
+{# Hilfetext Aufgaben (Liste und Formular). Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% call ui.help('Wann trage ich eine Aufgabe ein, und wie formuliere ich sie gut?') %}
+<p><strong>Wozu?</strong> Immer wenn aus einem Gespräch, einem Protokoll, einem Risiko oder einer Entscheidung etwas folgt, das <strong>jemand</strong> erledigen muss. Was nicht hier steht, wird erfahrungsgemäß vergessen oder bleibt bei Ihnen hängen.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+<ul>
+  <li><strong>Ein Verantwortlicher, ein Datum, ein Ergebnis.</strong> „Das Team“ oder „wir“ ist kein Verantwortlicher, „bald“ ist kein Datum.</li>
+  <li><strong>Das Ergebnis beschreiben, nicht nur die Tätigkeit:</strong> „Freigabeantrag liegt vor“ statt „Antrag bearbeiten“. Dann ist klar, wann die Aufgabe erledigt ist.</li>
+  <li><strong>Klein genug schneiden:</strong> Eine Aufgabe dauert Stunden bis wenige Tage. Was Wochen dauert, ist eher ein <a href="/arbeitspakete">Arbeitspaket</a>.</li>
+  <li><strong>„Blockiert“ heißt:</strong> Es geht nicht weiter, weil etwas von jemand anderem fehlt. Notieren Sie, woran es hängt. Oft gehört das auch als Abhängigkeit ins <a href="/raid?typ=dependency">RAID-Log</a>.</li>
+  <li><strong>Den Status direkt in der Liste ändern</strong> und die Sicht „Heute und überfällig“ jeden Morgen kurz ansehen.</li>
+  <li>Aufgaben aus Besprechungen legen Sie am schnellsten über <a href="/besprechungen">„Aus dem Protokoll übernehmen“</a> an.</li>
+</ul>
+<p><strong>Beispiel</strong>:</p>
+<ul>
+  <li>Gut: „Firewall-Freigabe für die Testumgebung beantragen“ · Ergebnis: „Antrag liegt beim Netzwerkteam, Ticketnummer im Projekttagebuch“ · verantwortlich Petra Wendt · fällig am Freitag.</li>
+  <li>Weniger gut: „Firewall klären“ ohne Verantwortlichen und ohne Datum.</li>
+</ul>
+<p>Fehlende empfohlene Angaben erscheinen unter <a href="/luecken?modul=aufgaben">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

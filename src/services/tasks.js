@@ -37,12 +37,23 @@ const register = createRegister({
   display: { responsible_id: personName },
 });
 
-// Hinweise statt Hürden: Eine Aufgabe braucht einen Verantwortlichen, ein Datum, ein Ergebnis.
+// Empfohlene Angaben (Hinweise statt Hürden): ein Verantwortlicher, ein Datum, ein Ergebnis.
+// Dieselbe Liste markiert die Felder im Formular als „empfohlen“.
+const RECOMMENDED = {
+  responsible_id: 'Kein Verantwortlicher festgelegt.',
+  due_date: 'Kein Fälligkeitsdatum.',
+  outcome: 'Kein erwartetes Ergebnis beschrieben.',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(t) {
-  const out = [];
-  if (!t.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-  if (!t.due_date) out.push('Kein Fälligkeitsdatum.');
-  if (!t.outcome) out.push('Kein erwartetes Ergebnis beschrieben.');
+  const out = Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(t[k]))
+    .map(([, msg]) => msg);
+  if (t.status === 'blockiert' && isEmpty(t.notes))
+    out.push('Blockiert, aber nicht notiert, woran es hängt.');
   return out;
 }
 
@@ -150,6 +161,8 @@ module.exports = {
   STATUSES,
   VIEWS,
   SORT_KEYS,
+  RECOMMENDED,
+  recommendedFields,
   taskSchema,
   register,
   hintsFor,

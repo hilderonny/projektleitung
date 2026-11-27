@@ -122,6 +122,8 @@ Ein Meilenstein hat Plantermin, Prognose, Verantwortlichen, Abnahmeverantwortlic
 ### Aufgaben
 Eine Aufgabe hat einen Verantwortlichen, ein Fälligkeitsdatum und ein erwartetes Ergebnis. Über die Sichten „Heute und überfällig“, „Nächste 14 Tage“, „Blockiert“ und „Nach Verantwortlichem“ behalten Sie den Überblick. Den Status ändern Sie direkt in der Liste.
 
+Empfohlen sind Verantwortlicher, Fälligkeitsdatum und erwartetes Ergebnis. Steht eine Aufgabe auf „blockiert“, ohne dass in den Notizen steht, woran es hängt, weist die Anwendung ebenfalls darauf hin. Fehlendes zeigt die Detailseite unter **Noch offen**.
+
 ### RAID-Log
 Vier Arten in einer Liste: **R**isiken (Wahrscheinlichkeit × Auswirkung ergibt den Risikowert), **A**nnahmen, **I**ssues (eingetretene Probleme) und **D**ependencies (Abhängigkeiten). Mit **Geprüft** vermerken Sie, dass Sie einen Eintrag angesehen haben; nach 14 Tagen ohne Prüfung erscheint ein Hinweis. Tritt ein Risiko ein, wandeln Sie es mit **In Issue umwandeln** um.
 

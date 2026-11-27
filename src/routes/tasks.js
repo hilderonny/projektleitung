@@ -51,6 +51,7 @@ function formModel(req, extra = {}) {
       ...sh.stakeholderOptions(req.db, req.project.id),
     ],
     statusOptions: tasks.STATUSES.map((s) => ({ value: s, label: s })),
+    recommended: tasks.recommendedFields,
     ...sourceModel(req),
     ...extra,
   };

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createClient } = require('./helpers');
+const { createClient, recommendedIn } = require('./helpers');
+const tasks = require('../src/services/tasks');
 
 async function setup() {
   const c = await createClient();
@@ -9,6 +10,25 @@ async function setup() {
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+test('Aufgaben: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/aufgaben/neu');
+  assert.deepEqual(recommendedIn(form.text).sort(), Object.keys(tasks.RECOMMENDED).sort());
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  await c.post('/aufgaben/neu', { title: 'Firewall klären', status: 'blockiert' });
+  const t = one(c, 'SELECT * FROM tasks');
+  const show = await c.get(`/aufgaben/${t.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Blockiert, aber nicht notiert, woran es hängt\./);
+  assert.match((await c.get('/luecken?modul=aufgaben')).text, /Kein Fälligkeitsdatum\./);
+
+  const full = { responsible_id: 1, due_date: '2026-12-01', outcome: 'Antrag liegt vor' };
+  assert.deepEqual(tasks.hintsFor(full), []);
+  assert.deepEqual(tasks.hintsFor({ ...full, status: 'blockiert', notes: 'Wartet auf D-002' }), []);
+});
 
 // htmx-Anfrage aus einer Liste heraus (Ziel und aktuelle URL wie im Browser)
 const htmx = (c, url, target, currentUrl, body = {}) =>
