@@ -26,6 +26,7 @@ const formOptions = {
   attitudes: ATTITUDE_OPTIONS,
   quadrants: Object.values(QUADRANTS),
   statuses: sh.EXPECTATION_STATUS,
+  recommended: sh.recommendedFields,
 };
 
 // --- Register ---

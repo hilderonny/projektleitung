@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createClient } = require('./helpers');
+const { createClient, recommendedIn } = require('./helpers');
+const sh = require('../src/services/stakeholders');
 
 async function setup() {
   const c = await createClient();
@@ -8,6 +9,42 @@ async function setup() {
   return c;
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
+
+test('Stakeholder: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/stakeholder/neu');
+  assert.deepEqual(recommendedIn(form.text).sort(), Object.keys(sh.RECOMMENDED).sort());
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+
+  // Nur eine Rolle, skeptisch: Hinweise auf Detailseite und unter Lücken & Hinweise
+  await c.post('/stakeholder/neu', {
+    role: 'Betriebsrat',
+    influence: 'H',
+    interest: 'M',
+    attitude: '-',
+  });
+  const s = one(c, 'SELECT * FROM stakeholders');
+  const show = await c.get(`/stakeholder/${s.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Name eingetragen/);
+  assert.match(show.text, /Skeptische Haltung, aber keine Befürchtung erfasst\./);
+  const gaps = await c.get('/luecken?modul=stakeholder');
+  assert.match(gaps.text, /Niemand ist für den Kontakt verantwortlich\./);
+
+  // Vollständig: keine Hinweise mehr
+  const full = {
+    name: 'Jens Hartmann',
+    role: 'Mitbestimmung',
+    expectation: 'Keine Leistungskontrolle',
+    strategy: 'Vorab abstimmen',
+    contact_owner: 'PL',
+    fear: 'Protokollierung',
+    attitude: '-',
+  };
+  assert.deepEqual(sh.hints(full), []);
+  assert.deepEqual(sh.hints({ ...full, attitude: '0', fear: '' }), []);
+});
 
 test('alle neuen Seiten rendern (leer)', async () => {
   const c = await setup();

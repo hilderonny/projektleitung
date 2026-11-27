@@ -17,6 +17,15 @@
   </div>
 </div>
 
+{% if s.hints.length and not s.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben, die noch fehlen. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(s.hints) }}
+  <p><a class="btn btn-sm" href="/stakeholder/{{ s.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
+
 <div class="grid grid-2">
   <div class="card">
     <h2>Profil</h2>
@@ -47,7 +56,7 @@
     <form method="post" action="/stakeholder/{{ s.id }}/kontakt" class="inline-add contact">
       {{ ui.csrf() }}
       {{ ui.field('contact_date', 'Kontakt am', contactValues if contactValues else {'contact_date': today}, contactErrors, type='date', required=true, cls='') }}
-      {{ ui.field('note', 'Worum ging es?', contactValues, contactErrors, cls='') }}
+      {{ ui.field('note', 'Worum ging es?', contactValues, contactErrors, cls='', placeholder='z. B. Auswertungskonzept vorgestellt, Rückmeldung bis Freitag') }}
       {{ ui.field('next_contact', 'Nächster Kontakt', contactValues, contactErrors, type='date', cls='') }}
       <button class="btn" type="submit">{{ ui.icon('plus') }}Festhalten</button>
     </form>
@@ -67,8 +76,8 @@
   {% if not s.archived_at %}
   <form method="post" action="/stakeholder/{{ s.id }}/erwartungen" class="inline-add exp">
     {{ ui.csrf() }}
-    {{ ui.field('description', 'Erwartung / Wunsch', expValues, expErrors, required=true, cls='') }}
-    {{ ui.field('response', 'Bewertung / Antwort', expValues, expErrors, cls='') }}
+    {{ ui.field('description', 'Erwartung / Wunsch', expValues, expErrors, required=true, cls='', placeholder='z. B. Export der Aufträge nach Excel') }}
+    {{ ui.field('response', 'Bewertung / Antwort', expValues, expErrors, cls='', placeholder='z. B. Nicht im Umfang, nur als Änderungsantrag') }}
     {{ ui.field('status', 'Status', expValues, expErrors, type='select', options=[{value:'offen',label:'offen'},{value:'in Klärung',label:'in Klärung'},{value:'erfüllt',label:'erfüllt'},{value:'abgelehnt',label:'abgelehnt'}], cls='') }}
     <button class="btn" type="submit">{{ ui.icon('plus') }}Hinzufügen</button>
   </form>

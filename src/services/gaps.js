@@ -181,8 +181,13 @@ function collect(db, project, today, { modul = '', q = '', backupDir = null } = 
     'stakeholder',
     stakeholders
       .listStakeholders(db, pid, today)
-      .filter((s) => s.contact.state === 'ueberfaellig')
-      .map((s) => item('stakeholder', s.code, s.label, `/stakeholder/${s.id}`, [s.contact.text])),
+      .map((s) =>
+        item('stakeholder', s.code, s.label, `/stakeholder/${s.id}`, [
+          ...(s.contact.state === 'ueberfaellig' ? [s.contact.text] : []),
+          ...s.hints,
+        ]),
+      )
+      .filter((i) => i.hints.length),
   );
 
   put(

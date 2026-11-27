@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createClient } = require('./helpers');
+const { createClient, recommendedIn } = require('./helpers');
 
 test('ohne Projekt wird zur Anlage weitergeleitet', async () => {
   const c = await createClient();
@@ -103,12 +103,6 @@ test('Projekt anlegen, bearbeiten, Kriterien, Version, archivieren', async () =>
   );
   assert.equal((await c.get('/')).status, 200);
 });
-
-// Felder, die das Formular als „empfohlen“ markiert
-const recommendedIn = (html) =>
-  [...html.matchAll(/<div class="field[^"]*" data-recommended>\s*<label for="f-(\w+)"/g)].map(
-    (m) => m[1],
-  );
 
 test('Projektauftrag: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
   const projects = require('../src/services/projects');

@@ -12,10 +12,7 @@
 {% set activeTab = 'register' %}
 {% include "stakeholder/_tabs.njk" %}
 
-{% call ui.help('Wozu ein Stakeholder-Register?') %}
-<p>Stakeholder sind alle, die das Projekt beeinflussen oder von ihm betroffen sind. Bewerten Sie <strong>Einfluss</strong> und <strong>Interesse</strong> (H hoch · M mittel · N niedrig) und die <strong>Haltung</strong> (unterstützend, neutral, skeptisch). Daraus entsteht automatisch die <a href="/stakeholder/matrix">Matrix</a> mit einer Empfehlung, wie eng Sie die Person einbinden.</p>
-<p>Besonders wichtig: skeptische Stakeholder mit hohem Einfluss. Sprechen Sie früh mit ihnen und halten Sie fest, was sie befürchten.</p>
-{% endcall %}
+{% include "stakeholder/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/stakeholder" class="filters" data-autosubmit>

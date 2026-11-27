@@ -109,6 +109,8 @@ Der aufklappbare Hilfetext oben auf der Seite erklärt, wie Sie die Felder gut a
 ### Stakeholder
 Eine Zeile je Person oder Gruppe: Einfluss, Interesse, Haltung, Erwartung, Befürchtung, Strategie. Die Anwendung ordnet sie in einer **Matrix** ein (eng steuern, zufriedenstellen, einbeziehen, beobachten) und erinnert an überfällige Kontakte. Unter **Erwartungen** halten Sie fest, was jemand erwartet und was Sie geantwortet haben.
 
+Empfohlen sind Name, Rolle im Projekt, Kernerwartung, Strategie und Kontaktverantwortlicher. Bei skeptischer Haltung weist die Anwendung zusätzlich darauf hin, wenn keine Befürchtung erfasst ist. Fehlendes zeigt die Detailseite im Kasten **Noch offen** und „Lücken & Hinweise“ unter „Stakeholder“. Der Hilfetext im Register und im Formular erklärt mit einem Beispiel aus dem Demo-Projekt, wie ein guter Eintrag aussieht.
+
 ### Arbeitspakete und RACI
 Arbeitspakete bilden den Projektstrukturplan (`AP-1`, `AP-2.1` …) mit Zeitraum, Aufwand (Plan, Ist, Rest) und Status. Aufwand und Fortschritt von Oberpaketen werden aus den Unterpaketen summiert. In der **RACI-Matrix** legen Sie pro Paket fest, wer verantwortet (A, genau eine Person), wer ausführt (R), wer gefragt wird (C) und wer informiert wird (I). Die Anwendung prüft, ob jedes Paket genau ein A und mindestens ein R hat.
 

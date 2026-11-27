@@ -58,6 +58,29 @@ const expectationSchema = z.object({
   status: choice(EXPECTATION_STATUS, 'offen'),
 });
 
+// Empfohlene Angaben: Speichern geht ohne sie, fehlende erscheinen unter „Lücken & Hinweise“.
+// Dieselbe Liste markiert die Felder im Formular als „empfohlen“ (eine Quelle für beides).
+const RECOMMENDED = {
+  name: 'Kein Name eingetragen: Wen genau sprechen Sie an?',
+  role: 'Keine Rolle im Projekt eingetragen.',
+  expectation: 'Keine Kernerwartung erfasst.',
+  strategy: 'Keine Strategie festgelegt.',
+  contact_owner: 'Niemand ist für den Kontakt verantwortlich.',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
+// Hinweise zu einem Stakeholder (ohne Kontaktfälligkeit, die kommt aus contactState)
+function hints(s) {
+  const out = Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(s[k]))
+    .map(([, msg]) => msg);
+  if (s.attitude === '-' && isEmpty(s.fear))
+    out.push('Skeptische Haltung, aber keine Befürchtung erfasst.');
+  return out;
+}
+
 // Anzeigename: Name, sonst Funktion, sonst Rolle, sonst Code
 function stakeholderLabel(s) {
   return s.name || s.function_area || s.role || s.code;
@@ -65,7 +88,13 @@ function stakeholderLabel(s) {
 
 function enrich(s, today) {
   const quadrant = stakeholderQuadrant(s);
-  return { ...s, label: stakeholderLabel(s), quadrant, contact: contactState(s, quadrant, today) };
+  return {
+    ...s,
+    label: stakeholderLabel(s),
+    quadrant,
+    contact: contactState(s, quadrant, today),
+    hints: hints(s),
+  };
 }
 
 const LEVEL_ORDER = { H: 0, M: 1, N: 2 };
@@ -322,6 +351,9 @@ function archiveExpectation(db, projectId, expectationId) {
 }
 
 module.exports = {
+  RECOMMENDED,
+  recommendedFields,
+  hints,
   LEVELS,
   ATTITUDES,
   EXPECTATION_STATUS,
