@@ -3,9 +3,8 @@
 {% block content %}
 {% include "kommunikation/_tabs.njk" %}
 
-{% call ui.help('Wozu Regeltermine?') %}
-<p>Regeltermine sind die festen Besprechungen im Projekt (Teambesprechung, Lenkungskreis, Lieferanten-Jour-fixe …). Legen Sie fest, <strong>wer teilnimmt</strong>, <strong>wozu</strong> der Termin da ist und <strong>wer protokolliert</strong>. Aus dem Regeltermin legen Sie mit einem Klick ein <a href="/besprechungen">Protokoll</a> an; so sehen Sie, wann er zuletzt stattgefunden hat.</p>
-{% endcall %}
+{% set helpType = 'event' %}
+{% include "kommunikation/_help.njk" %}
 
 <div class="card">
   <form method="get" action="{{ '/kommunikation/termine' }}" class="filters" data-autosubmit>

@@ -1,0 +1,35 @@
+{# Hilfetext Kommunikationsplan (alle drei Reiter, Listen und Formulare).
+   Vorher setzen: helpType = event | report | stakeholder. Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% if helpType == 'report' %}{% set helpTitle = 'Wie funktioniert das Berichtswesen, und wie lege ich einen Bericht an?' %}
+{% elif helpType == 'stakeholder' %}{% set helpTitle = 'Wie lege ich fest, wer was erfährt?' %}
+{% else %}{% set helpTitle = 'Wozu Regeltermine, und wie lege ich sie gut an?' %}{% endif %}
+{% call ui.help(helpTitle) %}
+<p><strong>Wozu?</strong> Der Kommunikationsplan beantwortet: <strong>Wer erfährt was, wann, von wem und auf welchem Weg?</strong> Er hat drei Teile: <a href="/kommunikation/termine">Regeltermine</a> (feste Besprechungen), <a href="/kommunikation/berichte">Berichte</a> (zum Beispiel der Statusbericht) und die <a href="/kommunikation/stakeholder">Kommunikation je Stakeholder</a>. Wer nichts hört, macht sich eigene Gedanken, meist schlechtere als die Wirklichkeit.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+{% if helpType == 'report' %}
+<ul>
+  <li><strong>Wenige, feste Berichte:</strong> typisch sind der Statusbericht an Auftraggeber und Lenkungskreis (alle 2 bis 4 Wochen), eine Kurzinfo an Anwender und Fachbereiche (monatlich oder bei Meilensteinen) und ein technischer Bericht an IT-Betrieb und Sicherheit bei Bedarf.</li>
+  <li><strong>Empfänger und Verantwortlichen benennen:</strong> Wer bekommt den Bericht, wer schreibt ihn?</li>
+  <li><strong>Einen festen Rhythmus wählen.</strong> Nur dann meldet die Anwendung, wann der nächste Bericht fällig ist. Mit „Abstand (Tage)“ lässt sich der Standardabstand überschreiben.</li>
+  <li><strong>Nach jedem Versand „Versendet“ eintragen:</strong> Der nächste Termin ergibt sich aus letztem Versand plus Abstand. Beim Speichern eines Statusberichts geht das gleich mit.</li>
+</ul>
+<p><strong>Beispiel:</strong> „Statusbericht“ · an Dr. Marlene Vogt und den Lenkungskreis · alle 4 Wochen · Mail mit PDF aus der Druckansicht · von der Projektleitung.</p>
+{% elif helpType == 'stakeholder' %}
+<ul>
+  <li><strong>Vom Stakeholder aus denken:</strong> Was muss diese Person wissen, um ihre Rolle zu erfüllen? Der Auftraggeber braucht Status, Entscheidungsbedarf und Risiken, der IT-Betrieb Technik und den Zeitplan der Betriebsübernahme.</li>
+  <li><strong>Den Kanal passend wählen:</strong> Wichtige Menschen persönlich, dazu der Bericht. Mail allein geht leicht unter.</li>
+  <li><strong>Rhythmus und Verantwortlichen festlegen.</strong> Die Matrix der Stakeholder gibt eine Empfehlung: eng steuern → häufig und persönlich, beobachten → gelegentlich informieren.</li>
+  <li>Die Personen selbst pflegen Sie unter <a href="/stakeholder">Stakeholder</a>, dort steht auch, wann der letzte Kontakt war.</li>
+</ul>
+<p><strong>Beispiel:</strong> „Auftraggeberin: Status, Entscheidungsbedarf, Risiken · persönlich + Statusbericht · alle 2 Wochen · Projektleitung“.</p>
+{% else %}
+<ul>
+  <li><strong>Nur so viele Termine wie nötig:</strong> typisch sind Teambesprechung (wöchentlich, 30 Minuten), Lenkungskreis (alle 4 Wochen, 60 Minuten) und Lieferanten-Jour-fixe (alle 2 Wochen).</li>
+  <li><strong>Für jeden Termin Ziel, Teilnehmer, Leitung und Protokoll</strong> festlegen. Ein Termin ohne Ziel wird zur Plauderrunde.</li>
+  <li><strong>„Ziel / Agenda“ als Standard-Agenda schreiben,</strong> ein Punkt pro Zeile. Sie wird beim „Protokoll anlegen“ übernommen.</li>
+  <li><strong>Aus dem Termin das Protokoll anlegen:</strong> Titel, Leitung, Teilnehmer und Agenda sind dann vorbelegt, und Sie sehen, wann der Termin zuletzt stattfand.</li>
+</ul>
+<p><strong>Beispiel:</strong> „Teambesprechung“ · wöchentlich, montags · 30 Minuten · Kernteam · Ziel: Status, Blocker, Prioritäten · Leitung Projektleitung · Protokoll rotierend.</p>
+{% endif %}
+<p>Fehlende empfohlene Angaben erscheinen unter <a href="/luecken?modul=kommunikation">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

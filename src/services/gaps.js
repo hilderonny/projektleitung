@@ -245,7 +245,8 @@ function collect(db, project, today, { modul = '', q = '', backupDir = null } = 
       .map((r) => {
         const hints = [...r.hints];
         if (['ueberfaellig', 'bald'].includes(r.due.state))
-          hints.unshift(`Bericht ${r.due.text.toLowerCase()}.`);
+          // Nur den ersten Buchstaben klein („Seit 2 Tagen fällig“ → „seit 2 Tagen fällig“)
+          hints.unshift(`Bericht ${r.due.text.charAt(0).toLowerCase()}${r.due.text.slice(1)}.`);
         return item('kommunikation', r.code, r.title, `/kommunikation/berichte/${r.id}`, hints);
       })
       .filter((i) => i.hints.length),

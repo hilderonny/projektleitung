@@ -207,6 +207,8 @@ Empfohlen sind bei einer **Erkenntnis** „Was ist passiert?“, die Empfehlung 
 ### Kommunikationsplan
 Drei Reiter: **Regeltermine** (zum Beispiel Jour fixe, Lenkungskreis), **Berichte** (wer bekommt welchen Bericht wie oft) und **Stakeholder** (Informationsbedarf und Kanal je Person). Fällige Berichte erscheinen als Hinweis.
 
+Empfohlen sind bei Regelterminen Rhythmus, Teilnehmer, Ziel / Agenda, Leitung und Protokoll, bei Berichten Empfänger und Verantwortlicher, je Stakeholder Info-Bedarf, Kanal, Rhythmus und Verantwortlicher. „Ziel / Agenda“ eines Regeltermins wird beim **Protokoll anlegen** als Agenda übernommen.
+
 ### Glossar
 Abkürzungen und Fachbegriffe. Gedacht für alle Beteiligten und für Ihre Vertretung.
 

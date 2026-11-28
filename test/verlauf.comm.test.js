@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const { createClient } = require('./helpers');
+const { createClient, recommendedIn } = require('./helpers');
 const { addDays, todayIso } = require('../src/lib/format');
 const comm = require('../src/services/comm');
 const lessons = require('../src/services/lessons');
@@ -21,6 +21,28 @@ async function setup() {
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+test('Kommunikationsplan: Markierung „empfohlen“ und Hinweise aus derselben Quelle', async () => {
+  const c = await setup();
+  await c.post('/stakeholder/neu', { name: 'Dr. Marlene Vogt' });
+  const s = one(c, 'SELECT * FROM stakeholders');
+  for (const [url, keys] of [
+    ['/kommunikation/termine/neu', comm.RECOMMENDED.event],
+    ['/kommunikation/berichte/neu', comm.RECOMMENDED.report],
+    [`/kommunikation/stakeholder/${s.id}`, comm.RECOMMENDED.stakeholder],
+  ]) {
+    const page = await c.get(url);
+    assert.equal(page.status, 200, url);
+    assert.deepEqual(recommendedIn(page.text).sort(), Object.keys(keys).sort(), url);
+    assert.match(page.text, /Wie mache ich es gut\?/, url);
+    assert.match(page.text, /placeholder="z\. B\. /, url);
+  }
+  await c.post('/kommunikation/termine/neu', { title: 'Teambesprechung' });
+  const e = one(c, 'SELECT * FROM comm_events');
+  const show = await c.get(`/kommunikation/termine/${e.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Ziel \/ keine Agenda beschrieben\./);
+});
 
 const htmx = (c, url, target, currentUrl, body = {}) =>
   c.agent
@@ -310,16 +332,18 @@ test('Berichtswesen: fälliger Bericht wird angezeigt, "Versendet" setzt das Dat
   );
   const list = await c.get('/kommunikation/berichte');
   assert.match(list.text, /Seit 6 Tagen fällig/);
-  // Reihenfolge: überfällig zuerst, "kein Rhythmus" zuletzt
-  assert.ok(list.text.indexOf('Statusbericht') < list.text.indexOf('Technischer Bericht'));
-  assert.ok(list.text.indexOf('Technischer Bericht') < list.text.indexOf('Kurzinfo'));
+  // Reihenfolge: überfällig zuerst, "kein Rhythmus" zuletzt (nur in der Tabelle, nicht im Hilfetext)
+  const table = list.text.slice(list.text.indexOf('<table'));
+  assert.ok(table.indexOf('Statusbericht') < table.indexOf('Technischer Bericht'));
+  assert.ok(table.indexOf('Technischer Bericht') < table.indexOf('Kurzinfo'));
   // Hinweis auf allen Tabs
   for (const url of ['/kommunikation/termine', '/kommunikation/stakeholder']) {
     const page = (await c.get(url)).text;
     assert.match(page, /Ein Bericht ist fällig/, url);
     assert.match(page, /Berichtswesen \(1 fällig\)/, url);
   }
-  assert.doesNotMatch((await c.get('/kommunikation/berichte?sicht=faellig')).text, /Kurzinfo/);
+  const due = (await c.get('/kommunikation/berichte?sicht=faellig')).text;
+  assert.doesNotMatch(due.slice(due.indexOf('<table')), /Kurzinfo/);
   // Kurzinfo ohne Rhythmus nie fällig; Hinweis erklärt das
   assert.match(
     (await c.get('/kommunikation/berichte/2')).text,

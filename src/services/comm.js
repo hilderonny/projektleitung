@@ -55,13 +55,44 @@ const events = createRegister({
   labels: EVENT_LABELS,
 });
 
+// Empfohlene Angaben (Hinweise statt Hürden) für Regeltermine, Berichte und die Kommunikation je
+// Stakeholder. Dieselben Listen markieren die Felder in den Formularen als „empfohlen“.
+const NO_RHYTHM = 'Kein Rhythmus festgelegt.';
+const NO_RESPONSIBLE = 'Kein Verantwortlicher festgelegt.';
+const RECOMMENDED = {
+  event: {
+    rhythm: NO_RHYTHM,
+    participants: 'Keine Teilnehmer genannt.',
+    purpose: 'Kein Ziel / keine Agenda beschrieben.',
+    leader: 'Keine Leitung festgelegt.',
+    recorder: 'Kein Protokollführer festgelegt.',
+  },
+  report: {
+    recipients: 'Keine Empfänger genannt.',
+    sender_id: NO_RESPONSIBLE,
+  },
+  stakeholder: {
+    info_need: 'Kein Info-Bedarf beschrieben.',
+    channel: 'Kein Kanal festgelegt.',
+    rhythm: NO_RHYTHM,
+    responsible_id: NO_RESPONSIBLE,
+  },
+};
+const recommendedFields = Object.fromEntries(
+  Object.entries(RECOMMENDED).map(([k, o]) => [
+    k,
+    Object.fromEntries(Object.keys(o).map((f) => [f, true])),
+  ]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+const missing = (obj, rec) =>
+  Object.entries(rec)
+    .filter(([k]) => isEmpty(obj[k]))
+    .map(([, msg]) => msg);
+
 function eventHints(e) {
-  const out = [];
-  if (!e.rhythm) out.push('Kein Rhythmus festgelegt.');
-  if (!e.participants) out.push('Keine Teilnehmer genannt.');
-  if (!e.leader) out.push('Keine Leitung festgelegt.');
-  if (!e.recorder) out.push('Kein Protokollführer festgelegt.');
-  return out;
+  return missing(e, RECOMMENDED.event);
 }
 
 function listEvents(db, projectId, { q = '', archived = false, sort = 'code', dir = 'asc' } = {}) {
@@ -140,9 +171,7 @@ const intervalOf = (r) => r.interval_days ?? RHYTHM_DAYS[r.rhythm] ?? null;
 const DUE_RANK = { ueberfaellig: 0, bald: 1, ok: 2, keine: 3 };
 
 function reportHints(r) {
-  const out = [];
-  if (!r.recipients) out.push('Keine Empfänger genannt.');
-  if (!r.sender_id) out.push('Kein Verantwortlicher festgelegt.');
+  const out = missing(r, RECOMMENDED.report);
   if (!intervalOf(r)) out.push('Kein fester Abstand: Der Bericht wird nie als fällig gemeldet.');
   return out;
 }
@@ -227,12 +256,7 @@ const stakeholderCommSchema = z.object({
 
 function stakeholderHints(row) {
   if (!row.comm) return ['Noch keine Kommunikation festgelegt.'];
-  const out = [];
-  if (!row.comm.info_need) out.push('Kein Info-Bedarf beschrieben.');
-  if (!row.comm.channel) out.push('Kein Kanal festgelegt.');
-  if (!row.comm.rhythm) out.push('Kein Rhythmus festgelegt.');
-  if (!row.comm.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-  return out;
+  return missing(row.comm, RECOMMENDED.stakeholder);
 }
 
 function listStakeholders(db, projectId, { q = '', onlyGaps = false } = {}) {
@@ -327,6 +351,8 @@ function stakeholderGapCount(db, projectId) {
 }
 
 module.exports = {
+  RECOMMENDED,
+  recommendedFields,
   RHYTHMS,
   RHYTHM_VALUES,
   rhythmOptions,

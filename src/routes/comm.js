@@ -70,7 +70,11 @@ mountRegister(events, {
   svc: comm.events,
   schema: comm.eventSchema,
   listModel: eventListModel,
-  formModel: (req, extra = {}) => ({ rhythmOptions: comm.rhythmOptions, ...extra }),
+  formModel: (req, extra = {}) => ({
+    rhythmOptions: comm.rhythmOptions,
+    recommended: comm.recommendedFields.event,
+    ...extra,
+  }),
   showModel: (req, extra = {}) => {
     const db = req.db;
     const item = comm.getEvent(db, req.project.id, req.item.id);
@@ -127,6 +131,7 @@ const reportForm = (req, extra = {}) => ({
     { value: '', label: '– nicht festgelegt –' },
     ...sh.stakeholderOptions(req.db, req.project.id),
   ],
+  recommended: comm.recommendedFields.report,
   ...extra,
 });
 
@@ -219,6 +224,7 @@ function skForm(req, res, values, errors, status = 200) {
     row: req.stakeholderComm,
     values,
     errors,
+    recommended: comm.recommendedFields.stakeholder,
     personOptions: [
       { value: '', label: '– nicht festgelegt –' },
       ...sh.stakeholderOptions(req.db, req.project.id),

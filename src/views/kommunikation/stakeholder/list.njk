@@ -3,9 +3,8 @@
 {% block content %}
 {% include "kommunikation/_tabs.njk" %}
 
-{% call ui.help('Kommunikation je Stakeholder') %}
-<p>Zu jedem Stakeholder legen Sie fest, <strong>was</strong> er wissen muss (Info-Bedarf), auf welchem <strong>Kanal</strong>, wie <strong>oft</strong> und wer die Kommunikation <strong>verantwortet</strong>. Die Stakeholder selbst pflegen Sie unter <a href="/stakeholder">Stakeholder</a>; dort steht auch, wann der letzte Kontakt war.</p>
-{% endcall %}
+{% set helpType = 'stakeholder' %}
+{% include "kommunikation/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/kommunikation/stakeholder" class="filters" data-autosubmit>

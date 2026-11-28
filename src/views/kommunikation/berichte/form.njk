@@ -8,22 +8,28 @@
   </div>
 </div>
 
+{% set helpType = 'report' %}
+{% include "kommunikation/_help.njk" %}
+
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
+
+{% set rec = recommended %}
+<p class="form-legend"><span class="req" aria-hidden="true">*</span> Pflichtfeld · „empfohlen“: darf leer bleiben, erscheint dann aber unter <a href="/luecken?modul=kommunikation">Lücken &amp; Hinweise</a>. Ohne festen Rhythmus oder Abstand wird der Bericht nie als fällig gemeldet.</p>
 
 <form method="post" action="{{ action }}" novalidate>
   {{ ui.csrf() }}
   <div class="card">
     <div class="form-grid">
-      {{ ui.field('title', 'Bericht', values, errors, required=true, cls='col-6', hint='z. B. Statusbericht, Kurzinfo, Technischer Bericht') }}
-      {{ ui.field('sender_id', 'Von (verantwortlich)', values, errors, type='select', options=personOptions, cls='col-6') }}
-      {{ ui.field('recipients', 'Empfänger', values, errors, type='textarea', rows=2, cls='col-12') }}
-      {{ ui.field('rhythm', 'Rhythmus', values, errors, type='select', options=rhythmOptions, cls='col-4') }}
-      {{ ui.field('interval_days', 'Abstand (Tage)', values, errors, cls='col-4', hint='Leer = Standardabstand des Rhythmus.') }}
-      {{ ui.field('last_sent', 'Zuletzt versendet', values, errors, type='date', cls='col-4') }}
-      {{ ui.field('format', 'Format', values, errors, cls='col-6', hint='z. B. Mail + PDF, Intranet') }}
-      {{ ui.field('template', 'Vorlage', values, errors, cls='col-6') }}
+      {{ ui.field('title', 'Bericht', values, errors, required=true, cls='col-6', placeholder='z. B. Statusbericht', hint='z. B. Statusbericht, Kurzinfo, Technischer Bericht') }}
+      {{ ui.field('sender_id', 'Von (verantwortlich)', values, errors, type='select', options=personOptions, cls='col-6', recommended=rec.sender_id, hint='Wer schreibt und verschickt den Bericht?') }}
+      {{ ui.field('recipients', 'Empfänger', values, errors, type='textarea', rows=2, cls='col-12', recommended=rec.recipients, placeholder='z. B. Dr. Marlene Vogt, Lenkungskreis', hint='Wer bekommt den Bericht?') }}
+      {{ ui.field('rhythm', 'Rhythmus', values, errors, type='select', options=rhythmOptions, cls='col-4', hint='Bestimmt den Standardabstand bis zum nächsten Bericht.') }}
+      {{ ui.field('interval_days', 'Abstand (Tage)', values, errors, cls='col-4', placeholder='z. B. 28', hint='Leer = Standardabstand des Rhythmus.') }}
+      {{ ui.field('last_sent', 'Zuletzt versendet', values, errors, type='date', cls='col-4', hint='Ab hier rechnet die Anwendung den nächsten Termin.') }}
+      {{ ui.field('format', 'Format', values, errors, cls='col-6', placeholder='z. B. Mail mit PDF', hint='z. B. Mail + PDF, Intranet') }}
+      {{ ui.field('template', 'Vorlage', values, errors, cls='col-6', placeholder='z. B. Statusbericht dieser Anwendung', hint='Woran orientiert sich der Bericht?') }}
     </div>
   </div>
   <div class="form-actions">
