@@ -52,6 +52,15 @@ test('Tagebuch: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (
   assert.match(form.text, /<select id="f-kind" name="kind">/);
 });
 
+test('Statusberichte: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (unveränderlich)', async () => {
+  const c = await setup();
+  const form = await c.get('/statusberichte/neu');
+  assert.equal(form.status, 200);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.deepEqual(recommendedIn(form.text), []);
+});
+
 test('Besprechungen: Agenda aus dem Regeltermin, Ergebnis-Spalte in der Übernahme', async () => {
   const c = await setup();
   await c.post('/kommunikation/termine/neu', {

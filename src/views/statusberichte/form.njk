@@ -10,10 +10,7 @@
   </div>
 </div>
 
-{% call ui.help('Wie entsteht ein Statusbericht?') %}
-<p>Ein Statusbericht informiert Auftraggeber und Lenkungskreis in wenigen Minuten: <strong>Ampel auf einen Blick, Entscheidungsbedarf zuerst, dann Erreichtes und Ausblick</strong>. Alle Zahlen und Tabellen erzeugt das Cockpit aus den Daten; Sie ergänzen nur das, was nur Sie wissen: zwei Sätze Gesamteinschätzung, das Erreichte, den Ausblick.</p>
-<p>„Erreicht“ und „Geplant“ sind Vorschläge aus erledigten und anstehenden Aufgaben, Meilensteinen und Entscheidungen, streichen oder ergänzen Sie nach Belieben. Fehler im gespeicherten Bericht korrigieren Sie über „Neue Version“: Die alte Version bleibt als Nachweis erhalten.</p>
-{% endcall %}
+{% include "statusberichte/_help.njk" %}
 
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
@@ -25,20 +22,21 @@
   <div class="card">
     <h2>Kopf</h2>
     <div class="form-grid">
-      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8', placeholder='z. B. Statusbericht November', hint='So, dass man ihn in der Liste wiederfindet.') }}
       {{ ui.field('report_date', 'Berichtsdatum', values, errors, type='date', required=true, cls='col-4') }}
-      {{ ui.field('period_from', 'Berichtszeitraum von', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('period_from', 'Berichtszeitraum von', values, errors, type='date', cls='col-4', hint='Meist der Tag nach dem letzten Bericht.') }}
       {{ ui.field('period_to', 'bis', values, errors, type='date', cls='col-4') }}
-      {{ ui.field('author', 'Verfasser', values, errors, cls='col-4') }}
-      {{ ui.field('recipients', 'Empfänger', values, errors, cls='col-12', hint='z. B. Auftraggeber, Lenkungskreis') }}
+      {{ ui.field('author', 'Verfasser', values, errors, cls='col-4', placeholder='z. B. Ihr Name') }}
+      {{ ui.field('recipients', 'Empfänger', values, errors, cls='col-12', placeholder='z. B. Dr. Marlene Vogt, Lenkungskreis', hint='Wer bekommt den Bericht? Steht im Kommunikationsplan.') }}
     </div>
   </div>
 
   <div class="card">
     <h2>1. Auf einen Blick</h2>
+    <p class="muted small">Die Ampeln kommen aus Ihren Daten. Schreiben Sie zu jeder gelben oder roten Ampel einen Kommentar: warum, und was Sie dagegen tun.</p>
     {{ sec.ampel_table(snapshot, values, edit=true) }}
     <div class="form-grid">
-      {{ ui.field('summary', 'Gesamteinschätzung in zwei Sätzen', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('summary', 'Gesamteinschätzung in zwei Sätzen', values, errors, type='textarea', rows=3, cls='col-12', placeholder='z. B. Das Projekt liegt bis auf die ERP-Schnittstelle im Plan. Für die Eskalation beim Hersteller brauchen wir bis 05.12. Ihre Entscheidung (E-008).', hint='Wie steht es, und was ist das Wichtigste? Viele lesen nur diesen Teil.') }}
     </div>
   </div>
 
@@ -50,8 +48,8 @@
   <div class="card">
     <h2>3. und 4. Erreicht und geplant</h2>
     <div class="form-grid">
-      {{ ui.field('achieved', 'Erreicht im Berichtszeitraum', values, errors, type='textarea', rows=7, cls='col-6', hint='Vorschlag aus erledigten Aufgaben, abgenommenen Meilensteinen und Entscheidungen. Ein Punkt pro Zeile.') }}
-      {{ ui.field('planned', 'Geplant für den nächsten Zeitraum', values, errors, type='textarea', rows=7, cls='col-6', hint='Vorschlag aus Meilensteinen und Aufgaben der nächsten 14 Tage.') }}
+      {{ ui.field('achieved', 'Erreicht im Berichtszeitraum', values, errors, type='textarea', rows=7, cls='col-6', placeholder='z. B. Infrastruktur abgenommen (M-02)', hint='Vorschlag aus erledigten Aufgaben, abgenommenen Meilensteinen und Entscheidungen. Ein Punkt pro Zeile, als Ergebnis formuliert; kürzen Sie auf das Wichtige.') }}
+      {{ ui.field('planned', 'Geplant für den nächsten Zeitraum', values, errors, type='textarea', rows=7, cls='col-6', placeholder='z. B. Client-Beta für den Abnahmetest bereitstellen (M-04)', hint='Vorschlag aus Meilensteinen und Aufgaben der nächsten 14 Tage.') }}
     </div>
   </div>
 
@@ -63,7 +61,7 @@
   <div class="card">
     <h2>9. Sonstiges und Versand</h2>
     <div class="form-grid">
-      {{ ui.field('other', 'Sonstiges', values, errors, type='textarea', rows=4, cls='col-12') }}
+      {{ ui.field('other', 'Sonstiges', values, errors, type='textarea', rows=4, cls='col-12', placeholder='z. B. Urlaubszeit im Dezember: Kernteam vom 22.12. bis 02.01. nur eingeschränkt erreichbar', hint='Was die Empfänger sonst wissen sollten: Personal, Urlaube, Termine.') }}
       {{ ui.field('comm_report_id', 'Bericht im Kommunikationsplan', values, errors, type='select', options=commOptions, cls='col-6', hint='Optional: verknüpft den Statusbericht mit dem Eintrag im Berichtswesen.') }}
       <div class="field col-6">
         <span class="field-label">Versand</span>

@@ -13,7 +13,7 @@
     <td>{{ ui.trend(a.trend) }}</td>
     <td>{% if edit %}
       <label class="visually-hidden" for="f-comment_{{ key }}">Kommentar {{ key }}</label>
-      <textarea id="f-comment_{{ key }}" name="comment_{{ key }}" rows="2">{{ comments['comment_' ~ key] }}</textarea>
+      <textarea id="f-comment_{{ key }}" name="comment_{{ key }}" rows="2"{% if key == 'gesamt' %} placeholder="z. B. Im Plan bis auf den ERP-Testzugang, siehe Entscheidungsbedarf"{% elif a.value == 'gelb' or a.value == 'rot' %} placeholder="Warum? Und was tun Sie dagegen?"{% endif %}>{{ comments['comment_' ~ key] }}</textarea>
       {% else %}{{ comments[key] or '–' }}{% endif %}</td>
   </tr>
   {% endfor %}

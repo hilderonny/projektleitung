@@ -10,9 +10,7 @@
   <div class="actions"><a class="btn btn-primary" href="/statusberichte/neu">{{ ui.icon('plus') }}<span>Statusbericht erzeugen</span></a></div>
 </div>
 
-{% call ui.help('Wann erstelle ich einen Statusbericht?') %}
-<p>Nach dem Kommunikationsplan alle 2–4 Wochen und vor jedem Lenkungskreis. Das Cockpit erzeugt den Bericht aus den aktuellen Daten, Sie ergänzen Gesamteinschätzung, Erreichtes und Ausblick. Gespeicherte Berichte werden nie umgeschrieben: Eine Korrektur ist eine <strong>neue Version</strong>.</p>
-{% endcall %}
+{% include "statusberichte/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/statusberichte" class="filters" data-autosubmit>

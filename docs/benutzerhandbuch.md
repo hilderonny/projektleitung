@@ -183,6 +183,8 @@ Unter „Statusberichte“ → **Neu** erzeugen Sie einen Bericht. Die Anwendung
 - **Drucken:** Öffnen Sie den Bericht und wählen Sie **Druckansicht**. Dort können Sie über den Browser drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) oder als PDF speichern.
 - **Versand:** Die Anwendung verschickt nichts. Mit „versendet“ vermerken Sie, dass Sie den Bericht verschickt haben; das aktualisiert den Kommunikationsplan.
 
+Wie beim Tagebuch gibt es keine Markierung „empfohlen“, weil gespeicherte Berichte unveränderlich sind. Der Hilfetext erklärt, was einen guten Bericht ausmacht: Daten vorher pflegen, Gesamteinschätzung in zwei Sätzen, jede gelbe oder rote Ampel kommentieren. Prüfen Sie den Bericht vor dem Speichern.
+
 ### Abnahmen
 Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins werden als Prüfliste übernommen; Sie bewerten jedes Kriterium und erfassen Mängel mit Schweregrad, Frist und Verantwortlichem. Das **Ergebnis setzt den Meilensteinstatus**:
 
