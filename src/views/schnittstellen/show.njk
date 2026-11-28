@@ -17,7 +17,14 @@
   </div>
 </div>
 
-{{ ui.hints(item.hints) }}
+{% if item.hints.length and not item.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben und offene Punkte. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(item.hints) }}
+  <p><a class="btn btn-sm" href="/schnittstellen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 {% if item.spec_status == 'eingefroren' %}
 <div class="callout" role="note">{{ ui.icon('shield') }} Spezifikation eingefroren: Änderungen nur per genehmigtem Änderungsantrag (CR).</div>
 {% endif %}

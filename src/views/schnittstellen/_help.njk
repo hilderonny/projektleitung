@@ -1,0 +1,28 @@
+{# Hilfetext Schnittstellen und Schnittstellenfragen. Vorher setzen: helpType = interface | question.
+   Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% if helpType == 'question' %}{% set helpTitle = 'Wozu Schnittstellenfragen, und wie stelle ich sie gut?' %}
+{% else %}{% set helpTitle = 'Warum ein Schnittstellenregister, und wie fülle ich es gut aus?' %}{% endif %}
+{% call ui.help(helpTitle) %}
+<p><strong>Wozu?</strong> In Client-Server-Projekten liegen die meisten Verzögerungen an Schnittstellen: technisch (Spezifikation, Testbarkeit) und organisatorisch (wer liefert, wer nutzt). Das Register macht sichtbar, welche Schnittstellen es gibt, wie weit sie sind und was noch offen ist. Offene Punkte halten Sie als <a href="/fragen">Fragen</a> fest.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+{% if helpType == 'question' %}
+<ul>
+  <li><strong>Eine Frage pro Eintrag,</strong> so konkret, dass man sie mit einem Satz beantworten kann: „Welche Timeouts erwartet der Client?“ statt „Technik klären“.</li>
+  <li><strong>Einen Adressaten benennen,</strong> eine Person, nicht „der Lieferant“.</li>
+  <li><strong>Eine Frist setzen.</strong> Überfällige Fragen erscheinen unter „Lücken &amp; Hinweise“ und als Hinweis bei der Schnittstelle.</li>
+  <li><strong>Die Antwort beim selben Eintrag festhalten</strong> und den Status auf „beantwortet“ setzen. Ändert die Antwort die Spezifikation, passen Sie auch die Schnittstelle an.</li>
+</ul>
+<p><strong>Beispiel:</strong> „Welche Timeouts erwartet der Client bei der Auftragssuche?“ · Schnittstelle IF-01 · an Kai Ostermann · bis Freitag. Antwort: „5 Sekunden, danach Meldung im Client.“</p>
+{% else %}
+<ul>
+  <li><strong>Jede Schnittstelle einzeln erfassen,</strong> typisch sind „Client ↔ Server API“, „Server ↔ Datenbank“, „Server ↔ Fremdsystem (z. B. ERP)“ und „Server ↔ SSO / Verzeichnisdienst“.</li>
+  <li><strong>Anbieter und Konsument benennen:</strong> Wer liefert die Schnittstelle, wer nutzt sie? Bei Externen gern mit Lieferanten-ID, z. B. „L-01“.</li>
+  <li><strong>Den Zweck in einem Satz:</strong> Was fließt über die Schnittstelle, wofür?</li>
+  <li><strong>Den Stand der Spezifikation pflegen:</strong> Entwurf → abgestimmt (beide Seiten haben bestätigt, mit Datum) → eingefroren (Änderung nur noch per genehmigtem <a href="/aenderungen">Änderungsantrag</a>). Ab „abgestimmt“ gehört der Fundort der Spezifikation dazu.</li>
+  <li><strong>„Testbar ab“ früh klären:</strong> Ab wann gibt es eine Testumgebung oder einen Mock? Das ist oft der kritische Termin.</li>
+  <li><strong>Den Steckbrief ausfüllen,</strong> mindestens bei den kritischen Schnittstellen: Protokoll, Authentifizierung, Last, Fehlerverhalten, Sicherheit, Datenschutz, Änderungsprozess.</li>
+</ul>
+<p><strong>Beispiel:</strong> „Server ↔ ERP“ · Anbieter: ERP-Hersteller, Konsument: Server-Anwendung · Zweck: Aufträge ans ERP übergeben, Status zurückmelden · REST/JSON über HTTPS · testbar ab Test-API des Herstellers · abgestimmt am 03.11. von beiden Seiten, Version 1.2.</p>
+{% endif %}
+<p>Fehlende empfohlene Angaben erscheinen unter <a href="/luecken?modul=schnittstellen">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

@@ -7,6 +7,7 @@ const decisions = require('../src/services/decisions');
 const changes = require('../src/services/changes');
 const suppliersSvc = require('../src/services/suppliers');
 const deliveriesSvc = require('../src/services/deliveries');
+const interfacesSvc = require('../src/services/interfaces');
 
 async function setup() {
   const c = await createClient();
@@ -92,6 +93,32 @@ test('Lieferanten, Lieferungen, Mängel: Markierung „empfohlen“ und Hinweise
   const ds = await c.get(`/lieferungen/${d.id}`);
   assert.match(ds.text, /Lieferung ohne Abnahmekriterium\./);
   assert.doesNotMatch(ds.text, /Kein Fälligkeitstermin\./);
+});
+
+test('Schnittstellen und Fragen: Markierung „empfohlen“ folgt dem Status', async () => {
+  const c = await setup();
+  const keys = async (url) => recommendedIn((await c.get(url)).text).sort();
+  assert.deepEqual(
+    await keys('/schnittstellen/neu'),
+    Object.keys(interfacesSvc.recommendedFor('Entwurf')).sort(),
+  );
+  await c.post('/schnittstellen/neu', { name: 'Server ↔ ERP', spec_status: 'abgestimmt' });
+  const i = one(c, 'SELECT * FROM interfaces');
+  assert.deepEqual(
+    await keys(`/schnittstellen/${i.id}/bearbeiten`),
+    Object.keys(interfacesSvc.recommendedFor('abgestimmt')).sort(),
+  );
+  const show = await c.get(`/schnittstellen/${i.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Zweck beschrieben\./);
+  assert.match(show.text, /Abstimmungsdatum fehlt\./);
+
+  const qForm = await c.get('/fragen/neu');
+  assert.deepEqual(
+    recommendedIn(qForm.text).sort(),
+    Object.keys(interfacesSvc.Q_RECOMMENDED.offen).sort(),
+  );
+  assert.match(qForm.text, /Wie mache ich es gut\?/);
 });
 
 test('RAID: Markierung „empfohlen“ und Hinweise je Typ aus derselben Quelle', async () => {

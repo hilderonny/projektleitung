@@ -158,6 +158,8 @@ Empfohlen sind beim Lieferanten Leistung, Ansprechpartner, Eskalationskontakt un
 ### Schnittstellen
 Beschreiben Sie jede Schnittstelle (Anbieter, Verbraucher, Protokoll, Sicherheit, Datenschutz). Ist eine Spezifikation **eingefroren**, können Sie sie nur noch mit einem genehmigten Änderungsantrag (CR-ID) ändern. Offene Fragen verwalten Sie unter **Fragen** (`Q-001`).
 
+Empfohlen sind immer Anbieter, Konsument, Zweck, Verantwortlicher und „testbar ab“. Ab „abgestimmt“ kommen der Fundort der Spezifikation und das Abstimmungsdatum dazu. Bei offenen Fragen sind Adressat und Frist empfohlen, bei beantworteten die Antwort. Das Formular markiert die Felder für den Stand, mit dem Sie es öffnen.
+
 ## Verlauf
 
 ### Besprechungen und Protokolle

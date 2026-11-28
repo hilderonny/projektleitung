@@ -8,20 +8,26 @@
   </div>
 </div>
 
+{% set helpType = 'question' %}
+{% include "schnittstellen/_help.njk" %}
+
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
+
+{% set rec = recommended %}
+<p class="form-legend"><span class="req" aria-hidden="true">*</span> Pflichtfeld · „empfohlen“: darf leer bleiben, erscheint dann aber unter <a href="/luecken?modul=schnittstellen">Lücken &amp; Hinweise</a>. Offene Fragen brauchen Adressat und Frist, beantwortete die Antwort.</p>
 
 <form method="post" action="{{ action }}" novalidate>
   {{ ui.csrf() }}
   <div class="card">
     <div class="form-grid">
-      {{ ui.field('question', 'Frage', values, errors, type='textarea', rows=3, required=true, cls='col-12') }}
-      {{ ui.field('interface_id', 'Schnittstelle', values, errors, type='select', options=interfaceOptions, cls='col-6') }}
-      {{ ui.field('addressee', 'An wen', values, errors, cls='col-6') }}
-      {{ ui.field('due_date', 'Bis', values, errors, type='date', cls='col-6') }}
+      {{ ui.field('question', 'Frage', values, errors, type='textarea', rows=3, required=true, cls='col-12', placeholder='z. B. Welche Timeouts erwartet der Client bei der Auftragssuche?', hint='Eine Frage, so konkret, dass ein Satz als Antwort reicht.') }}
+      {{ ui.field('interface_id', 'Schnittstelle', values, errors, type='select', options=interfaceOptions, cls='col-6', hint='Überfällige Fragen erscheinen dann auch als Hinweis bei der Schnittstelle.') }}
+      {{ ui.field('addressee', 'An wen', values, errors, cls='col-6', recommended=rec.addressee, placeholder='z. B. Kai Ostermann', hint='Eine Person, nicht „der Lieferant“.') }}
+      {{ ui.field('due_date', 'Bis', values, errors, type='date', cls='col-6', recommended=rec.due_date, hint='Bis wann brauchen Sie die Antwort?') }}
       {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-6') }}
-      {{ ui.field('answer', 'Antwort', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('answer', 'Antwort', values, errors, type='textarea', rows=3, cls='col-12', recommended=rec.answer, placeholder='z. B. 5 Sekunden, danach Meldung im Client', hint='Ändert die Antwort die Spezifikation, passen Sie auch die Schnittstelle an.') }}
     </div>
   </div>
   <div class="form-actions">

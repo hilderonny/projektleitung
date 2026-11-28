@@ -170,13 +170,46 @@ function openQuestionCounts(db, projectId, today) {
   return map;
 }
 
+// Empfohlene Angaben (Hinweise statt Hürden). Immer: wer liefert, wer nutzt, wozu, wer kümmert
+// sich, ab wann testbar. Ab „abgestimmt“ zusätzlich Fundort der Spezifikation und Abstimmungsdatum.
+// Dieselben Listen markieren im Formular die Felder für den aktuellen Spezifikationsstatus.
+const RECOMMENDED_BASE = {
+  provider: 'Nicht festgelegt, wer die Schnittstelle liefert (Anbieter).',
+  consumer: 'Nicht festgelegt, wer die Schnittstelle nutzt (Konsument).',
+  purpose: 'Kein Zweck beschrieben.',
+  testable_from: 'Kein Termin „testbar ab“.',
+  responsible_id: 'Kein Verantwortlicher festgelegt.',
+};
+const RECOMMENDED_AGREED = {
+  spec_link: 'Keine Spezifikation (Link) hinterlegt.',
+  agreed_on: 'Abstimmungsdatum fehlt.',
+};
+const recommendedFor = (specStatus) => ({
+  ...RECOMMENDED_BASE,
+  ...(specStatus && specStatus !== 'Entwurf' ? RECOMMENDED_AGREED : {}),
+});
+const flags = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, true]));
+const recommendedFields = Object.fromEntries(
+  SPEC_STATUSES.map((s) => [s, flags(recommendedFor(s))]),
+);
+
+// Fragen: offen → Frist und Adressat, beantwortet → Antwort
+const Q_RECOMMENDED = {
+  offen: { due_date: 'Keine Frist.', addressee: 'Nicht festgelegt, wer antworten soll.' },
+  beantwortet: { answer: 'Keine Antwort festgehalten.' },
+};
+const qRecommendedFields = Object.fromEntries(
+  Object.entries(Q_RECOMMENDED).map(([s, o]) => [s, flags(o)]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+const missing = (obj, rec) =>
+  Object.entries(rec)
+    .filter(([k]) => isEmpty(obj[k]))
+    .map(([, msg]) => msg);
+
 function hintsFor(i, questions) {
-  const out = [];
-  if (!i.spec_link && i.spec_status !== 'Entwurf')
-    out.push('Keine Spezifikation (Link) hinterlegt.');
-  if (!i.testable_from) out.push('Kein Termin „testbar ab“.');
-  if (!i.responsible_id) out.push('Kein Verantwortlicher festgelegt.');
-  if (i.spec_status !== 'Entwurf' && !i.agreed_on) out.push('Abstimmungsdatum fehlt.');
+  const out = missing(i, recommendedFor(i.spec_status));
   if (i.impl_status === 'in Arbeit' && i.spec_status === 'Entwurf')
     out.push('Umsetzung läuft, obwohl die Spezifikation noch Entwurf ist.');
   if (questions.overdue) out.push(`${questions.overdue} offene Frage(n) überfällig.`);
@@ -288,12 +321,7 @@ function checkInterface(db, projectId, interfaceId) {
 
 function enrichQuestion(q, ctx) {
   const itf = ctx.interfaces.get(q.interface_id);
-  const hints = [];
-  if (q.status === 'offen') {
-    if (!q.due_date) hints.push('Keine Frist.');
-    if (!q.addressee) hints.push('Nicht festgelegt, wer antworten soll.');
-  }
-  if (q.status === 'beantwortet' && !q.answer) hints.push('Keine Antwort festgehalten.');
+  const hints = missing(q, Q_RECOMMENDED[q.status] || {});
   return {
     ...q,
     interfaceCode: itf?.code || '',
@@ -349,6 +377,10 @@ module.exports = {
   SPEC_STATUSES,
   IMPL_STATUSES,
   Q_STATUSES,
+  recommendedFor,
+  recommendedFields,
+  Q_RECOMMENDED,
+  qRecommendedFields,
   SORT_KEYS,
   Q_SORT_KEYS,
   interfaceSchema,

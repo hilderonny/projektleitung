@@ -12,10 +12,8 @@
 {% set activeTab = 'register' %}
 {% include "schnittstellen/_tabs.njk" %}
 
-{% call ui.help('Warum ein Schnittstellenregister?') %}
-<p>In Client-Server-Projekten liegen die meisten Verzögerungen an Schnittstellen: technisch (Spezifikation, Testbarkeit) und organisatorisch (wer liefert, wer konsumiert). Halten Sie für jede Schnittstelle fest, wer <strong>Anbieter</strong> und <strong>Konsument</strong> ist, den Stand der <strong>Spezifikation</strong> (Entwurf, abgestimmt, eingefroren) und der <strong>Umsetzung</strong>, und ab wann sie <strong>testbar</strong> ist.</p>
-<p>„Abgestimmt“ heißt: beide Seiten haben bestätigt. Eine <strong>eingefrorene</strong> Spezifikation ändert sich nur per genehmigtem Änderungsantrag (CR). Verknüpfen Sie Arbeitspakete und Lieferanten über deren ID auf der Detailseite.</p>
-{% endcall %}
+{% set helpType = 'interface' %}
+{% include "schnittstellen/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/schnittstellen" class="filters" data-autosubmit>

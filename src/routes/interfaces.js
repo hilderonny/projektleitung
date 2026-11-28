@@ -56,6 +56,10 @@ function formModel(req, extra = {}) {
     specOptions: toOptions(interfaces.SPEC_STATUSES),
     implOptions: toOptions(interfaces.IMPL_STATUSES),
     ampelOptions: AMPEL_OPTIONS,
+    // Markierung „empfohlen“ für den Spezifikationsstatus, mit dem das Formular geöffnet wird
+    recommended:
+      interfaces.recommendedFields[extra.values?.spec_status] ||
+      interfaces.recommendedFields.Entwurf,
     ...extra,
   };
 }
@@ -182,6 +186,8 @@ function qFormModel(req, extra = {}) {
       ...interfaces.interfaceOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(interfaces.Q_STATUSES),
+    recommended:
+      interfaces.qRecommendedFields[extra.values?.status] || interfaces.qRecommendedFields.offen,
     ...extra,
   };
 }

@@ -1166,6 +1166,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
         kind: 'Dateiexport (CSV)',
         provider: 'Auftragsverwaltung',
         consumer: 'Controlling',
+        purpose: 'Monatlicher Export der Auftragsdaten für die Budget- und Vertriebsauswertung.',
         spec_status: 'abgestimmt',
         impl_status: 'offen',
         testable_from: d(70),

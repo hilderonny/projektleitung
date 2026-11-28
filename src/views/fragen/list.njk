@@ -12,9 +12,8 @@
 {% set activeTab = 'fragen' %}
 {% include "schnittstellen/_tabs.njk" %}
 
-{% call ui.help('Wozu Schnittstellenfragen?') %}
-<p>Bei jeder Schnittstelle bleiben Fragen offen: Welche Felder sind Pflicht? Welches Format gilt? Halten Sie die Frage hier fest, nennen Sie eine Person, die antworten soll, und ein Datum. So geht nichts verloren, und überfällige Fragen erscheinen unter „Lücken &amp; Hinweise“. Die Antwort tragen Sie später beim selben Eintrag ein.</p>
-{% endcall %}
+{% set helpType = 'question' %}
+{% include "schnittstellen/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/fragen" class="filters" data-autosubmit>
