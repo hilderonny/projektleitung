@@ -26,9 +26,12 @@
    erscheint ein Hinweis unter „Lücken & Hinweise“) · placeholder: kurzes Beispiel im leeren Feld,
    hint: bleibende Regel unter dem Feld.
    recommended nur bei genau true: Ein undefinierter Wert fiele sonst (Import „with context“) auf die
-   gleichnamige Kontextvariable zurück. #}
-{% macro field(name, label, values, errors, type='text', required=false, hint='', cls='col-6', rows=4, options=none, recommended=false, placeholder='') -%}
-<div class="field {{ cls }}{% if errors and errors[name] %} has-error{% endif %}"{% if recommended === true %} data-recommended{% endif %}>
+   gleichnamige Kontextvariable zurück.
+   showIf: „feld=wert“, das Feld ist nur sichtbar, solange das Formularfeld „feld“ den Wert hat
+   (public/js/app.js, data-show-if-*). #}
+{% macro field(name, label, values, errors, type='text', required=false, hint='', cls='col-6', rows=4, options=none, recommended=false, placeholder='', showIf='') -%}
+{%- set showParts = showIf.split('=') if showIf else [] -%}
+<div class="field {{ cls }}{% if errors and errors[name] %} has-error{% endif %}"{% if recommended === true %} data-recommended{% endif %}{% if showParts.length == 2 %} data-show-if-field="{{ showParts[0] }}" data-show-if-value="{{ showParts[1] }}"{% endif %}>
   <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span>{% elif recommended === true %} <span class="rec">(empfohlen)</span>{% endif %}</label>
   {% if type == 'textarea' -%}
   <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if errors and errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>{{ values[name] if values and values[name] is not none else '' }}</textarea>

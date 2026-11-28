@@ -25,16 +25,8 @@
 </div>
 {% endif %}
 
-{% call ui.help('Wie führe ich eine Retro durch?') %}
-<p>Nach jedem Meilenstein 30 Minuten im Team, in vier Schritten:</p>
-<ol>
-  <li><strong>Was lief gut?</strong> (beibehalten)</li>
-  <li><strong>Was lief nicht gut?</strong> (ändern)</li>
-  <li><strong>Was haben wir gelernt?</strong></li>
-  <li><strong>Was probieren wir ab jetzt anders?</strong> Höchstens 2–3 Maßnahmen, mit Verantwortlichem und Datum.</li>
-</ol>
-<p>Die Ergebnisse halten Sie hier fest; die Maßnahmen legen Sie über „Maßnahme als Aufgabe anlegen“ als Aufgaben an, damit sie weiterverfolgt werden. Einzelne Erkenntnisse (z. B. „Spezifikation kam zu spät“) tragen Sie als <em>Erkenntnis</em> ein, mit Ursache und Empfehlung für künftige Projekte.</p>
-{% endcall %}
+{% set helpType = query.art %}
+{% include "lessons/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/lessons" class="filters" data-autosubmit>

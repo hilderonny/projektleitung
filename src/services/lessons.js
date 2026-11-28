@@ -67,19 +67,36 @@ function checkMilestone(db, projectId, milestoneId) {
   return ms.getMilestone(db, projectId, milestoneId) ? null : 'Diesen Meilenstein gibt es nicht.';
 }
 
+// Empfohlene Formularfelder je Art (Hinweise statt Hürden). Dieselben Listen markieren im Formular
+// die Felder für die Art, mit der es geöffnet wird. Bedingte Regeln bleiben eigene Hinweise.
+const RECOMMENDED = {
+  retro: {
+    milestone_id: 'Keinem Meilenstein zugeordnet.',
+    next_steps: 'Keine Maßnahmen vereinbart (2–3 reichen, als Aufgaben weiterverfolgen).',
+  },
+  lesson: {
+    what_happened: 'Nicht beschrieben, was passiert ist.',
+    recommendation: 'Keine Empfehlung für künftige Projekte formuliert.',
+    category: 'Keine Kategorie gewählt.',
+  },
+};
+const recommendedFields = Object.fromEntries(
+  Object.entries(RECOMMENDED).map(([k, o]) => [
+    k,
+    Object.fromEntries(Object.keys(o).map((f) => [f, true])),
+  ]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(l) {
-  const out = [];
-  if (l.kind === 'retro') {
-    if (!l.milestone_id) out.push('Keinem Meilenstein zugeordnet.');
-    if (!l.went_well && !l.went_bad)
-      out.push('Weder „Was lief gut?“ noch „Was lief schlecht?“ ausgefüllt.');
-    if (!l.next_steps)
-      out.push('Keine Maßnahmen vereinbart (2–3 reichen, als Aufgaben weiterverfolgen).');
-  } else {
-    if (!l.recommendation) out.push('Keine Empfehlung für künftige Projekte formuliert.');
-    if (l.went_bad && !l.cause) out.push('Zu „Was lief schlecht?“ fehlt die Ursache.');
-    if (!l.category) out.push('Keine Kategorie gewählt.');
-  }
+  const out = Object.entries(RECOMMENDED[l.kind] || {})
+    .filter(([k]) => isEmpty(l[k]))
+    .map(([, msg]) => msg);
+  if (l.kind === 'retro' && isEmpty(l.went_well) && isEmpty(l.went_bad))
+    out.push('Weder „Was lief gut?“ noch „Was lief schlecht?“ ausgefüllt.');
+  if (l.kind !== 'retro' && !isEmpty(l.went_bad) && isEmpty(l.cause))
+    out.push('Zu „Was lief schlecht?“ fehlt die Ursache.');
   return out;
 }
 
@@ -215,6 +232,8 @@ module.exports = {
   KINDS,
   KIND_LABEL,
   CATEGORIES,
+  RECOMMENDED,
+  recommendedFields,
   SORT_KEYS,
   lessonSchema,
   register,

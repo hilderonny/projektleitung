@@ -143,12 +143,12 @@ Der Hilfetext zeigt für die jeweilige Art Regeln und ein Beispiel. Fehlendes ze
 ### Entscheidungen
 Halten Sie fest, **wer was warum entschieden hat**. Offene Entscheidungen haben eine Frist und eine Folge, falls sie zu spät fällt. Tritt eine neue Entscheidung an die Stelle einer alten, markieren Sie die alte als „überholt“.
 
-Was empfohlen ist, hängt vom Status ab: Solange eine Entscheidung **vorgeschlagen** ist, sind es Optionen, Empfehlung, Entscheider und Frist. Ist sie **beschlossen**, sind es der Beschluss selbst und die Begründung. Bei **überholt** ist es die Entscheidung, die sie ersetzt. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen.
+Was empfohlen ist, hängt vom Status ab: Solange eine Entscheidung **vorgeschlagen** ist, sind es Optionen, Empfehlung, Entscheider und Frist. Ist sie **beschlossen**, sind es der Beschluss selbst und die Begründung. Bei **überholt** ist es die Entscheidung, die sie ersetzt. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen. Der Abschnitt „Überholt“ erscheint erst, wenn Sie den Status „überholt“ wählen.
 
 ### Änderungen (Änderungsanträge)
 Jeder Änderungswunsch wird als Antrag erfasst, mit Aufwand, **Zusatzkosten** und Terminfolge. Innerhalb der Toleranz entscheiden Sie, darüber entscheiden Auftraggeber oder Lenkungskreis; die Anwendung weist darauf hin. Die Summen genehmigter Änderungen fließen in die Budget-Ampel ein. Ist-Kosten erfasst die Anwendung nicht, nur Plan- und Änderungskosten.
 
-Empfohlen sind immer Antragsteller, Beschreibung und Begründung, ab „bewertet“ zusätzlich Optionen und Entscheider, nach der Entscheidung der Entscheider und die Begründung der Entscheidung. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen. Die Detailseite zeigt unter **Noch offen** auch die übrigen Hinweise, zum Beispiel eine Toleranzüberschreitung oder den fehlenden Eintrag im Entscheidungslog.
+Empfohlen sind immer Antragsteller, Beschreibung und Begründung, ab „bewertet“ zusätzlich Optionen und Entscheider, nach der Entscheidung der Entscheider und die Begründung der Entscheidung. Das Formular markiert die Felder für den Status, mit dem Sie es öffnen; „Umgesetzt am“ erscheint erst beim Status „umgesetzt“. Die Detailseite zeigt unter **Noch offen** auch die übrigen Hinweise, zum Beispiel eine Toleranzüberschreitung oder den fehlenden Eintrag im Entscheidungslog.
 
 ### Lieferanten, Lieferungen, Mängel
 Pro Lieferant gibt es eine Checkliste für den Start, Lieferungen (`L-01.1`) und Mängel (`MG-001`). Die Anwendung weist darauf hin, wann Sie nachfragen sollten, und färbt die Lieferantenampel nach der schlechtesten Lieferung.
@@ -197,10 +197,12 @@ Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins
 
 Eine neue, noch offene Abnahme stuft einen bereits abgenommenen Meilenstein nicht zurück.
 
-Empfohlen ist immer die abnehmende Person. Je nach Ergebnis kommen weitere Angaben dazu: das Datum, solange die Abnahme offen ist, die Frist für die Nachbesserung bei „mit Mängeln“, Begründung und Neutermin bei „nicht abgenommen“. Das Formular markiert die Felder für das Ergebnis, mit dem Sie es öffnen.
+Empfohlen ist immer die abnehmende Person. Je nach Ergebnis kommen weitere Angaben dazu: das Datum, solange die Abnahme offen ist, die Frist für die Nachbesserung bei „mit Mängeln“, Begründung und Neutermin bei „nicht abgenommen“. Das Formular markiert die Felder für das Ergebnis, mit dem Sie es öffnen. „Nachbesserung bis“ erscheint erst, wenn Sie „mit Mängeln“ wählen, Neutermin und Begründung erst bei „nicht abgenommen“.
 
 ### Lessons Learned
 Erkenntnisse und **Retros** nach Meilensteinen. Maßnahmen legen Sie direkt als Aufgabe an. Auf der Liste weist die Anwendung auf abgenommene Meilensteine ohne Retro hin.
+
+Empfohlen sind bei einer **Erkenntnis** „Was ist passiert?“, die Empfehlung für künftige Projekte und die Kategorie, bei einer **Retro** der Meilenstein und die Maßnahmen („Was probieren wir ab jetzt anders?“). Das Formular markiert die Felder für die Art, mit der Sie es öffnen, und der Hilfetext zeigt die passenden Regeln und ein Beispiel aus dem Demo-Projekt. Felder, die nur zu einer Art gehören, blendet das Formular aus, sobald Sie die andere Art wählen: Bei einer Retro sind „Was ist passiert?“, Ursache, Empfehlung und Bereiche ausgeblendet, bei einer Erkenntnis „Was probieren wir ab jetzt anders?“. Schon eingetragene Inhalte bleiben erhalten.
 
 ### Kommunikationsplan
 Drei Reiter: **Regeltermine** (zum Beispiel Jour fixe, Lenkungskreis), **Berichte** (wer bekommt welchen Bericht wie oft) und **Stakeholder** (Informationsbedarf und Kanal je Person). Fällige Berichte erscheinen als Hinweis.

@@ -58,7 +58,7 @@
       {{ ui.field('decided_on', 'Entscheidung am', values, errors, type='date', cls='col-4') }}
       {{ ui.field('decision_reason', 'Begründung der Entscheidung', values, errors, cls='col-8', recommended=rec.decision_reason, placeholder='z. B. Nutzen rechtfertigt den Aufwand nicht, Standardbericht reicht') }}
       {{ ui.field('conditions', 'Auflagen', values, errors, cls='col-4', placeholder='z. B. erst nach Go-live') }}
-      {{ ui.field('implemented_on', 'Umgesetzt am', values, errors, type='date', cls='col-4') }}
+      {{ ui.field('implemented_on', 'Umgesetzt am', values, errors, type='date', cls='col-4', showIf='status=umgesetzt') }}
       {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12', hint='Kennungen wie AP-2.1 oder E-004 werden als Verweise erkannt.') }}
     </div>
   </div>

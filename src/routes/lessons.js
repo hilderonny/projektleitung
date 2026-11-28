@@ -60,6 +60,8 @@ function formModel(req, extra = {}) {
       { value: '', label: '– kein Meilenstein –' },
       ...lessons.milestoneOptions(db, req.project.id),
     ],
+    // Markierung „empfohlen“ für die Art, mit der das Formular geöffnet wird
+    recommended: lessons.recommendedFields[extra.values?.kind] || lessons.recommendedFields.lesson,
     ...extra,
   };
 }

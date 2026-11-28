@@ -5,6 +5,7 @@ const { createClient, recommendedIn } = require('./helpers');
 const { addDays, todayIso } = require('../src/lib/format');
 const meetingsSvc = require('../src/services/meetings');
 const acceptancesSvc = require('../src/services/acceptances');
+const lessonsSvc = require('../src/services/lessons');
 
 const TODAY = todayIso();
 const day = (n) => addDays(TODAY, n);
@@ -58,6 +59,18 @@ test('Abnahmen: Markierung „empfohlen“ folgt dem Ergebnis', async () => {
   const keys = async (url) => recommendedIn((await c.get(url)).text).sort();
   const form = await c.get('/abnahmen/neu');
   assert.match(form.text, /Wie mache ich es gut\?/);
+  // Felder je Ergebnis (Ein-/Ausblenden per public/js/app.js)
+  assert.match(
+    form.text,
+    /data-show-if-field="result" data-show-if-value="mit Mängeln">\s*<label for="f-reservation_until"/,
+  );
+  for (const f of ['new_date', 'reject_reason'])
+    assert.match(
+      form.text,
+      new RegExp(
+        `data-show-if-field="result" data-show-if-value="nicht abgenommen">\\s*<label for="f-${f}"`,
+      ),
+    );
   assert.deepEqual(
     recommendedIn(form.text).sort(),
     Object.keys(acceptancesSvc.recommendedFor('offen')).sort(),
@@ -73,6 +86,48 @@ test('Abnahmen: Markierung „empfohlen“ folgt dem Ergebnis', async () => {
   const show = await c.get(`/abnahmen/${a.id}`);
   assert.match(show.text, /Noch offen/);
   assert.match(show.text, /Kein Neutermin genannt\./);
+});
+
+test('Lessons Learned: Markierung „empfohlen“ folgt der Art', async () => {
+  const c = await setup();
+  for (const kind of lessonsSvc.KINDS) {
+    const form = await c.get(`/lessons/neu?art=${kind}`);
+    assert.deepEqual(
+      recommendedIn(form.text).sort(),
+      Object.keys(lessonsSvc.RECOMMENDED[kind]).sort(),
+      kind,
+    );
+    assert.match(form.text, /Wie mache ich es gut\?/);
+    assert.match(form.text, /placeholder="z\. B\. /);
+  }
+  // Felder je Art: nur Erkenntnis bzw. nur Retro (Ein-/Ausblenden per public/js/app.js)
+  const form = (await c.get('/lessons/neu')).text;
+  const shownFor = (value) =>
+    [
+      ...form.matchAll(
+        new RegExp(
+          `data-show-if-field="kind" data-show-if-value="${value}">\\s*<label for="f-(\\w+)"`,
+          'g',
+        ),
+      ),
+    ].map((m) => m[1]);
+  assert.deepEqual(shownFor('lesson').sort(), [
+    'areas',
+    'cause',
+    'recommendation',
+    'what_happened',
+  ]);
+  assert.deepEqual(shownFor('retro'), ['next_steps']);
+  assert.doesNotMatch(
+    form,
+    /<div class="field[^"]*"[^>]*data-show-if-field="kind"[^>]*>\s*<label for="f-went_well"/,
+  );
+
+  await c.post('/lessons/neu', { kind: 'lesson', title: 'Zusagen festhalten', lesson_date: TODAY });
+  const l = one(c, 'SELECT * FROM lessons');
+  const show = await c.get(`/lessons/${l.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Nicht beschrieben, was passiert ist\./);
 });
 
 test('Statusberichte: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (unveränderlich)', async () => {

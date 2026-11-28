@@ -66,7 +66,7 @@ async function createClient() {
 
 // Felder, die ein gerendertes Formular als „empfohlen“ markiert (Makro ui.field, recommended=true)
 const recommendedIn = (html) =>
-  [...html.matchAll(/<div class="field[^"]*" data-recommended>\s*<label for="f-(\w+)"/g)].map(
+  [...html.matchAll(/<div class="field[^"]*" data-recommended[^>]*>\s*<label for="f-(\w+)"/g)].map(
     (m) => m[1],
   );
 

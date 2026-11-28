@@ -24,6 +24,11 @@ test('Entscheidungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus 
     recommendedIn(form.text).sort(),
     Object.keys(decisions.RECOMMENDED.vorgeschlagen).sort(),
   );
+  // Abschnitt „Überholt“ nur beim Status „überholt“
+  assert.match(
+    form.text,
+    /data-show-if-field="status" data-show-if-value="überholt">\s*<h2>Überholt<\/h2>/,
+  );
   assert.match(form.text, /placeholder="z\. B\. /);
   assert.match(form.text, /Wie mache ich es gut\?/);
 
@@ -49,6 +54,10 @@ test('Änderungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus der
   assert.deepEqual(
     recommendedIn(form.text).sort(),
     Object.keys(changes.recommendedFor('beantragt')).sort(),
+  );
+  assert.match(
+    form.text,
+    /data-show-if-field="status" data-show-if-value="umgesetzt">\s*<label for="f-implemented_on"/,
   );
   assert.match(form.text, /placeholder="z\. B\. /);
   assert.match(form.text, /Wie mache ich es gut\?/);

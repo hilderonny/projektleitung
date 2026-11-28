@@ -53,9 +53,9 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-show-if-field="status" data-show-if-value="überholt">
     <h2>Überholt</h2>
-    <p class="muted small">Nur relevant, wenn der Status „überholt“ ist.</p>
+    <p class="muted small">Nur beim Status „überholt“ sichtbar: Welche Entscheidung ersetzt diese, und warum?</p>
     <div class="form-grid">
       {{ ui.field('superseded_by_id', 'Überholt durch', values, errors, type='select', options=supersedeOptions, cls='col-6', recommended=rec.superseded_by_id, hint='Die neue Entscheidung, die diese ersetzt.') }}
       {{ ui.field('supersede_reason', 'Grund', values, errors, cls='col-6', placeholder='z. B. SSO-Anbieter wurde gewechselt') }}

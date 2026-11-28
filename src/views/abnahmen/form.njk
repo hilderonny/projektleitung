@@ -40,9 +40,9 @@
     <p class="muted small">Das Ergebnis setzt den Status des Meilensteins: abgenommen und „mit Mängeln“ → <em>abgenommen</em>, offen → <em>in Abnahme</em>, nicht abgenommen → <em>in Arbeit</em>.</p>
     <div class="form-grid">
       {{ ui.field('result', 'Ergebnis', values, errors, type='select', options=resultOptions, cls='col-4', hint='Erst eintragen, wenn alle Kriterien geprüft sind.') }}
-      {{ ui.field('reservation_until', 'Nachbesserung bis', values, errors, type='date', cls='col-4', recommended=rec.reservation_until, hint='Bei „mit Mängeln“: bis wann der Lieferer nachbessern muss.') }}
-      {{ ui.field('new_date', 'Neutermin', values, errors, type='date', cls='col-4', recommended=rec.new_date, hint='Bei „nicht abgenommen“: neuer Termin für die Abnahme.') }}
-      {{ ui.field('reject_reason', 'Begründung (nicht abgenommen)', values, errors, type='textarea', rows=2, cls='col-12', recommended=rec.reject_reason, placeholder='z. B. Kriterium 2 nicht erfüllt: Monitoring meldet Ausfälle nicht', hint='Sachlich, mit Bezug auf die Kriterien.') }}
+      {{ ui.field('reservation_until', 'Nachbesserung bis', values, errors, type='date', cls='col-4', recommended=rec.reservation_until, hint='Bei „mit Mängeln“: bis wann der Lieferer nachbessern muss.', showIf='result=mit Mängeln') }}
+      {{ ui.field('new_date', 'Neutermin', values, errors, type='date', cls='col-4', recommended=rec.new_date, hint='Bei „nicht abgenommen“: neuer Termin für die Abnahme.', showIf='result=nicht abgenommen') }}
+      {{ ui.field('reject_reason', 'Begründung (nicht abgenommen)', values, errors, type='textarea', rows=2, cls='col-12', recommended=rec.reject_reason, placeholder='z. B. Kriterium 2 nicht erfüllt: Monitoring meldet Ausfälle nicht', hint='Sachlich, mit Bezug auf die Kriterien.', showIf='result=nicht abgenommen') }}
       {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12', placeholder='z. B. Zustimmung per Mail vom 12.11. (Ablage Projektordner/Abnahmen)', hint='Zum Beispiel, wo die Zustimmung dokumentiert ist.') }}
     </div>
   </div>
