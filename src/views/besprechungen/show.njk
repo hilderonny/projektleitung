@@ -12,6 +12,7 @@
     {% else %}
     {{ ui.confirm_btn('/besprechungen/' ~ item.id ~ '/archivieren', 'Protokoll „' ~ item.code ~ ' ' ~ item.title ~ '“ archivieren? Es lässt sich jederzeit wiederherstellen.') }}
     <a class="btn" href="/besprechungen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Bearbeiten</a>
+    <a class="btn" href="/besprechungen/{{ item.id }}/druck">{{ ui.icon('printer') }}Druckansicht</a>
     <a class="btn btn-primary" href="/besprechungen/{{ item.id }}/uebernehmen">{{ ui.icon('list-check') }}Aus dem Protokoll übernehmen</a>
     {% endif %}
   </div>

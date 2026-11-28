@@ -1,8 +1,8 @@
 // Besprechungsprotokolle (BP-001 …) und "Protokoll → Aufgaben, Entscheidungen, RAID in einem Schritt".
 const { z, text, required, isoDate, requiredDate, optionalId, choice } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText, groupBy } = require('../lib/list');
-const { createRegister } = require('./register');
-const { protocolState } = require('./status');
+const { createRegister, personMap } = require('./register');
+const { protocolState, OBJECTION_WORKDAYS } = require('./status');
 const { logEvent } = require('./history');
 const references = require('./references');
 const tasks = require('./tasks');
@@ -93,7 +93,11 @@ function getAttendees(db, meetingId) {
        WHERE a.meeting_id = ? ORDER BY s.id`,
     )
     .all(meetingId)
-    .map((r) => ({ ...r, label: `${r.code} ${r.name || r.function_area || r.role || ''}`.trim() }));
+    .map((r) => {
+      const name = r.name || r.function_area || r.role || '';
+      // label mit Kennung für die Anwendung, printName ohne Kennung für Druck und Versand
+      return { ...r, label: `${r.code} ${name}`.trim(), printName: name || r.code };
+    });
 }
 
 function setAttendees(db, projectId, meetingId, present, excused) {
@@ -366,6 +370,41 @@ function producedObjects(db, projectId, meetingId) {
   return { ...out, total };
 }
 
+// Druckansicht: entstandene Objekte mit Namen statt IDs, nur aktive; dazu die Einwandfrist.
+// Einladung = noch keine Ergebnisse und die Besprechung liegt nicht in der Vergangenheit.
+function printModel(db, projectId, meeting, today) {
+  const people = personMap(db, projectId);
+  const name = (id) => people.get(id) || '';
+  const produced = producedObjects(db, projectId, meeting.id);
+  const invitation =
+    isEmpty(meeting.results) && (!meeting.meeting_date || meeting.meeting_date >= today);
+  // Teilnehmer als Text: angekreuzte Stakeholder plus Freitext
+  const join = (labels, extra) => [...labels, ...(isEmpty(extra) ? [] : [extra])].join(', ');
+  const attendees = meeting.attendees || [];
+  const present = join(
+    attendees.filter((a) => !a.excused).map((a) => a.printName),
+    meeting.participants_text,
+  );
+  const excused = join(
+    attendees.filter((a) => a.excused).map((a) => a.printName),
+    meeting.excused_text,
+  );
+  const active = (list) => list.filter((r) => !r.archived);
+  return {
+    tasks: active(produced.tasks).map((t) => ({ ...t, responsible: name(t.responsible_id) })),
+    decisions: active(produced.decisions).map((d) => ({ ...d, decider: name(d.decider_id) })),
+    raid: active(produced.raid).map((r) => ({
+      ...r,
+      typeLabel: raid.TYPES[r.type]?.label || r.type,
+      responsible: name(r.responsible_id),
+    })),
+    objectionWorkdays: OBJECTION_WORKDAYS,
+    invitation,
+    present,
+    excused,
+  };
+}
+
 // --- Protokoll → Aufgaben, Entscheidungen, RAID ---
 const RAID_TYPES = ['risk', 'assumption', 'issue', 'dependency'];
 
@@ -533,6 +572,7 @@ module.exports = {
   eventOptions,
   checkEvent,
   producedObjects,
+  printModel,
   PRODUCED,
   formRows,
   parseProtocolRows,

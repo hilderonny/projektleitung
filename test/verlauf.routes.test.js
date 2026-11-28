@@ -139,6 +139,51 @@ test('Statusberichte: Hilfetext und Beispiele, aber keine Markierung „empfohle
   assert.deepEqual(recommendedIn(form.text), []);
 });
 
+test('Besprechungen: Druckansicht als Einladung (vorab) und als Protokoll (danach)', async () => {
+  const c = await setup();
+  await c.post('/stakeholder/neu', { name: 'Mira Sommer' });
+  // Vorab: Entwurf mit künftigem Datum und Agenda → Einladung
+  await c.post('/besprechungen/neu', {
+    title: 'Lenkungskreis',
+    meeting_date: day(7),
+    agenda: 'Budget\nRisiken',
+    distribution: 'Lenkungskreis',
+    attendee: ['1'],
+  });
+  const m = one(c, 'SELECT * FROM meetings');
+  assert.match((await c.get(`/besprechungen/${m.id}`)).text, /href="\/besprechungen\/\d+\/druck"/);
+  const inv = await c.get(`/besprechungen/${m.id}/druck`);
+  assert.equal(inv.status, 200);
+  assert.match(inv.text, /class="print-view"/);
+  assert.match(inv.text, /Einladung: Lenkungskreis/);
+  assert.match(inv.text, /<li>Budget<\/li><li>Risiken<\/li>/);
+  assert.match(inv.text, /Eingeladen<\/th><td class="prewrap">Mira Sommer/);
+  assert.doesNotMatch(inv.text, /Ergebnisse und Diskussion/);
+
+  // Danach: Ergebnisse und übernommene Aufgabe → Protokoll mit Aufgabentabelle und Einwandfrist
+  await c.post(`/besprechungen/${m.id}/bearbeiten`, {
+    title: 'Lenkungskreis',
+    meeting_date: day(7),
+    agenda: 'Budget\nRisiken',
+    results: 'Budget freigegeben.',
+    attendee: ['1'],
+  });
+  await c.post(`/besprechungen/${m.id}/uebernehmen`, {
+    t_title: ['Budgetplan aktualisieren'],
+    t_outcome: ['Plan liegt dem Controlling vor'],
+    t_resp: ['1'],
+    t_due: [day(10)],
+  });
+  const prot = await c.get(`/besprechungen/${m.id}/druck`);
+  assert.match(prot.text, /Protokoll: Lenkungskreis/);
+  assert.match(prot.text, /Budget freigegeben\./);
+  assert.match(
+    prot.text,
+    /Budgetplan aktualisieren<div class="small">Plan liegt dem Controlling vor<\/div><\/td><td>Mira Sommer<\/td>/,
+  );
+  assert.match(prot.text, /innerhalb von 3 Arbeitstagen/);
+});
+
 test('Besprechungen: Agenda aus dem Regeltermin, Ergebnis-Spalte in der Übernahme', async () => {
   const c = await setup();
   await c.post('/kommunikation/termine/neu', {

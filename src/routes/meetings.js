@@ -204,4 +204,18 @@ router.post(`${BASE}/:id/uebernehmen`, notArchived, (req, res) => {
   res.status(422).render('besprechungen/uebernehmen', takeoverModel(req, input, result.errors));
 });
 
+// Druck- und Kopieransicht: vorab als Einladung mit Agenda, danach als fertiges Protokoll
+router.get(`${BASE}/:id/druck`, (req, res) => {
+  const db = req.db;
+  const today = todayIso();
+  const m = meetings.getDetail(db, req.project.id, req.item.id, today);
+  res.render('besprechungen/druck', {
+    title: `${m.code} ${m.title}`,
+    item: m,
+    project: req.project,
+    ...meetings.printModel(db, req.project.id, m, today),
+    backUrl: `${BASE}/${m.id}`,
+  });
+});
+
 module.exports = router;
