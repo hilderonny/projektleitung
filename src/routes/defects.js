@@ -51,6 +51,7 @@ function formModel(req, extra = {}) {
       ...deliveries.deliveryOptions(req.db, req.project.id),
     ],
     statusOptions: toOptions(deliveries.DEFECT_STATUSES),
+    recommended: deliveries.recommendedFields.defect,
     ...extra,
   };
 }

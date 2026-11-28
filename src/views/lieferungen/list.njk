@@ -12,10 +12,8 @@
 {% set activeTab = 'lieferungen' %}
 {% include "lieferanten/_tabs.njk" %}
 
-{% call ui.help('Wann frage ich nach?') %}
-<p>Fragen Sie <strong>14 bis 21 Tage vor der Fälligkeit</strong> aktiv beim Lieferanten nach, solange die Lieferung noch nicht „geliefert“ oder „abgenommen“ ist. Die App markiert diese Lieferungen mit <em>Jetzt nachfragen</em>. Mit „Nachgefragt“ vermerken Sie die Nachfrage; der Hinweis ruht dann 7 Tage.</p>
-<p>Jede Lieferung braucht messbare <strong>Abnahmekriterien</strong>. Wird ein Mangel festgestellt, erfassen Sie ihn im Reiter „Mängel“ mit Frist für die Nachbesserung.</p>
-{% endcall %}
+{% set helpType = 'delivery' %}
+{% include "lieferanten/_help.njk" %}
 
 {% if askCount and not query.archiv %}
 <div class="callout callout-warn" role="note">{{ ui.icon('clock') }} <span><strong>{{ askCount }} {{ 'Lieferung' if askCount == 1 else 'Lieferungen' }}</strong> {{ 'liegt' if askCount == 1 else 'liegen' }} im Nachfragefenster (14 bis 21 Tage vor Fälligkeit). <a href="/lieferungen?nachfragen=1">Nur diese anzeigen</a></span></div>

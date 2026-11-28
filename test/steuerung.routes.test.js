@@ -5,6 +5,8 @@ const tasks = require('../src/services/tasks');
 const raid = require('../src/services/raid');
 const decisions = require('../src/services/decisions');
 const changes = require('../src/services/changes');
+const suppliersSvc = require('../src/services/suppliers');
+const deliveriesSvc = require('../src/services/deliveries');
 
 async function setup() {
   const c = await createClient();
@@ -61,6 +63,35 @@ test('Änderungen: Markierung „empfohlen“ folgt dem Status, Hinweise aus der
   assert.match(show.text, /Noch offen/);
   assert.match(show.text, /Keine Optionen beschrieben\./);
   assert.match(show.text, /Kein Antragsteller eingetragen\./);
+});
+
+test('Lieferanten, Lieferungen, Mängel: Markierung „empfohlen“ und Hinweise aus derselben Quelle', async () => {
+  const c = await setup();
+  const check = async (url, keys) => {
+    const page = await c.get(url);
+    assert.deepEqual(recommendedIn(page.text).sort(), Object.keys(keys).sort(), url);
+    assert.match(page.text, /placeholder="z\. B\. /, url);
+    assert.match(page.text, /Wie mache ich es gut\?/, url);
+  };
+  await check('/lieferanten/neu', suppliersSvc.RECOMMENDED);
+  await c.post('/lieferanten/neu', { name: 'Nordlicht Software GmbH' });
+  const s = one(c, 'SELECT * FROM suppliers');
+  await check('/lieferungen/neu', deliveriesSvc.DELIVERY_RECOMMENDED);
+  await c.post('/lieferungen/neu', {
+    supplier_id: s.id,
+    title: 'Spezifikation',
+    status: 'geliefert',
+  });
+  await check('/maengel/neu', deliveriesSvc.DEFECT_RECOMMENDED);
+
+  const show = await c.get(`/lieferanten/${s.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Nicht beschrieben, was der Lieferant liefert\./);
+  // Gelieferte Lieferung: kein Hinweis auf fehlenden Fälligkeitstermin mehr
+  const d = one(c, 'SELECT * FROM deliveries');
+  const ds = await c.get(`/lieferungen/${d.id}`);
+  assert.match(ds.text, /Lieferung ohne Abnahmekriterium\./);
+  assert.doesNotMatch(ds.text, /Kein Fälligkeitstermin\./);
 });
 
 test('RAID: Markierung „empfohlen“ und Hinweise je Typ aus derselben Quelle', async () => {

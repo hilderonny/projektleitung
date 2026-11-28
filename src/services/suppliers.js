@@ -116,15 +116,25 @@ function contractState(s, today) {
   return { state: until <= CONTRACT_SOON_DAYS ? 'bald' : 'ok', days: until };
 }
 
+// Empfohlene Angaben (Hinweise statt Hürden). Dieselbe Liste markiert die Felder im Formular.
+const RECOMMENDED = {
+  service: 'Nicht beschrieben, was der Lieferant liefert.',
+  contact_name: 'Kein Ansprechpartner bei der Firma.',
+  responsible_id: 'Kein interner Verantwortlicher.',
+  escalation_contact: 'Kein Eskalationskontakt.',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 // perSupplier: Map supplierId -> { open, total, ask, ampel (schlechteste), deliveries }
 function enrich(s, { people, today, perSupplier, checklist }) {
   const stats = perSupplier.get(s.id) || { open: 0, total: 0, ask: 0, ampel: null };
   const chk = checklist.get(s.id) || { done: 0, total: 0 };
   const contract = contractState(s, today);
-  const hints = [];
-  if (!s.contact_name) hints.push('Kein Ansprechpartner bei der Firma.');
-  if (!s.responsible_id) hints.push('Kein interner Verantwortlicher.');
-  if (!s.escalation_contact) hints.push('Kein Eskalationskontakt.');
+  const hints = Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(s[k]))
+    .map(([, msg]) => msg);
   if (stats.open && !s.meeting_rhythm)
     hints.push('Offene Lieferungen, aber kein Regeltermin vereinbart.');
   if (contract.state === 'abgelaufen') hints.push('Vertragslaufzeit ist abgelaufen.');
@@ -184,6 +194,8 @@ function supplierOptions(db, projectId) {
 module.exports = {
   CHECKLIST_TEMPLATE,
   SORT_KEYS,
+  RECOMMENDED,
+  recommendedFields,
   AMPEL_RANK,
   supplierSchema,
   register,

@@ -125,14 +125,29 @@ function openDefectCounts(db, projectId) {
   );
 }
 
+// Empfohlene Angaben (Hinweise statt Hürden). Dieselben Listen markieren die Felder im Formular.
+// Der Fälligkeitstermin zählt nur, solange die Lieferung noch nicht geliefert ist.
+const DELIVERY_RECOMMENDED = {
+  due_date: 'Kein Fälligkeitstermin.',
+  acceptance_criteria: 'Lieferung ohne Abnahmekriterium.',
+};
+const DEFECT_RECOMMENDED = { fix_due: 'Keine Frist für die Nachbesserung.' };
+const flags = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, true]));
+const recommendedFields = {
+  delivery: flags(DELIVERY_RECOMMENDED),
+  defect: flags(DEFECT_RECOMMENDED),
+};
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function enrichDelivery(d, ctx) {
   const sup = ctx.suppliers.get(d.supplier_id);
   const openDefects = ctx.openDefects.get(d.id) || 0;
   const ampel = deliveryAmpel(d, { today: ctx.today, defectOverdue: ctx.defectOverdue.has(d.id) });
   const ask = deliveryAsk(d, ctx.today);
-  const hints = [];
-  if (!d.acceptance_criteria) hints.push('Lieferung ohne Abnahmekriterium.');
-  if (!d.due_date && !DELIVERED.includes(d.status)) hints.push('Kein Fälligkeitstermin.');
+  const hints = Object.entries(DELIVERY_RECOMMENDED)
+    .filter(([k]) => isEmpty(d[k]) && !(k === 'due_date' && DELIVERED.includes(d.status)))
+    .map(([, msg]) => msg);
   if (d.status === 'Mangel' && !openDefects)
     hints.push('Status „Mangel“, aber kein offener Mangel erfasst.');
   if (openDefects && d.status !== 'Mangel')
@@ -299,7 +314,12 @@ function enrichDefect(m, ctx) {
     deliveryTitle: del?.title || '',
     supplierName: sup?.name || '',
     overdue: isOverdue(m.fix_due, m.status, ctx.today),
-    hints: m.status !== 'behoben' && !m.fix_due ? ['Keine Frist für die Nachbesserung.'] : [],
+    hints:
+      m.status === 'behoben'
+        ? []
+        : Object.entries(DEFECT_RECOMMENDED)
+            .filter(([k]) => isEmpty(m[k]))
+            .map(([, msg]) => msg),
   };
 }
 
@@ -339,6 +359,9 @@ function listDefects(
 module.exports = {
   STATUSES,
   DEFECT_STATUSES,
+  DELIVERY_RECOMMENDED,
+  DEFECT_RECOMMENDED,
+  recommendedFields,
   D_SORT_KEYS,
   M_SORT_KEYS,
   deliverySchema,

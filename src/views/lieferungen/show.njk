@@ -17,7 +17,14 @@
   </div>
 </div>
 
-{{ ui.hints(item.hints) }}
+{% if item.hints.length and not item.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben und offene Punkte. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(item.hints) }}
+  <p><a class="btn btn-sm" href="/lieferungen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 {% if item.ask.state == 'jetzt' %}
 <div class="callout callout-warn" role="note">{{ ui.icon('clock') }} <span><strong>Jetzt nachfragen:</strong> Die Lieferung ist in {{ item.ask.days }} Tagen fällig (Nachfragefenster 14 bis 21 Tage vor Fälligkeit).
   {% if not item.archived_at %}<form class="inline-form" method="post" action="/lieferungen/{{ item.id }}/nachgefragt">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">{{ ui.icon('check-circle') }}<span>Nachgefragt</span></button></form>{% endif %}</span></div>

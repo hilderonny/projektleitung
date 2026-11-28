@@ -60,6 +60,7 @@ function formModel(req, extra = {}) {
     ],
     statusOptions: toOptions(deliveries.STATUSES),
     ampelOptions: AMPEL_OPTIONS,
+    recommended: deliveries.recommendedFields.delivery,
     ...extra,
   };
 }

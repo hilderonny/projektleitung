@@ -153,6 +153,8 @@ Empfohlen sind immer Antragsteller, Beschreibung und Begründung, ab „bewertet
 ### Lieferanten, Lieferungen, Mängel
 Pro Lieferant gibt es eine Checkliste für den Start, Lieferungen (`L-01.1`) und Mängel (`MG-001`). Die Anwendung weist darauf hin, wann Sie nachfragen sollten, und färbt die Lieferantenampel nach der schlechtesten Lieferung.
 
+Empfohlen sind beim Lieferanten Leistung, Ansprechpartner, Eskalationskontakt und interner Verantwortlicher, bei einer Lieferung Fälligkeit (solange sie nicht geliefert ist) und Abnahmekriterien, bei einem Mangel die Frist für die Nachbesserung. Haben Sie bei einer Firma mehrere Ansprechpartner (zum Beispiel für Vertrag, Technik und Installation), legen Sie diese als Stakeholder an und verknüpfen sie auf der Lieferantenseite.
+
 ### Schnittstellen
 Beschreiben Sie jede Schnittstelle (Anbieter, Verbraucher, Protokoll, Sicherheit, Datenschutz). Ist eine Spezifikation **eingefroren**, können Sie sie nur noch mit einem genehmigten Änderungsantrag (CR-ID) ändern. Offene Fragen verwalten Sie unter **Fragen** (`Q-001`).
 

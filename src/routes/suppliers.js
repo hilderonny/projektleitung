@@ -44,6 +44,7 @@ function formModel(req, extra = {}) {
       { value: '', label: '– nicht festgelegt –' },
       ...sh.stakeholderOptions(req.db, req.project.id),
     ],
+    recommended: suppliers.recommendedFields,
     ...extra,
   };
 }
