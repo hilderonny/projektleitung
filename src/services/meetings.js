@@ -171,13 +171,28 @@ function setStatus(db, projectId, id, status, today) {
 }
 
 // --- Liste ---
-function hintsFor(m, state, attendeeCount) {
+// Empfohlene Formularfelder (Hinweise statt Hürden). Dieselbe Liste markiert die Felder im
+// Formular. Die Teilnehmer kommen aus zwei Feldern (Stakeholder + Freitext): eigener Hinweis.
+const RECOMMENDED = {
+  leader: 'Keine Leitung angegeben.',
+  distribution: 'Kein Verteiler: Wer bekommt das Protokoll?',
+  results: 'Noch keine Ergebnisse festgehalten.',
+};
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
+// Ergebnisse gibt es erst ab dem Besprechungstag (ein Entwurf mit Agenda darf vorher entstehen).
+function hintsFor(m, state, attendeeCount, today) {
   const out = [];
   if (state.text && ['faellig', 'ueberfaellig', 'einspruchsfrist'].includes(state.state))
     out.push(state.text);
   if (!attendeeCount && !m.participants_text) out.push('Keine Teilnehmer erfasst.');
-  if (!m.leader) out.push('Keine Leitung angegeben.');
-  if (!m.results) out.push('Noch keine Ergebnisse festgehalten.');
+  const upcoming = Boolean(today && m.meeting_date && m.meeting_date > today);
+  for (const [k, msg] of Object.entries(RECOMMENDED)) {
+    if (k === 'results' && upcoming) continue;
+    if (isEmpty(m[k])) out.push(msg);
+  }
   return out;
 }
 
@@ -190,7 +205,7 @@ function enrich(m, ctx, today) {
     event: ctx.events.get(m.event_id) || null,
     attendeeCount,
     produced: ctx.produced.get(m.id) || 0,
-    hints: hintsFor(m, state, attendeeCount),
+    hints: hintsFor(m, state, attendeeCount, today),
   };
 }
 
@@ -369,6 +384,7 @@ function formRows(body) {
   return {
     tasks: zipRows(body, [
       ['title', 't_title'],
+      ['outcome', 't_outcome'],
       ['responsible_id', 't_resp'],
       ['due_date', 't_due'],
     ]),
@@ -501,6 +517,8 @@ module.exports = {
   STATUSES,
   VIEWS,
   SORT_KEYS,
+  RECOMMENDED,
+  recommendedFields,
   meetingSchema,
   register,
   getAttendees,

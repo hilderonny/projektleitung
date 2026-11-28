@@ -1289,6 +1289,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
         leader: 'Alex Brandt',
         recorder: 'Mira Sommer',
         participants_text: 'Vogt, Krüger, Lorenz, Ostermann, Wendt',
+        distribution: 'Alle Teilnehmenden, Betriebsrat, Datenschutz',
         agenda: 'Ziele, Umfang, Rollen, Zeitplan',
         results: 'Ziele und Umfang bestätigt, Lenkungskreis monatlich.',
         status: 'genehmigt',
@@ -1309,6 +1310,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
         leader: 'Dr. Marlene Vogt',
         recorder: 'Alex Brandt',
         participants_text: 'Vogt, Krüger, Brandt',
+        distribution: 'Lenkungskreis, Controlling',
         agenda: 'Status, Budget, Änderungsantrag CR-001',
         results: 'CR-001 genehmigt. Budget im Plan. Netzwerkfreigabe bis Monatsende.',
         open_points: 'Rollout-Strategie (Wellen) entscheiden.',
@@ -1331,6 +1333,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
         leader: 'Alex Brandt',
         recorder: 'Mira Sommer',
         participants_text: 'Brandt, Sommer, Ostermann, Lorenz',
+        distribution: 'Kernteam',
         agenda: 'Stand Client-Beta, ERP-Testzugang, Testfälle',
         results:
           'ERP-Testzugang weiterhin offen. Client-Beta verschiebt sich um zwei Wochen. Testfälle werden bis nächste Woche geschrieben.',
@@ -1348,6 +1351,10 @@ function seedDemo(db, { today = todayIso() } = {}) {
         t_title: [
           'ERP-Hersteller telefonisch eskalieren',
           'Bestätigung zum Verschiebungstermin von Nordlicht einholen',
+        ],
+        t_outcome: [
+          'Hersteller nennt einen verbindlichen Termin für den Testzugang',
+          'Nordlicht bestätigt den neuen Beta-Termin schriftlich',
         ],
         t_resp: [String(S.krueger), String(S.ostermann)],
         t_due: [d(2), d(5)],

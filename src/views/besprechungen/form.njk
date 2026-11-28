@@ -9,24 +9,29 @@
   </div>
 </div>
 
+{% include "besprechungen/_help.njk" %}
+
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
+
+{% set rec = recommended %}
+<p class="form-legend"><span class="req" aria-hidden="true">*</span> Pflichtfeld · „empfohlen“: darf leer bleiben, erscheint dann aber unter <a href="/luecken?modul=besprechungen">Lücken &amp; Hinweise</a>. Teilnehmer: mindestens einen Stakeholder ankreuzen oder als Freitext eintragen.</p>
 
 <form method="post" action="{{ action }}" novalidate>
   {{ ui.csrf() }}
   <div class="card">
     <h2>Eckdaten</h2>
     <div class="form-grid">
-      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8') }}
+      {{ ui.field('title', 'Titel', values, errors, required=true, cls='col-8', placeholder='z. B. Jour fixe Nordlicht', hint='Bei Regelterminen am besten der Name des Termins.') }}
       {{ ui.field('event_id', 'Regeltermin', values, errors, type='select', options=eventOptions, cls='col-4', hint='Verknüpft das Protokoll mit dem Kommunikationsplan.') }}
-      {{ ui.field('meeting_date', 'Datum', values, errors, type='date', required=true, cls='col-3') }}
+      {{ ui.field('meeting_date', 'Datum', values, errors, type='date', required=true, cls='col-3', hint='Ein künftiges Datum ist erlaubt (Entwurf mit Agenda vorab). Ab diesem Tag läuft die 24-Stunden-Frist für den Versand.') }}
       {{ ui.field('start_time', 'Beginn', values, errors, type='time', cls='col-3') }}
       {{ ui.field('end_time', 'Ende', values, errors, type='time', cls='col-3') }}
       {{ ui.field('next_date', 'Nächster Termin', values, errors, type='date', cls='col-3') }}
-      {{ ui.field('location', 'Ort / Medium', values, errors, cls='col-4') }}
-      {{ ui.field('leader', 'Leitung', values, errors, cls='col-4') }}
-      {{ ui.field('recorder', 'Protokoll', values, errors, cls='col-4') }}
+      {{ ui.field('location', 'Ort / Medium', values, errors, cls='col-4', placeholder='z. B. Teams oder Raum 2.14') }}
+      {{ ui.field('leader', 'Leitung', values, errors, cls='col-4', recommended=rec.leader, placeholder='z. B. Alex Brandt', hint='Wer moderiert und achtet auf die Zeit?') }}
+      {{ ui.field('recorder', 'Protokoll', values, errors, cls='col-4', placeholder='z. B. Mira Sommer', hint='Möglichst nicht dieselbe Person wie die Leitung.') }}
     </div>
   </div>
 
@@ -47,18 +52,18 @@
     <p class="muted">Noch keine Stakeholder angelegt. Teilnehmer lassen sich auch als Freitext eintragen.</p>
     {% endif %}
     <div class="form-grid">
-      {{ ui.field('participants_text', 'Weitere Teilnehmer (Freitext)', values, errors, type='textarea', rows=2, cls='col-6', hint='Zum Beispiel externe Gäste ohne Stakeholder-Eintrag.') }}
+      {{ ui.field('participants_text', 'Weitere Teilnehmer (Freitext)', values, errors, type='textarea', rows=2, cls='col-6', placeholder='z. B. Herr Neumann (ERP-Hersteller)', hint='Zum Beispiel externe Gäste ohne Stakeholder-Eintrag.') }}
       {{ ui.field('excused_text', 'Weitere Entschuldigte', values, errors, type='textarea', rows=2, cls='col-6') }}
-      {{ ui.field('distribution', 'Verteiler', values, errors, cls='col-12') }}
+      {{ ui.field('distribution', 'Verteiler', values, errors, cls='col-12', recommended=rec.distribution, placeholder='z. B. alle Teilnehmenden, Dr. Marlene Vogt', hint='Wer bekommt das Protokoll? Meist die Teilnehmenden plus Betroffene, die nicht dabei waren.') }}
     </div>
   </div>
 
   <div class="card">
     <h2>Inhalt</h2>
     <div class="form-grid">
-      {{ ui.field('agenda', 'Agenda', values, errors, type='textarea', rows=4, cls='col-12', hint='Ein Punkt pro Zeile.') }}
-      {{ ui.field('results', 'Ergebnisse und Diskussion', values, errors, type='textarea', rows=10, cls='col-12', hint='Je Thema die Kernpunkte und den Beschluss. IDs wie E-021 oder R-007 werden automatisch verknüpft angezeigt.') }}
-      {{ ui.field('open_points', 'Offene Punkte für das nächste Mal', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('agenda', 'Agenda', values, errors, type='textarea', rows=4, cls='col-12', placeholder='z. B. Stand Client-Beta · ERP-Testzugang · Termine', hint='Ein Punkt pro Zeile. Vor der Besprechung ausfüllen und in die Einladung kopieren.') }}
+      {{ ui.field('results', 'Ergebnisse und Diskussion', values, errors, type='textarea', rows=10, cls='col-12', recommended=rec.results, placeholder='z. B. ERP-Testzugang: Hersteller liefert nicht vor dem 15.12. Beschluss: bis dahin gegen einen Mock testen (E-008).', hint='Je Thema die Kernpunkte und den Beschluss. IDs wie E-021 oder R-007 werden automatisch verknüpft angezeigt. Aufgaben und Entscheidungen übernehmen Sie danach über „Aus dem Protokoll übernehmen“.') }}
+      {{ ui.field('open_points', 'Offene Punkte für das nächste Mal', values, errors, type='textarea', rows=3, cls='col-12', placeholder='z. B. Schulungstermine für den Pilot klären') }}
       {{ ui.field('status', 'Status', values, errors, type='select', options=statusOptions, cls='col-4', hint='„Versendet“ setzt das Versanddatum auf heute.') }}
       {{ ui.field('sent_on', 'Versendet am', values, errors, type='date', cls='col-4') }}
     </div>

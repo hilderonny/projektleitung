@@ -1,8 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
-const { createClient } = require('./helpers');
+const { createClient, recommendedIn } = require('./helpers');
 const { addDays, todayIso } = require('../src/lib/format');
+const meetingsSvc = require('../src/services/meetings');
 
 const TODAY = todayIso();
 const day = (n) => addDays(TODAY, n);
@@ -14,6 +15,57 @@ async function setup() {
 }
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
+
+test('Besprechungen: Markierung „empfohlen“ und Hinweise kommen aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/besprechungen/neu');
+  assert.deepEqual(recommendedIn(form.text).sort(), Object.keys(meetingsSvc.RECOMMENDED).sort());
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.match(form.text, /Wie mache ich es gut\?/);
+  await c.post('/besprechungen/neu', { title: 'Jour fixe', meeting_date: TODAY });
+  const m = one(c, 'SELECT * FROM meetings');
+  const show = await c.get(`/besprechungen/${m.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Verteiler: Wer bekommt das Protokoll\?/);
+  assert.match(show.text, /Keine Teilnehmer erfasst\./);
+  assert.match(show.text, /Noch keine Ergebnisse festgehalten\./);
+
+  // Entwurf vorab mit Agenda: vor dem Besprechungstag noch kein Hinweis auf fehlende Ergebnisse
+  await c.post('/besprechungen/neu', {
+    title: 'Lenkungskreis',
+    meeting_date: day(7),
+    agenda: 'Budget',
+  });
+  const next = one(c, "SELECT * FROM meetings WHERE title = 'Lenkungskreis'");
+  const draft = await c.get(`/besprechungen/${next.id}`);
+  assert.doesNotMatch(draft.text, /Noch keine Ergebnisse festgehalten\./);
+});
+
+test('Besprechungen: Agenda aus dem Regeltermin, Ergebnis-Spalte in der Übernahme', async () => {
+  const c = await setup();
+  await c.post('/kommunikation/termine/neu', {
+    title: 'Jour fixe',
+    purpose: 'Stand\nBlocker\nNächste Schritte',
+  });
+  const ev = one(c, 'SELECT * FROM comm_events');
+  const form = await c.get(`/besprechungen/neu?termin=${ev.id}`);
+  assert.match(
+    form.text,
+    /<textarea id="f-agenda"[^>]*>Stand\nBlocker\nNächste Schritte<\/textarea>/,
+  );
+
+  await c.post('/besprechungen/neu', { title: 'Jour fixe', meeting_date: TODAY });
+  const m = one(c, 'SELECT * FROM meetings');
+  assert.match((await c.get(`/besprechungen/${m.id}/uebernehmen`)).text, /name="t_outcome"/);
+  const res = await c.post(`/besprechungen/${m.id}/uebernehmen`, {
+    t_title: ['Mock-Server aufsetzen'],
+    t_outcome: ['Tests laufen gegen den Mock'],
+    t_resp: [''],
+    t_due: [day(3)],
+  });
+  assert.equal(res.status, 302);
+  assert.equal(one(c, 'SELECT outcome FROM tasks').outcome, 'Tests laufen gegen den Mock');
+});
 
 const htmx = (c, url, target, currentUrl, body = {}) =>
   c.agent

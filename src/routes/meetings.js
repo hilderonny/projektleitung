@@ -59,6 +59,7 @@ function formModel(req, extra = {}) {
       ...meetings.eventOptions(db, req.project.id),
     ],
     statusOptions: meetings.STATUSES.map((s) => ({ value: s, label: s })),
+    recommended: meetings.recommendedFields,
     ...extra,
   };
 }
@@ -127,6 +128,8 @@ mountRegister(router, {
       leader: ev ? ev.leader : '',
       recorder: ev ? ev.recorder : '',
       participants_text: ev ? ev.participants : '',
+      // „Ziel / Agenda“ des Regeltermins als Vorlage für die Agenda
+      agenda: ev ? ev.purpose : '',
     };
   },
   toFormValues: (m) => ({ ...m, event_id: m.event_id ?? '' }),

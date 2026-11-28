@@ -165,7 +165,11 @@ Empfohlen sind immer Anbieter, Konsument, Zweck, Verantwortlicher und „testbar
 ### Besprechungen und Protokolle
 Legen Sie ein Protokoll mit Teilnehmern, Ergebnissen und offenen Punkten an. Status: Entwurf, versendet, genehmigt. Die Anwendung erinnert, wenn ein Protokoll nicht innerhalb von 24 Stunden verschickt wurde; Einwände sind innerhalb von drei Arbeitstagen möglich. Die Anwendung **versendet nichts**; Sie verschicken das Protokoll selbst und setzen den Status.
 
-**Protokoll → Aufgaben, Entscheidungen, Risiken:** Auf der Protokollseite wählen Sie **Aus dem Protokoll übernehmen**. In einer Tabelle tragen Sie Zeilen für Aufgaben, Entscheidungen und RAID-Einträge ein (Titel, Verantwortlicher, Datum). Alles wird in **einem Schritt** angelegt. Stimmt eine Zeile nicht, wird **nichts** angelegt, und Sie sehen, welche Zeile den Fehler hat. Die neuen Objekte sind mit dem Protokoll verknüpft.
+**Protokoll → Aufgaben, Entscheidungen, Risiken:** Auf der Protokollseite wählen Sie **Aus dem Protokoll übernehmen**. In einer Tabelle tragen Sie Zeilen für Aufgaben, Entscheidungen und RAID-Einträge ein (Titel, Verantwortlicher, Datum; bei Aufgaben auch das erwartete Ergebnis). Alles wird in **einem Schritt** angelegt. Stimmt eine Zeile nicht, wird **nichts** angelegt, und Sie sehen, welche Zeile den Fehler hat. Die neuen Objekte sind mit dem Protokoll verknüpft.
+
+**Agenda vorab verschicken:** Legen Sie das Protokoll schon vor der Besprechung als Entwurf an, mit dem künftigen Datum und der Agenda. Die Anwendung verschickt nichts selbst. Kopieren Sie die Agenda deshalb in Ihre Einladung oder Mail. In der Besprechung ergänzen Sie im selben Entwurf die Ergebnisse. Bei Regelterminen geht es schneller über Kommunikationsplan → Termin → **Protokoll anlegen**: Titel, Leitung, Protokollführung, Teilnehmer und „Ziel / Agenda“ des Termins sind dann vorbelegt.
+
+Empfohlen sind Leitung, Verteiler und Ergebnisse. Ergebnisse gelten erst ab dem Besprechungstag als fehlend. Außerdem sollte mindestens ein Teilnehmer erfasst sein, ob als angekreuzter Stakeholder oder als Freitext.
 
 ### Projekttagebuch
 Das Tagebuch ist das Gedächtnis des Projekts. **Ein gespeicherter Eintrag wird nie geändert.** Korrekturen und Ergänzungen fügen Sie als Zusatz mit Zeitstempel unter dem Eintrag an („Ergänzen“). Es gibt Tageseinträge und **Wochenrückblicke** (Ampel, Erreicht, Nicht erreicht, neue Risiken, nächste Woche, Stimmung). Archivieren geht nur mit Begründung.

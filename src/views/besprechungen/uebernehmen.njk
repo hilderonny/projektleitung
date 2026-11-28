@@ -5,7 +5,8 @@
    leere Zeilen werden ignoriert. #}
 {% macro task_row(r) %}
 <tr>
-  <td><label class="visually-hidden">Aufgabe</label><input type="text" name="t_title" value="{{ r.title }}" aria-label="Aufgabe / erwartetes Ergebnis"></td>
+  <td><input type="text" name="t_title" value="{{ r.title }}" aria-label="Aufgabe" placeholder="z. B. Mock-Server für ERP aufsetzen"></td>
+  <td><input type="text" name="t_outcome" value="{{ r.outcome }}" aria-label="Erwartetes Ergebnis" placeholder="z. B. Tests laufen gegen den Mock"></td>
   <td><select name="t_resp" aria-label="Verantwortlich">{% for o in people %}<option value="{{ o.value }}"{% if r.responsible_id == o.value | string %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></td>
   <td><input type="date" name="t_due" value="{{ r.due_date }}" aria-label="Fällig am"></td>
 </tr>
@@ -43,7 +44,7 @@
 
 {% call ui.help('So funktioniert die Übernahme') %}
 <p>Tragen Sie in die Tabellen ein, was aus der Besprechung folgt. Leere Zeilen werden ignoriert. Mit „Weitere Zeile“ kommen neue hinzu. Beim Speichern wird <strong>alles oder nichts</strong> angelegt, jeweils mit Rückverweis auf dieses Protokoll.</p>
-<p>Bei Entscheidungen gilt: Steht ein Beschluss im Feld „Beschluss“, wird die Entscheidung als <em>beschlossen</em> mit dem Datum der Besprechung angelegt, sonst als <em>vorgeschlagen</em>. Weitere Angaben ergänzen Sie danach in den jeweiligen Modulen.</p>
+<p>Bei Entscheidungen gilt: Steht ein Beschluss im Feld „Beschluss“, wird die Entscheidung als <em>beschlossen</em> mit dem Datum der Besprechung angelegt, sonst als <em>vorgeschlagen</em>. Weitere Angaben ergänzen Sie danach in den jeweiligen Modulen, bei Entscheidungen zum Beispiel die Begründung.</p>
 {% endcall %}
 
 <form method="post" action="/besprechungen/{{ item.id }}/uebernehmen" novalidate>
@@ -51,12 +52,12 @@
 
   <div class="card">
     <h2>Aufgaben</h2>
-    <p class="muted small">Ein Verantwortlicher, ein Datum, ein Ergebnis.</p>
+    <p class="muted small">Ein Verantwortlicher, ein Datum, ein Ergebnis. Das erwartete Ergebnis beschreibt, woran man erkennt, dass die Aufgabe erledigt ist.</p>
     <table class="table compact row-table">
-      <thead><tr><th scope="col">Aufgabe / erwartetes Ergebnis</th><th scope="col">Verantwortlich</th><th scope="col">Fällig am</th></tr></thead>
+      <thead><tr><th scope="col">Aufgabe</th><th scope="col">Erwartetes Ergebnis</th><th scope="col">Verantwortlich</th><th scope="col">Fällig am</th></tr></thead>
       <tbody id="rows-tasks">{% for r in rows.tasks %}{{ task_row(r) }}{% endfor %}</tbody>
     </table>
-    <template id="tpl-tasks">{{ task_row({title: '', responsible_id: '', due_date: ''}) }}</template>
+    <template id="tpl-tasks">{{ task_row({title: '', outcome: '', responsible_id: '', due_date: ''}) }}</template>
     <button class="btn btn-quiet btn-sm" type="button" data-action="add-row" data-template="tpl-tasks" data-target="rows-tasks">{{ ui.icon('plus') }}Weitere Zeile</button>
   </div>
 
