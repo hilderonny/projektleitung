@@ -592,6 +592,10 @@ table.table {
   opacity: 1;
   font-style: italic;
 }
+/* Per JavaScript ausgeblendete Abschnitte (data-show-if-field) gegen display-Regeln absichern */
+[hidden] {
+  display: none !important;
+}
 .form-legend {
   font-size: 0.85rem;
   color: var(--text-muted);

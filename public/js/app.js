@@ -71,6 +71,23 @@
     if (f && e.target.tagName.toLowerCase() === 'select') f.requestSubmit();
   });
 
+  // Abschnitte abhängig von einem Formularfeld ein-/ausblenden:
+  // <div data-show-if-field="kind" data-show-if-value="woche"> ist nur sichtbar, solange das Feld
+  // name="kind" im selben Formular den Wert "woche" hat. Ohne JavaScript bleibt alles sichtbar.
+  function applyShowIf(root) {
+    root.querySelectorAll('[data-show-if-field]').forEach(function (el) {
+      var form = el.closest('form');
+      var input = form && form.elements.namedItem(el.getAttribute('data-show-if-field'));
+      if (!input) return;
+      el.hidden = input.value !== el.getAttribute('data-show-if-value');
+    });
+  }
+  applyShowIf(document);
+  document.addEventListener('change', function (e) {
+    var form = e.target.closest('form');
+    if (form && e.target.name) applyShowIf(form);
+  });
+
   // Menüs (details) beim Klick außerhalb schließen
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details.menu[open]').forEach(function (m) {

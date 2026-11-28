@@ -9,6 +9,8 @@
   </div>
 </div>
 
+{% include "tagebuch/_help.njk" %}
+
 {% if fromReview %}
 <div class="callout" role="status">{{ ui.icon('info') }}<span>Vorbereitet aus der Wochenreview und den Daten der letzten 7 Tage. Bitte prüfen, ergänzen und streichen, bevor Sie speichern: Danach lässt sich der Eintrag nur noch ergänzen.</span></div>
 {% endif %}
@@ -21,22 +23,22 @@
   {{ ui.csrf() }}
   <div class="card">
     <div class="form-grid">
-      {{ ui.field('entry_date', 'Datum', values, errors, type='date', required=true, cls='col-4') }}
-      {{ ui.field('kind', 'Art', values, errors, type='select', options=kindOptions, cls='col-4') }}
-      {{ ui.field('body', 'Stichpunkte', values, errors, type='textarea', rows=6, cls='col-12', hint='Ein Punkt pro Zeile: Was ist passiert, was wurde vereinbart, was ist offen? IDs wie R-001 oder E-007 werden verlinkt.') }}
+      {{ ui.field('entry_date', 'Datum', values, errors, type='date', required=true, cls='col-4', hint='Der Tag, um den es geht, nicht unbedingt heute.') }}
+      {{ ui.field('kind', 'Art', values, errors, type='select', options=kindOptions, cls='col-4', hint='Tageseintrag oder Wochenrückblick (am Freitag).') }}
+      {{ ui.field('body', 'Stichpunkte', values, errors, type='textarea', rows=6, cls='col-12', placeholder='z. B. Telefonat mit Nordlicht: Spezifikation kommt 5 Tage später (→ R-001 angehoben) · Offen: Firewall-Freigabe, Rückmeldung bis Freitag', hint='Ein Punkt pro Zeile: Was ist passiert, was wurde vereinbart, was ist offen? IDs wie R-001 oder E-007 werden verlinkt.') }}
     </div>
   </div>
-  <div class="card">
+  <div class="card" data-show-if-field="kind" data-show-if-value="woche">
     <h2>Wochenrückblick</h2>
-    <p class="muted small">Nur für die Art „Wochenrückblick“ (am Freitag). Bei Tageseinträgen bleiben diese Felder leer.</p>
+    <p class="muted small">Nur für die Art „Wochenrückblick“ (am Freitag); bei einem Tageseintrag ist dieser Abschnitt ausgeblendet. Prüfen Sie den Rückblick vor dem Speichern: Danach lässt er sich nur noch ergänzen.</p>
     <div class="form-grid">
-      {{ ui.field('ampel', 'Gesamtampel', values, errors, type='select', options=ampelOptions, cls='col-4') }}
-      {{ ui.field('achieved', 'Erreicht', values, errors, type='textarea', rows=3, cls='col-6') }}
-      {{ ui.field('missed', 'Nicht erreicht + Grund', values, errors, type='textarea', rows=3, cls='col-6') }}
-      {{ ui.field('new_risks', 'Neue Risiken / Issues', values, errors, type='textarea', rows=3, cls='col-6') }}
-      {{ ui.field('decisions_note', 'Entscheidungen', values, errors, type='textarea', rows=3, cls='col-6', hint='z. B. E-021') }}
-      {{ ui.field('next_week', 'Nächste Woche', values, errors, type='textarea', rows=3, cls='col-6') }}
-      {{ ui.field('mood', 'Stimmung im Team / bei Stakeholdern', values, errors, type='textarea', rows=3, cls='col-6') }}
+      {{ ui.field('ampel', 'Gesamtampel', values, errors, type='select', options=ampelOptions, cls='col-4', hint='Ihre Einschätzung der Woche. Die berechnete Ampel steht auf der Startseite.') }}
+      {{ ui.field('achieved', 'Erreicht', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. Infrastruktur abgenommen (M-02), Testdaten bereit', hint='Ergebnisse, nicht Tätigkeiten.') }}
+      {{ ui.field('missed', 'Nicht erreicht + Grund', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. ERP-Tests nicht begonnen: Testzugang fehlt (I-001)', hint='Ehrlich, mit Grund. Das ist später der wertvollste Teil.') }}
+      {{ ui.field('new_risks', 'Neue Risiken / Issues', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. R-006 neu: weitere Verschiebung durch fehlenden Testzugang') }}
+      {{ ui.field('decisions_note', 'Entscheidungen', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. E-007 Client-Beta um zwei Wochen verschoben', hint='Am besten mit ID, z. B. E-021.') }}
+      {{ ui.field('next_week', 'Nächste Woche', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. Mock-Server aufsetzen, Lenkungskreis vorbereiten', hint='Die zwei, drei wichtigsten Vorhaben.') }}
+      {{ ui.field('mood', 'Stimmung im Team / bei Stakeholdern', values, errors, type='textarea', rows=3, cls='col-6', placeholder='z. B. Team angespannt wegen ERP, Auftraggeberin gelassen', hint='Sachlich formulieren, andere können es lesen.') }}
     </div>
   </div>
   <div class="form-actions">

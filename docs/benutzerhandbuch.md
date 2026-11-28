@@ -172,7 +172,9 @@ Legen Sie ein Protokoll mit Teilnehmern, Ergebnissen und offenen Punkten an. Sta
 Empfohlen sind Leitung, Verteiler und Ergebnisse. Ergebnisse gelten erst ab dem Besprechungstag als fehlend. Außerdem sollte mindestens ein Teilnehmer erfasst sein, ob als angekreuzter Stakeholder oder als Freitext.
 
 ### Projekttagebuch
-Das Tagebuch ist das Gedächtnis des Projekts. **Ein gespeicherter Eintrag wird nie geändert.** Korrekturen und Ergänzungen fügen Sie als Zusatz mit Zeitstempel unter dem Eintrag an („Ergänzen“). Es gibt Tageseinträge und **Wochenrückblicke** (Ampel, Erreicht, Nicht erreicht, neue Risiken, nächste Woche, Stimmung). Archivieren geht nur mit Begründung.
+Das Tagebuch ist das Gedächtnis des Projekts. **Ein gespeicherter Eintrag wird nie geändert.** Korrekturen und Ergänzungen fügen Sie als Zusatz mit Zeitstempel unter dem Eintrag an („Ergänzen“). Es gibt Tageseinträge und **Wochenrückblicke** (die Felder des Rückblicks erscheinen im Formular erst, wenn Sie als Art „Wochenrückblick“ wählen) (Ampel, Erreicht, Nicht erreicht, neue Risiken, nächste Woche, Stimmung). Archivieren geht nur mit Begründung.
+
+Weil gespeicherte Einträge unveränderlich sind, gibt es im Tagebuch keine Markierung „empfohlen“ und keine Hinweise auf fehlende Angaben. Der Hilfetext und die Beispiele im Formular zeigen, was ein guter Eintrag enthält. Prüfen Sie ihn vor dem Speichern. Erinnert wird nur an einen fehlenden Wochenrückblick.
 
 ### Statusberichte
 Unter „Statusberichte“ → **Neu** erzeugen Sie einen Bericht. Die Anwendung schlägt Ampeln, Kennzahlen, Erreichtes und Geplantes aus Ihren Daten vor; Sie streichen und ergänzen. Mit dem Speichern wird der Bericht **eingefroren**: Er ist nicht mehr änderbar, auch der Datenstand bleibt erhalten. So bleibt nachvollziehbar, was Sie wann berichtet haben.

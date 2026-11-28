@@ -41,6 +41,17 @@ test('Besprechungen: Markierung „empfohlen“ und Hinweise kommen aus derselbe
   assert.doesNotMatch(draft.text, /Noch keine Ergebnisse festgehalten\./);
 });
 
+test('Tagebuch: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (Einträge sind unveränderlich)', async () => {
+  const c = await setup();
+  const form = await c.get('/tagebuch/neu');
+  assert.match(form.text, /Wie mache ich es gut\?/);
+  assert.match(form.text, /placeholder="z\. B\. /);
+  assert.deepEqual(recommendedIn(form.text), []);
+  // Wochenrückblick-Abschnitt hängt an der Art (Ein-/Ausblenden per public/js/app.js)
+  assert.match(form.text, /data-show-if-field="kind" data-show-if-value="woche"/);
+  assert.match(form.text, /<select id="f-kind" name="kind">/);
+});
+
 test('Besprechungen: Agenda aus dem Regeltermin, Ergebnis-Spalte in der Übernahme', async () => {
   const c = await setup();
   await c.post('/kommunikation/termine/neu', {

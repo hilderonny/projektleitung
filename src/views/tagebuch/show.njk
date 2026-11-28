@@ -29,8 +29,8 @@
   <form method="post" action="/tagebuch/{{ item.id }}/ergaenzen" novalidate>
     {{ ui.csrf() }}
     <div class="form-grid">
-      {{ ui.field('kind', 'Art', additionValues, additionErrors, type='select', options=[{value: 'Ergänzung', label: 'Ergänzung'}, {value: 'Korrektur', label: 'Korrektur'}], cls='col-4') }}
-      {{ ui.field('body', 'Text', additionValues, additionErrors, type='textarea', rows=3, cls='col-12', required=true) }}
+      {{ ui.field('kind', 'Art', additionValues, additionErrors, type='select', options=[{value: 'Ergänzung', label: 'Ergänzung'}, {value: 'Korrektur', label: 'Korrektur'}], cls='col-4', hint='Korrektur: Im Eintrag stand etwas Falsches. Ergänzung: Es ist etwas dazugekommen.') }}
+      {{ ui.field('body', 'Text', additionValues, additionErrors, type='textarea', rows=3, cls='col-12', required=true, placeholder='z. B. Korrektur: Die Verschiebung beträgt 7, nicht 5 Tage (Mail von Nordlicht vom 16.01.)', hint='Wenn möglich mit Quelle. Der ursprüngliche Eintrag bleibt unverändert sichtbar.') }}
     </div>
     <div class="form-actions"><button class="btn btn-primary" type="submit">Hinzufügen</button></div>
   </form>
@@ -41,7 +41,7 @@
   <p class="muted small">Einträge werden nie gelöscht. Archivierte bleiben mit Begründung erhalten.</p>
   <form method="post" action="/tagebuch/{{ item.id }}/archivieren" novalidate class="inline-add simple">
     {{ ui.csrf() }}
-    {{ ui.field('reason', 'Begründung', {}, archiveErrors, required=true, cls='') }}
+    {{ ui.field('reason', 'Begründung', {}, archiveErrors, required=true, cls='', placeholder='z. B. Doppelt erfasst, siehe TB-014') }}
     <button class="btn btn-quiet" type="submit">{{ ui.icon('archive') }}Archivieren</button>
   </form>
 </div>
