@@ -22,6 +22,19 @@ async function setup() {
 const one = (c, sql, ...a) => c.db.prepare(sql).get(...a);
 const all = (c, sql, ...a) => c.db.prepare(sql).all(...a);
 
+test('Glossar: Markierung „empfohlen“ und Hinweise aus derselben Quelle', async () => {
+  const c = await setup();
+  const form = await c.get('/glossar/neu');
+  assert.deepEqual(recommendedIn(form.text), Object.keys(glossary.RECOMMENDED));
+  assert.match(form.text, /Wie mache ich es gut\?/);
+  assert.match(form.text, /placeholder="z\. B\. /);
+  await c.post('/glossar/neu', { term: 'SSO' });
+  const g = one(c, 'SELECT * FROM glossary');
+  const show = await c.get(`/glossar/${g.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Noch keine Bedeutung eingetragen\./);
+});
+
 test('Kommunikationsplan: Markierung „empfohlen“ und Hinweise aus derselben Quelle', async () => {
   const c = await setup();
   await c.post('/stakeholder/neu', { name: 'Dr. Marlene Vogt' });

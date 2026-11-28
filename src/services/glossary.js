@@ -39,9 +39,16 @@ function letterOf(term) {
   return /^[A-Z]$/.test(c) ? c : '#';
 }
 
+// Empfohlene Angaben (Hinweise statt Hürden). Dieselbe Liste markiert die Felder im Formular.
+const RECOMMENDED = { definition: 'Noch keine Bedeutung eingetragen.' };
+const recommendedFields = Object.fromEntries(Object.keys(RECOMMENDED).map((k) => [k, true]));
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function enrich(g, counts) {
-  const out = [];
-  if (!g.definition) out.push('Noch keine Bedeutung eingetragen.');
+  const out = Object.entries(RECOMMENDED)
+    .filter(([k]) => isEmpty(g[k]))
+    .map(([, msg]) => msg);
   if (counts.get(norm(g.term)) > 1) out.push('Dieser Begriff steht mehrfach im Glossar.');
   return { ...g, letter: letterOf(g.term), hints: out };
 }
@@ -82,6 +89,8 @@ function getDetail(db, projectId, id) {
 }
 
 module.exports = {
+  RECOMMENDED,
+  recommendedFields,
   glossarySchema,
   register,
   letterOf,

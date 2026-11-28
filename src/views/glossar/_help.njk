@@ -1,0 +1,18 @@
+{# Hilfetext Glossar (Liste und Formular). Muster: Wozu? · Wie mache ich es gut? · Beispiel #}
+{% call ui.help('Was gehört ins Glossar, und wie erkläre ich einen Begriff gut?') %}
+<p><strong>Wozu?</strong> Damit alle Beteiligten dasselbe meinen: Fachbereich, Technik, Lieferanten und Ihre Vertretung. Missverständnisse über Begriffe kosten in Projekten oft mehr Zeit als technische Probleme. Die wichtigsten allgemeinen Begriffe der Anwendung erklärt außerdem die <a href="/hilfe">Hilfe</a>.</p>
+<p><strong>Wie mache ich es gut?</strong></p>
+<ul>
+  <li><strong>Eintragen, sobald jemand nachfragt.</strong> Wenn ein Begriff einmal erklärt werden musste, gehört er hinein.</li>
+  <li><strong>Drei Arten von Begriffen:</strong> Abkürzungen (SSO, CR, PT), Fachbegriffe (Staging, Rollout) und Begriffe, die es nur in diesem Projekt gibt, zum Beispiel interne Systemnamen.</li>
+  <li><strong>Die Bedeutung in ein bis zwei Sätzen,</strong> so, dass sie jemand aus dem Fachbereich versteht. Bei Abkürzungen zuerst die ausgeschriebene Form.</li>
+  <li><strong>Unter „Bemerkung“ festhalten, was im Projekt besonders ist,</strong> etwa ein abweichender Sprachgebrauch oder wo man mehr findet.</li>
+  <li><strong>Jeden Begriff nur einmal.</strong> Die Anwendung weist auf doppelte Einträge hin.</li>
+</ul>
+<p><strong>Beispiel</strong> (aus dem Projekthandbuch):</p>
+<ul>
+  <li>Gut: „SSO“ · Single Sign-On: eine Anmeldung für mehrere Systeme · Bemerkung: Im Projekt ist damit die zentrale Windows-Anmeldung gemeint.</li>
+  <li>Weniger gut: „SSO“ · „Anmeldung“ (zu knapp, die Abkürzung bleibt unerklärt).</li>
+</ul>
+<p>Begriffe ohne Bedeutung erscheinen unter <a href="/luecken?modul=glossar">Lücken &amp; Hinweise</a>.</p>
+{% endcall %}

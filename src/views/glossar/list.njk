@@ -10,9 +10,7 @@
   <div class="actions"><a class="btn btn-primary" href="/glossar/neu">{{ ui.icon('plus') }}Neuer Begriff</a></div>
 </div>
 
-{% call ui.help('Was gehört ins Glossar?') %}
-<p>Alles, was im Projekt anders verstanden werden könnte: Abkürzungen (RACI, SSO), Fachbegriffe (Staging, Rollout) und projektspezifische Bezeichnungen. Eine kurze, eindeutige Bedeutung reicht. Im Zweifel gilt: Wenn jemand im Projekt nachgefragt hat, gehört der Begriff hinein.</p>
-{% endcall %}
+{% include "glossar/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/glossar" class="filters">

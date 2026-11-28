@@ -59,7 +59,7 @@ mountRegister(router, {
   svc: glossary,
   schema: glossary.glossarySchema,
   listModel,
-  formModel: (req, extra = {}) => ({ ...extra }),
+  formModel: (req, extra = {}) => ({ recommended: glossary.recommendedFields, ...extra }),
   showModel,
   newValues: (req) => ({ term: str(req.query.begriff, 200) }),
   toFormValues: (g) => g,

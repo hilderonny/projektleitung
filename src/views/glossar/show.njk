@@ -16,7 +16,13 @@
   </div>
 </div>
 
-{{ ui.hints(item.hints) }}
+{% if item.hints.length and not item.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  {{ ui.hints(item.hints) }}
+  <p><a class="btn btn-sm" href="/glossar/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 
 <div class="card">
   <h2>Bedeutung</h2>

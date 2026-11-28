@@ -210,7 +210,7 @@ Drei Reiter: **Regeltermine** (zum Beispiel Jour fixe, Lenkungskreis), **Bericht
 Empfohlen sind bei Regelterminen Rhythmus, Teilnehmer, Ziel / Agenda, Leitung und Protokoll, bei Berichten Empfänger und Verantwortlicher, je Stakeholder Info-Bedarf, Kanal, Rhythmus und Verantwortlicher. „Ziel / Agenda“ eines Regeltermins wird beim **Protokoll anlegen** als Agenda übernommen.
 
 ### Glossar
-Abkürzungen und Fachbegriffe. Gedacht für alle Beteiligten und für Ihre Vertretung.
+Abkürzungen und Fachbegriffe. Gedacht für alle Beteiligten und für Ihre Vertretung. Empfohlen ist die Bedeutung; doppelte Begriffe meldet die Anwendung ebenfalls.
 
 ## Zeitleiste
 
