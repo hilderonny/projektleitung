@@ -199,7 +199,7 @@ function seedDemo(db, { today = todayIso() } = {}) {
       attitude: '-',
       expectation: 'Keine Leistungskontrolle über die neuen Auswertungen.',
       fear: 'Protokollierung der Mitarbeitenden.',
-      strategy: 'Zufriedenstellen: Auswertungskonzept vorab abstimmen.',
+      strategy: 'Eng steuern: Auswertungskonzept vorab abstimmen.',
       contact_owner: 'Alex Brandt',
       contact_interval_days: '30',
     });
@@ -1035,7 +1035,8 @@ function seedDemo(db, { today = todayIso() } = {}) {
         contract_end: d(140),
         contact_name: 'Kai Ostermann',
         contact_info: 'k.ostermann@nordlicht.example, 040 000000',
-        responsible_id: S.ostermann,
+        // Intern verantwortlich: jemand aus dem eigenen Haus (Technische Leitung), nicht der Lieferant
+        responsible_id: S.sommer,
         escalation_contact: 'Geschäftsführung Nordlicht, Frau Petersen',
         meeting_rhythm: 'wöchentlich',
         channel: 'E-Mail und Jour fixe',
