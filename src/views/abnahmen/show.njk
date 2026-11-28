@@ -17,7 +17,14 @@
   </div>
 </div>
 
-{{ ui.hints(item.hints) }}
+{% if item.hints.length and not item.archived_at %}
+<div class="card">
+  <h2>Noch offen</h2>
+  <p class="muted small">Empfohlene Angaben und offene Schritte. Speichern geht auch ohne sie.</p>
+  {{ ui.hints(item.hints) }}
+  <p><a class="btn btn-sm" href="/abnahmen/{{ item.id }}/bearbeiten">{{ ui.icon('edit') }}Jetzt ergänzen</a></p>
+</div>
+{% endif %}
 
 {% if item.needsRetro %}
 <div class="callout callout-flex" role="note">{{ ui.icon('info') }}<div>Der Meilenstein ist abgenommen. <strong>Nächster Schritt:</strong> 30 Minuten Retro im Team und Lessons Learned festhalten.
@@ -63,7 +70,7 @@
           <td>{{ loop.index }}<input type="hidden" name="i_id" value="{{ c.id }}"></td>
           <td>{{ c.text }}</td>
           <td>{% if item.archived_at %}{{ ui.status(c.result) }}{% else %}<select name="i_result" aria-label="Ergebnis Kriterium {{ loop.index }}">{% for r in criterionResults %}<option value="{{ r }}"{% if r == c.result %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>{% endif %}</td>
-          <td>{% if item.archived_at %}{{ c.evidence }}{% else %}<input type="text" name="i_evidence" value="{{ c.evidence }}" maxlength="500" aria-label="Nachweis Kriterium {{ loop.index }}">{% endif %}</td>
+          <td>{% if item.archived_at %}{{ c.evidence }}{% else %}<input type="text" name="i_evidence" value="{{ c.evidence }}" maxlength="500" placeholder="z. B. Testprotokoll vom 12.11." aria-label="Nachweis Kriterium {{ loop.index }}">{% endif %}</td>
           <td>{% if item.archived_at %}{{ c.remark }}{% else %}<input type="text" name="i_remark" value="{{ c.remark }}" maxlength="500" aria-label="Bemerkung Kriterium {{ loop.index }}">{% endif %}</td>
           <td class="nowrap">{% if not item.archived_at %}{{ ui.confirm_btn('/abnahmen/' ~ item.id ~ '/positionen/' ~ c.id ~ '/entfernen', 'Kriterium „' ~ c.text | truncate(60) ~ '“ endgültig entfernen?', 'Entfernen', 'x') }}{% endif %}</td>
         </tr>
@@ -78,7 +85,7 @@
   {% if not item.archived_at %}
   <form method="post" action="/abnahmen/{{ item.id }}/kriterien" class="inline-add two">
     {{ ui.csrf() }}
-    {{ ui.field('text', 'Kriterium ergänzen', {}, {}, cls='') }}
+    {{ ui.field('text', 'Kriterium ergänzen', {}, {}, cls='', placeholder='z. B. Wiederherstellung aus dem Backup getestet') }}
     <span></span>
     <button class="btn" type="submit">{{ ui.icon('plus') }}Ergänzen</button>
   </form>
@@ -107,7 +114,7 @@
   {% if not item.archived_at %}
   <form method="post" action="/abnahmen/{{ item.id }}/maengel" class="inline-add">
     {{ ui.csrf() }}
-    {{ ui.field('text', 'Mangel', {}, {}, cls='') }}
+    {{ ui.field('text', 'Mangel', {}, {}, cls='', placeholder='z. B. Alarmierung bei Serverausfall fehlt') }}
     {{ ui.field('severity', 'Schweregrad', {}, {}, type='select', options=[{value: '', label: '–'}, {value: 'kritisch', label: 'kritisch'}, {value: 'wesentlich', label: 'wesentlich'}, {value: 'geringfügig', label: 'geringfügig'}], cls='') }}
     {{ ui.field('due_date', 'Frist', {}, {}, type='date', cls='') }}
     {{ ui.field('responsible_id', 'Verantwortlich', {}, {}, type='select', options=personOptions, cls='') }}

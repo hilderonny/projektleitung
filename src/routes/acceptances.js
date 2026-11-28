@@ -55,6 +55,8 @@ function formModel(req, extra = {}) {
       ...acc.milestoneOptions(db, req.project.id),
     ],
     resultOptions: acc.RESULTS.map((r) => ({ value: r, label: r })),
+    // Markierung „empfohlen“ für das Ergebnis, mit dem das Formular geöffnet wird
+    recommended: acc.recommendedFields[extra.values?.result] || acc.recommendedFields.offen,
     ...extra,
   };
 }

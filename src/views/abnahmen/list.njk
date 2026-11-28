@@ -10,16 +10,7 @@
   <div class="actions"><a class="btn btn-primary" href="/abnahmen/neu">{{ ui.icon('plus') }}Neue Abnahme</a></div>
 </div>
 
-{% call ui.help('Wie läuft eine Abnahme ab?') %}
-<p>Eine Abnahme bestätigt, dass ein Meilenstein <strong>die vereinbarten Kriterien erfüllt</strong>. Die Kriterien stehen am Meilenstein und werden beim Anlegen übernommen. Dann prüfen Sie jedes Kriterium, halten Mängel fest und tragen das Ergebnis ein.</p>
-<ul>
-  <li><strong>Abgenommen</strong> → Meilenstein „abgenommen“.</li>
-  <li><strong>Mit Mängeln</strong> (unter Vorbehalt, Nachbesserung bis …) → Meilenstein „abgenommen“, die offenen Mängel behalten Sie hier im Blick.</li>
-  <li><strong>Nicht abgenommen</strong> (mit Begründung und Neutermin) → Meilenstein zurück auf „in Arbeit“.</li>
-  <li>Solange das Ergebnis offen ist, steht der Meilenstein auf „in Abnahme“.</li>
-</ul>
-<p>Nach einer Abnahme gehört eine kurze <a href="/lessons?art=retro">Retro</a> dazu: 30 Minuten im Team, was lief gut, was ändern wir.</p>
-{% endcall %}
+{% include "abnahmen/_help.njk" %}
 
 <div class="card">
   <form method="get" action="/abnahmen" class="filters" data-autosubmit>

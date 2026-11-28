@@ -197,6 +197,8 @@ Eine Abnahme gehört zu einem Meilenstein. Die Abnahmekriterien des Meilensteins
 
 Eine neue, noch offene Abnahme stuft einen bereits abgenommenen Meilenstein nicht zurück.
 
+Empfohlen ist immer die abnehmende Person. Je nach Ergebnis kommen weitere Angaben dazu: das Datum, solange die Abnahme offen ist, die Frist für die Nachbesserung bei „mit Mängeln“, Begründung und Neutermin bei „nicht abgenommen“. Das Formular markiert die Felder für das Ergebnis, mit dem Sie es öffnen.
+
 ### Lessons Learned
 Erkenntnisse und **Retros** nach Meilensteinen. Maßnahmen legen Sie direkt als Aufgabe an. Auf der Liste weist die Anwendung auf abgenommene Meilensteine ohne Retro hin.
 

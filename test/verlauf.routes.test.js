@@ -4,6 +4,7 @@ const request = require('supertest');
 const { createClient, recommendedIn } = require('./helpers');
 const { addDays, todayIso } = require('../src/lib/format');
 const meetingsSvc = require('../src/services/meetings');
+const acceptancesSvc = require('../src/services/acceptances');
 
 const TODAY = todayIso();
 const day = (n) => addDays(TODAY, n);
@@ -50,6 +51,28 @@ test('Tagebuch: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (
   // Wochenrückblick-Abschnitt hängt an der Art (Ein-/Ausblenden per public/js/app.js)
   assert.match(form.text, /data-show-if-field="kind" data-show-if-value="woche"/);
   assert.match(form.text, /<select id="f-kind" name="kind">/);
+});
+
+test('Abnahmen: Markierung „empfohlen“ folgt dem Ergebnis', async () => {
+  const c = await setup();
+  const keys = async (url) => recommendedIn((await c.get(url)).text).sort();
+  const form = await c.get('/abnahmen/neu');
+  assert.match(form.text, /Wie mache ich es gut\?/);
+  assert.deepEqual(
+    recommendedIn(form.text).sort(),
+    Object.keys(acceptancesSvc.recommendedFor('offen')).sort(),
+  );
+  await c.post('/meilensteine/neu', { title: 'Infrastruktur bereit' });
+  const m = one(c, 'SELECT * FROM milestones');
+  await c.post('/abnahmen/neu', { milestone_id: m.id, result: 'nicht abgenommen' });
+  const a = one(c, 'SELECT * FROM acceptances');
+  assert.deepEqual(
+    await keys(`/abnahmen/${a.id}/bearbeiten`),
+    Object.keys(acceptancesSvc.recommendedFor('nicht abgenommen')).sort(),
+  );
+  const show = await c.get(`/abnahmen/${a.id}`);
+  assert.match(show.text, /Noch offen/);
+  assert.match(show.text, /Kein Neutermin genannt\./);
 });
 
 test('Statusberichte: Hilfetext und Beispiele, aber keine Markierung „empfohlen“ (unveränderlich)', async () => {

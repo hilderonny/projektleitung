@@ -9,9 +9,14 @@
   </div>
 </div>
 
+{% include "abnahmen/_help.njk" %}
+
 {% if errors and (errors | length) %}
 <div class="callout callout-warn" role="alert">{{ ui.icon('alert') }} Bitte die markierten Felder prüfen. Ihre Eingaben bleiben erhalten.</div>
 {% endif %}
+
+{% set rec = recommended %}
+<p class="form-legend"><span class="req" aria-hidden="true">*</span> Pflichtfeld · „empfohlen“: für das aktuelle Ergebnis wichtig; darf leer bleiben, erscheint dann aber unter <a href="/luecken?modul=abnahmen">Lücken &amp; Hinweise</a>. Die Kriterien prüfen Sie nach dem Speichern auf der Detailseite.</p>
 
 <form method="post" action="{{ action }}" novalidate>
   {{ ui.csrf() }}
@@ -21,24 +26,24 @@
       {% if item %}
       <div class="field col-6"><span class="label-like">Meilenstein</span><div>{% if milestone %}<a href="/meilensteine/{{ milestone.id }}">{{ milestone.code }} {{ milestone.title }}</a>{% endif %}</div><div class="hint">Der Meilenstein steht nach dem Anlegen fest.</div></div>
       {% else %}
-      {{ ui.field('milestone_id', 'Meilenstein', values, errors, type='select', options=milestoneOptions, required=true, cls='col-6') }}
+      {{ ui.field('milestone_id', 'Meilenstein', values, errors, type='select', options=milestoneOptions, required=true, cls='col-6', hint='Seine Abnahmekriterien werden als Prüfliste übernommen.') }}
       {% endif %}
-      {{ ui.field('acceptance_date', 'Datum', values, errors, type='date', cls='col-3') }}
-      {{ ui.field('contractor', 'Auftragnehmer / Lieferer', values, errors, cls='col-6') }}
-      {{ ui.field('acceptor', 'Abnehmende Person(en)', values, errors, cls='col-6') }}
-      {{ ui.field('participants', 'Teilnehmer', values, errors, type='textarea', rows=2, cls='col-12') }}
-      {{ ui.field('basis', 'Grundlage', values, errors, type='textarea', rows=2, cls='col-12', hint='z. B. Leistungsbeschreibung, Meilensteinplan, Testkonzept') }}
+      {{ ui.field('acceptance_date', 'Datum', values, errors, type='date', cls='col-3', recommended=rec.acceptance_date, hint='Wann findet die Abnahme statt?') }}
+      {{ ui.field('contractor', 'Auftragnehmer / Lieferer', values, errors, cls='col-6', placeholder='z. B. Petra Wendt (IT-Betrieb)', hint='Wer hat geliefert und weist die Leistung nach?') }}
+      {{ ui.field('acceptor', 'Abnehmende Person(en)', values, errors, cls='col-6', recommended=rec.acceptor, placeholder='z. B. Tobias Krüger (IT-Leitung)', hint='Wer bestätigt, dass die Kriterien erfüllt sind? Meist der Auftraggeber oder die Fachabteilung.') }}
+      {{ ui.field('participants', 'Teilnehmer', values, errors, type='textarea', rows=2, cls='col-12', placeholder='z. B. Krüger, Wendt, Brandt') }}
+      {{ ui.field('basis', 'Grundlage', values, errors, type='textarea', rows=2, cls='col-12', placeholder='z. B. Checkliste Infrastruktur, Testkonzept v1.1', hint='Wogegen wird geprüft? z. B. Leistungsbeschreibung, Meilensteinplan, Testkonzept') }}
     </div>
   </div>
   <div class="card">
     <h2>Ergebnis</h2>
     <p class="muted small">Das Ergebnis setzt den Status des Meilensteins: abgenommen und „mit Mängeln“ → <em>abgenommen</em>, offen → <em>in Abnahme</em>, nicht abgenommen → <em>in Arbeit</em>.</p>
     <div class="form-grid">
-      {{ ui.field('result', 'Ergebnis', values, errors, type='select', options=resultOptions, cls='col-4') }}
-      {{ ui.field('reservation_until', 'Nachbesserung bis', values, errors, type='date', cls='col-4', hint='Bei „mit Mängeln“') }}
-      {{ ui.field('new_date', 'Neutermin', values, errors, type='date', cls='col-4', hint='Bei „nicht abgenommen“') }}
-      {{ ui.field('reject_reason', 'Begründung (nicht abgenommen)', values, errors, type='textarea', rows=2, cls='col-12') }}
-      {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12') }}
+      {{ ui.field('result', 'Ergebnis', values, errors, type='select', options=resultOptions, cls='col-4', hint='Erst eintragen, wenn alle Kriterien geprüft sind.') }}
+      {{ ui.field('reservation_until', 'Nachbesserung bis', values, errors, type='date', cls='col-4', recommended=rec.reservation_until, hint='Bei „mit Mängeln“: bis wann der Lieferer nachbessern muss.') }}
+      {{ ui.field('new_date', 'Neutermin', values, errors, type='date', cls='col-4', recommended=rec.new_date, hint='Bei „nicht abgenommen“: neuer Termin für die Abnahme.') }}
+      {{ ui.field('reject_reason', 'Begründung (nicht abgenommen)', values, errors, type='textarea', rows=2, cls='col-12', recommended=rec.reject_reason, placeholder='z. B. Kriterium 2 nicht erfüllt: Monitoring meldet Ausfälle nicht', hint='Sachlich, mit Bezug auf die Kriterien.') }}
+      {{ ui.field('notes', 'Notizen', values, errors, type='textarea', rows=3, cls='col-12', placeholder='z. B. Zustimmung per Mail vom 12.11. (Ablage Projektordner/Abnahmen)', hint='Zum Beispiel, wo die Zustimmung dokumentiert ist.') }}
     </div>
   </div>
   <div class="form-actions">

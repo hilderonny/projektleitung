@@ -288,10 +288,37 @@ function stats(items) {
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// Empfohlene Formularfelder je Ergebnis (Hinweise statt Hürden). Die abnehmende Person gilt immer.
+// Dieselben Listen markieren im Formular die Felder für das Ergebnis, mit dem es geöffnet wird.
+const RECOMMENDED_BASE = { acceptor: 'Keine abnehmende Person angegeben.' };
+const RECOMMENDED_BY_RESULT = {
+  offen: { acceptance_date: 'Noch kein Abnahmedatum.' },
+  abgenommen: {},
+  'mit Mängeln': { reservation_until: 'Keine Frist für die Nachbesserung angegeben.' },
+  'nicht abgenommen': {
+    reject_reason: 'Keine Begründung für die Nicht-Abnahme.',
+    new_date: 'Kein Neutermin genannt.',
+  },
+};
+const recommendedFor = (result) => ({
+  ...(RECOMMENDED_BY_RESULT[result] || {}),
+  ...RECOMMENDED_BASE,
+});
+const recommendedFields = Object.fromEntries(
+  Object.keys(RECOMMENDED_BY_RESULT).map((r) => [
+    r,
+    Object.fromEntries(Object.keys(recommendedFor(r)).map((k) => [k, true])),
+  ]),
+);
+
+const isEmpty = (v) => v == null || String(v).trim() === '';
+
 function hintsFor(a, s, items, today) {
   const out = [];
+  const fieldHints = Object.entries(recommendedFor(a.result))
+    .filter(([k]) => isEmpty(a[k]))
+    .map(([, msg]) => msg);
   if (a.result === 'offen') {
-    if (!a.acceptance_date) out.push('Noch kein Abnahmedatum.');
     if (s.open)
       out.push(`${plural(s.open, 'Kriterium ist', 'Kriterien sind')} noch nicht geprüft.`);
     out.push('Ergebnis noch nicht festgehalten.');
@@ -302,17 +329,12 @@ function hintsFor(a, s, items, today) {
     );
   if (a.result === 'mit Mängeln') {
     if (!s.defects) out.push('„Mit Mängeln“ gewählt, aber keine Mängel erfasst.');
-    if (!a.reservation_until) out.push('Keine Frist für die Nachbesserung angegeben.');
     if (a.reservation_until && a.reservation_until < today && s.defectsOpen)
       out.push(
         `Nachbesserungsfrist abgelaufen, ${plural(s.defectsOpen, 'Mangel', 'Mängel')} offen.`,
       );
   }
-  if (a.result === 'nicht abgenommen') {
-    if (!a.reject_reason) out.push('Keine Begründung für die Nicht-Abnahme.');
-    if (!a.new_date) out.push('Kein Neutermin genannt.');
-  }
-  if (!a.acceptor) out.push('Keine abnehmende Person angegeben.');
+  out.unshift(...fieldHints);
   const missing = items.defects.filter((d) => !d.done && !d.due_date).length;
   if (missing)
     out.push(`${plural(missing, 'offener Mangel hat', 'offene Mängel haben')} keine Frist.`);
@@ -434,6 +456,8 @@ module.exports = {
   RESULTS,
   CRITERION_RESULTS,
   SEVERITIES,
+  recommendedFor,
+  recommendedFields,
   SORT_KEYS,
   acceptanceSchema,
   criterionSchema,
