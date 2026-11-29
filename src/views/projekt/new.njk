@@ -1,10 +1,46 @@
 {% extends "layout.njk" %}
 {% import "macros/ui.njk" as ui with context %}
 {% block content %}
+{% if first and not step %}
+{# Einstieg ohne aktives Projekt: erst fragen, ob neu anlegen oder importieren #}
 <div class="page-head">
   <div>
-    <h1>{% if first %}Willkommen! Legen Sie Ihr erstes Projekt an{% else %}Neues Projekt{% endif %}</h1>
-    <p>Name genügt, alles Weitere ergänzen Sie im Projektauftrag. Haben Sie eine Projektdatei von einem anderen Rechner? <a href="/projekte">Unter „Projekte“ importieren Sie sie.</a></p>
+    <h1>Willkommen! Wie möchten Sie beginnen?</h1>
+    <p>Legen Sie ein neues Projekt an oder übernehmen Sie ein bestehendes Projekt aus einer Projektdatei.</p>
+  </div>
+</div>
+<div class="choice-grid">
+  <a class="choice-card" href="/projekte/neu?start=neu">
+    <span class="choice-icon">{{ ui.icon('plus') }}</span>
+    <span class="choice-title">Neues Projekt anlegen</span>
+    <span class="choice-text">Sie beginnen mit einem leeren Projekt. Der Name genügt, alles Weitere ergänzen Sie danach im Projektauftrag.</span>
+  </a>
+  <a class="choice-card" href="/projekte/neu?start=import">
+    <span class="choice-icon">{{ ui.icon('upload') }}</span>
+    <span class="choice-title">Bestehendes Projekt importieren</span>
+    <span class="choice-text">Sie haben eine Projektdatei (<code>*.plprojekt</code>), zum Beispiel aus der Browser-Version oder von einem anderen Rechner. Alle Daten und der Verlauf werden übernommen.</span>
+  </a>
+</div>
+{% elif first and step == 'import' %}
+<div class="page-head">
+  <div>
+    <h1>Bestehendes Projekt importieren</h1>
+    <p>Eine Projektdatei erzeugen Sie in der anderen Installation unter „Projekte“ mit <strong>Exportieren</strong>.</p>
+  </div>
+</div>
+<form method="post" action="/projekte/import" class="card" data-upload>
+  {% include "projekt/_import_fields.njk" %}
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ ui.icon('upload') }}Datei prüfen</button>
+    <a class="btn" href="/projekte/neu">Zurück</a>
+  </div>
+  <noscript><p class="muted">Für den Import muss JavaScript aktiviert sein.</p></noscript>
+</form>
+{% else %}
+<div class="page-head">
+  <div>
+    <h1>{% if first %}Neues Projekt anlegen{% else %}Neues Projekt{% endif %}</h1>
+    <p>Name genügt, alles Weitere ergänzen Sie im Projektauftrag.{% if not first %} Haben Sie eine Projektdatei von einem anderen Rechner? <a href="/projekte">Unter „Projekte“ importieren Sie sie.</a>{% endif %}</p>
   </div>
 </div>
 <form method="post" action="/projekte" class="card" novalidate>
@@ -16,7 +52,8 @@
   </div>
   <div class="form-actions">
     <button class="btn btn-primary" type="submit">Projekt anlegen</button>
-    {% if not first %}<a class="btn" href="/projekte">Abbrechen</a>{% endif %}
+    {% if first %}<a class="btn" href="/projekte/neu">Zurück</a>{% else %}<a class="btn" href="/projekte">Abbrechen</a>{% endif %}
   </div>
 </form>
+{% endif %}
 {% endblock %}

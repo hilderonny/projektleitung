@@ -10,7 +10,7 @@ Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) 
 
 **2. Ihren Namen eintragen.** Unten links in der Seitenleiste steht „Bearbeitername festlegen“. Tragen Sie dort unter „Einstellungen“ Ihren Namen ein (siehe [Einstellungen und Bearbeitername](#einstellungen-und-bearbeitername)).
 
-**3. Projekt anlegen.** Beim ersten Start fragt Sie die Anwendung nach dem Projektnamen. Auftraggeber und Projektleitung können Sie gleich mit eintragen.
+**3. Projekt anlegen oder übernehmen.** Beim ersten Start fragt Sie die Anwendung, wie Sie beginnen möchten: **Neues Projekt anlegen** (Projektname genügt, Auftraggeber und Projektleitung können Sie gleich mit eintragen) oder **Bestehendes Projekt importieren**, wenn Sie schon eine Projektdatei (`*.plprojekt`) haben, etwa von einem anderen Rechner (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
 
 **4. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
 
@@ -282,7 +282,13 @@ Die Anwendung gibt es auch als eigenständiges Programm für Windows, macOS und 
 - **Ansicht:** Zurück und Vorwärts (auch <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> oder die Maustasten), Neu laden, Vergrößern und Verkleinern.
 - **Hilfe:** dieses Handbuch (<kbd>F1</kbd>), Protokollordner, Versionsinfo.
 
-**Drucken und PDF:** <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnet den Druckdialog Ihres Systems. Für ein PDF wählen Sie dort unter Windows den Drucker „Microsoft Print to PDF“, unter macOS die Schaltfläche „PDF“, unter Linux „In Datei drucken“.
+**Drucken und PDF:** Die Schaltfläche **Drucken** auf einer Seite, **Datei → Drucken …** oder <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnen eine **Druckvorschau** in einem eigenen Fenster. Dort sehen Sie alle Seiten so, wie sie gedruckt werden (A4, mit Kopfzeile auf jeder Seite). Im Menü der Vorschau (unter macOS im Menü „Datei“):
+
+- **Drucken …** (<kbd>Strg</kbd>+<kbd>P</kbd>) öffnet den Druckdialog Ihres Systems mit Druckerauswahl.
+- **Als PDF speichern …** (<kbd>Strg</kbd>+<kbd>S</kbd>) speichert genau diese Vorschau als PDF-Datei. Einen PDF-Drucker brauchen Sie dafür nicht.
+- **Schließen** (<kbd>Esc</kbd>).
+
+Oben rechts zeigt die Vorschau zusätzlich eigene Symbole zum Herunterladen und Drucken. Verwenden Sie bevorzugt die Menüeinträge.
 
 **Exportieren:** Beim Export fragt die Anwendung, wohin die Datei `*.plprojekt` gespeichert werden soll.
 

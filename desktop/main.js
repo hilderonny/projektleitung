@@ -4,7 +4,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { app, BrowserWindow, Menu, dialog, shell, session } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, session, ipcMain } = require('electron');
+const print = require('./print');
+// Version aus der eigenen package.json (app.getVersion() hängt davon ab, womit Electron gestartet wurde)
+const { version: VERSION } = require('../package.json');
 
 if (app.isPackaged) process.env.NODE_ENV = 'production';
 
@@ -53,6 +56,33 @@ function go(pathname) {
   if (win) win.loadURL(server.url + pathname);
 }
 
+// Ordner gibt es erst nach dem ersten Schreiben (z. B. Sicherungen); openPath meldet Fehler nur als Text
+async function openFolder(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch {
+    /* Fehler meldet openPath */
+  }
+  const error = await shell.openPath(dir);
+  if (error) dialog.showErrorBox('Ordner lässt sich nicht öffnen', `${dir}\n\n${error}`);
+}
+
+// Fenstertitel: Seitentitel mit Versionsnummer hinter dem Anwendungsnamen
+function windowTitle(pageTitle) {
+  const name = `Projektleitung ${VERSION}`;
+  if (!pageTitle || pageTitle === 'Projektleitung') return name;
+  return pageTitle.endsWith('Projektleitung')
+    ? pageTitle.replace(/Projektleitung$/, name)
+    : `${pageTitle} · ${name}`;
+}
+
+// Drucken: im Vorschaufenster direkt, sonst Vorschau der Seite im Hauptfenster
+function printCommand() {
+  const focused = BrowserWindow.getFocusedWindow();
+  if (focused && print.isPreview(focused)) return print.printSource(focused);
+  if (win) return print.openPreview(win, win.webContents);
+}
+
 function backupNow() {
   const results = backupAll(server.manager, config.backupDir);
   const failed = results.filter((r) => r.error);
@@ -71,7 +101,7 @@ function about() {
   dialog.showMessageBox(win, {
     type: 'info',
     title: 'Über Projektleitung',
-    message: `Projektleitung ${app.getVersion()}`,
+    message: `Projektleitung ${VERSION}`,
     detail:
       `Datenordner: ${config.dataDir}\nSicherungen: ${config.backupDir}\nProtokolle: ${config.logDir}\n\n` +
       `Electron ${process.versions.electron} · Node.js ${process.versions.node} · SQLite ${process.versions.sqlite}`,
@@ -90,10 +120,23 @@ function buildMenu() {
         { label: 'Einstellungen', click: () => go('/einstellungen') },
         { type: 'separator' },
         { label: 'Sicherung aller Projekte erstellen', click: backupNow },
-        { label: 'Datenordner öffnen', click: () => shell.openPath(config.dataDir) },
-        { label: 'Sicherungsordner öffnen', click: () => shell.openPath(config.backupDir) },
+        { label: 'Datenordner öffnen', click: () => openFolder(config.dataDir) },
+        { label: 'Sicherungsordner öffnen', click: () => openFolder(config.backupDir) },
         { type: 'separator' },
-        { label: 'Drucken …', accelerator: 'CmdOrCtrl+P', click: () => wc() && wc().print() },
+        { label: 'Drucken …', accelerator: 'CmdOrCtrl+P', click: printCommand },
+        // macOS kennt keine Fenstermenüs: Speichern der Vorschau hier anbieten
+        ...(isMac
+          ? [
+              {
+                label: 'Vorschau als PDF speichern …',
+                accelerator: 'Cmd+S',
+                click: () => {
+                  const focused = BrowserWindow.getFocusedWindow();
+                  if (focused && print.isPreview(focused)) print.savePdf(focused);
+                },
+              },
+            ]
+          : []),
         { type: 'separator' },
         isMac ? { role: 'close', label: 'Fenster schließen' } : { role: 'quit', label: 'Beenden' },
       ],
@@ -137,7 +180,7 @@ function buildMenu() {
       label: 'Hilfe',
       submenu: [
         { label: 'Benutzerhandbuch', accelerator: 'F1', click: () => go('/hilfe/handbuch') },
-        { label: 'Protokollordner öffnen', click: () => shell.openPath(config.logDir) },
+        { label: 'Protokollordner öffnen', click: () => openFolder(config.logDir) },
         { type: 'separator' },
         { label: 'Über Projektleitung', click: about },
       ],
@@ -191,13 +234,22 @@ async function createWindow() {
     minWidth: 800,
     minHeight: 500,
     show: false,
-    title: 'Projektleitung',
+    title: windowTitle(),
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: false,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: path.join(__dirname, 'preload.js'),
+    },
   });
   win.once('ready-to-show', () => win.show());
   win.on('closed', () => (win = null));
+  win.on('page-title-updated', (e, title) => {
+    e.preventDefault();
+    win.setTitle(windowTitle(title));
+  });
 
   const wc = win.webContents;
   // Nur die eigene Anwendung im Fenster; alles andere im Systembrowser
@@ -243,6 +295,11 @@ if (!app.requestSingleInstanceLock()) {
       closed = true;
       app.exit(1);
     }
+  });
+
+  // Druckknopf der Seite (public/js/app.js über desktop/preload.js): nur vom Hauptfenster
+  ipcMain.on('pl:print-preview', (e) => {
+    if (win && e.sender === win.webContents) print.openPreview(win, win.webContents);
   });
 
   app.on('window-all-closed', () => app.quit());

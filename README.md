@@ -23,7 +23,7 @@ npm install
 npm start
 ```
 
-Danach im Browser `http://127.0.0.1:3000` öffnen. Beim ersten Start legen Sie Ihr Projekt an. Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
+Danach im Browser `http://127.0.0.1:3000` öffnen. Beim ersten Start legen Sie ein Projekt an oder importieren eine vorhandene Projektdatei. Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
 
 ### Als Desktop-Anwendung
 

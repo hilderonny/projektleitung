@@ -17,12 +17,7 @@
 <dialog id="import-dialog" aria-labelledby="import-dialog-title">
   <form method="post" action="/projekte/import" data-upload>
     <h2 id="import-dialog-title">Projekt importieren</h2>
-    <div class="field">
-      <label for="f-import-file">Projektdatei (*.plprojekt)</label>
-      <input id="f-import-file" type="file" name="file" accept=".plprojekt" required>
-      <div class="hint">Die Datei wird zuerst nur geprüft. Was importiert wird, bestätigen Sie im nächsten Schritt.</div>
-    </div>
-    <div class="error-text" role="alert" data-upload-error hidden></div>
+    {% include "projekt/_import_fields.njk" %}
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">{{ ui.icon('upload') }}Datei prüfen</button>
       <button class="btn" type="button" data-action="dialog-close">Abbrechen</button>

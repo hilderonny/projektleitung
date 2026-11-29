@@ -716,6 +716,51 @@ textarea {
   height: 2em;
   color: var(--text-muted);
 }
+/* Einstiegs-Assistent: große Auswahlkarten (neu anlegen / importieren) */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+}
+.choice-card:hover,
+.choice-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+.choice-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.choice-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+.choice-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.choice-text {
+  color: var(--text-muted);
+}
 .callout {
   padding: var(--s3) var(--s4);
   border-radius: var(--radius);

@@ -10,7 +10,40 @@ test('ohne Projekt wird zur Anlage weitergeleitet', async () => {
   assert.equal(res.headers.location, '/projekte/neu');
   const page = await c.get('/projekte/neu');
   assert.equal(page.status, 200);
-  assert.match(page.text, /Legen Sie Ihr erstes Projekt an/);
+  assert.match(page.text, /Wie möchten Sie beginnen\?/);
+  assert.match(page.text, /href="\/projekte\/neu\?start=neu"/);
+  assert.match(page.text, /href="\/projekte\/neu\?start=import"/);
+  assert.doesNotMatch(page.text, /action="\/projekte"/, 'erst wählen, dann Formular');
+});
+
+test('Einstieg ohne Projekt: Schritt „neu“ zeigt das Formular, Schritt „import“ den Upload', async () => {
+  const c = await createClient();
+  const neu = await c.get('/projekte/neu?start=neu');
+  assert.match(neu.text, /<h1>Neues Projekt anlegen<\/h1>/);
+  assert.match(neu.text, /action="\/projekte"/);
+  assert.match(neu.text, /href="\/projekte\/neu">Zurück/);
+
+  const imp = await c.get('/projekte/neu?start=import');
+  assert.match(imp.text, /<h1>Bestehendes Projekt importieren<\/h1>/);
+  assert.match(imp.text, /action="\/projekte\/import"[^>]*data-upload/);
+  assert.match(imp.text, /type="file" name="file" accept="\.plprojekt"/);
+
+  // Unbekannter Schritt: wieder die Auswahl
+  const other = await c.get('/projekte/neu?start=<x>');
+  assert.match(other.text, /Wie möchten Sie beginnen\?/);
+
+  // Fehler im Formular bleibt im Schritt „neu“
+  const bad = await c.post('/projekte', { name: '' });
+  assert.equal(bad.status, 422);
+  assert.match(bad.text, /<h1>Neues Projekt anlegen<\/h1>/);
+});
+
+test('mit Projekt: /projekte/neu zeigt direkt das Formular ohne Auswahl', async () => {
+  const c = await createClient();
+  await c.post('/projekte', { name: 'Erstes' });
+  const page = await c.get('/projekte/neu');
+  assert.match(page.text, /<h1>Neues Projekt<\/h1>/);
+  assert.doesNotMatch(page.text, /Wie möchten Sie beginnen/);
 });
 
 test('CSRF: POST ohne Token wird abgelehnt', async () => {

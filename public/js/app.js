@@ -57,7 +57,9 @@
       }
     }
     if (action === 'print') {
-      window.print();
+      // Desktop-Anwendung: eigene Druckvorschau (desktop/preload.js), sonst Druckdialog des Browsers
+      if (window.plDesktop) window.plDesktop.print();
+      else window.print();
     }
     if (action === 'dialog-open') {
       var od = document.getElementById(t.getAttribute('data-target'));

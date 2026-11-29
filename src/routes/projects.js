@@ -19,21 +19,30 @@ router.get('/projekte', (req, res) => {
   });
 });
 
+// Ohne aktives Projekt fragt die Seite zuerst: neu anlegen (?start=neu) oder importieren (?start=import)
+const START_STEPS = ['neu', 'import'];
+
 router.get('/projekte/neu', (req, res) => {
+  const step = START_STEPS.includes(req.query.start) ? req.query.start : null;
   res.render('projekt/new', {
-    title: 'Neues Projekt',
+    title: step === 'import' ? 'Projekt importieren' : 'Neues Projekt',
     values: {},
     errors: {},
     first: !req.project,
+    step,
   });
 });
 
 router.post('/projekte', (req, res) => {
   const { data, errors, values } = parseForm(projects.newProjectSchema, req.body);
   if (errors) {
-    return res
-      .status(422)
-      .render('projekt/new', { title: 'Neues Projekt', values, errors, first: !req.project });
+    return res.status(422).render('projekt/new', {
+      title: 'Neues Projekt',
+      values,
+      errors,
+      first: !req.project,
+      step: 'neu',
+    });
   }
   // Eigene Datenbank anlegen; bei einem Fehler bleibt nichts zurück
   const { uid, db } = req.projects.provision();

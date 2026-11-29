@@ -186,9 +186,11 @@ Neue Version bauen (Version in `package.json` erhöht) und über die alte instal
 - Der Server lauscht nur auf `127.0.0.1` mit einem **freien Port** und verlangt ein **Zufallstoken** (Cookie `pl_access`, bei jedem Start neu). Andere Programme auf dem Rechner bekommen `403`.
 - Es läuft **nur eine Instanz**; ein zweiter Start holt das vorhandene Fenster nach vorn.
 - Beim Beenden schließt die Hülle Server und Datenbanken (Checkpoint). Der Datenordner ist danach kopierbar.
-- Links auf fremde Adressen öffnen im Systembrowser. Berechtigungsanfragen (Kamera, Standort, …) werden abgelehnt. Das Fenster läuft mit Sandbox und ohne Node-Zugriff.
-- Menü: Startseite, Einstellungen, Sicherung, Daten-/Sicherungs-/Protokollordner öffnen, Drucken, Zurück/Vorwärts, Zoom, Benutzerhandbuch (F1). Rechtsklick bietet Ausschneiden/Kopieren/Einfügen und Rechtschreibvorschläge (Deutsch).
-- Exporte (`*.plprojekt`) fragen mit dem Speichern-Dialog des Systems nach dem Ziel. Drucken nutzt den Druckdialog des Systems; PDF über „Microsoft Print to PDF“ (Windows), „PDF“ (macOS) bzw. „In Datei drucken“ (Linux).
+- Links auf fremde Adressen öffnen im Systembrowser. Berechtigungsanfragen (Kamera, Standort, …) werden abgelehnt. Das Fenster läuft mit Sandbox und ohne Node-Zugriff. Ein Preload (`desktop/preload.js`) gibt der Seite genau eine Funktion: `window.plDesktop.print()`.
+- Fenstertitel: Seitentitel und „Projektleitung <Version>“ (Version aus `package.json`).
+- Menü: Startseite, Einstellungen, Sicherung, Daten-/Sicherungs-/Protokollordner öffnen (fehlende Ordner werden angelegt), Drucken, Zurück/Vorwärts, Zoom, Benutzerhandbuch (F1). Rechtsklick bietet Ausschneiden/Kopieren/Einfügen und Rechtschreibvorschläge (Deutsch).
+- Exporte (`*.plprojekt`) fragen mit dem Speichern-Dialog des Systems nach dem Ziel.
+- **Druckvorschau** (`desktop/print.js`): Electron zeigt bei `window.print()` nur den Druckdialog des Systems ohne Vorschau. Die Hülle setzt die Seite deshalb mit `printToPDF` (A4, Hintergründe, `@page`-Angaben der Seite) und zeigt das PDF in Chromiums PDF-Betrachter. „Drucken …“ druckt die Originalseite über den Systemdialog, „Als PDF speichern …“ schreibt das Vorschau-PDF.
 
 ## Fehlersuche
 
