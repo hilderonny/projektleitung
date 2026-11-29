@@ -3,7 +3,6 @@
 const { z, text, required, isoDate } = require('../lib/validate');
 const { addDays } = require('../lib/format');
 const { findSecrets } = require('../lib/secrets');
-const { logEvent, logChanges } = require('./history');
 const cockpit = require('./cockpit');
 const comm = require('./comm');
 const { lastCompletedOn } = require('./reviewlog');
@@ -98,13 +97,6 @@ function createHandover(db, projectId, data) {
         ...Object.fromEntries(Object.keys(HANDOVER_LABELS).map((k) => [k, data[k] ?? null])),
       });
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'handover',
-      entityId: id,
-      field: 'Übergabe',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -122,14 +114,6 @@ function updateHandover(db, projectId, id, data) {
       project_id: projectId,
       ...Object.fromEntries(cols.map((k) => [k, data[k] ?? null])),
     });
-    logChanges(db, {
-      projectId,
-      type: 'handover',
-      entityId: id,
-      before,
-      after: Object.fromEntries(cols.map((k) => [k, data[k] ?? null])),
-      labels: HANDOVER_LABELS,
-    });
   })();
   return true;
 }
@@ -143,13 +127,6 @@ function createAccess(db, projectId, data) {
       )
       .run(projectId, data.system, data.location, data.contact, data.notes);
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'access_note',
-      entityId: id,
-      field: 'Fundort',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -162,19 +139,11 @@ function updateAccess(db, projectId, id, data) {
       `UPDATE access_notes SET system = ?, location = ?, contact = ?, notes = ?,
          updated_at = datetime('now') WHERE id = ? AND project_id = ?`,
     ).run(data.system, data.location, data.contact, data.notes, id, projectId);
-    logChanges(db, {
-      projectId,
-      type: 'access_note',
-      entityId: id,
-      before,
-      after: data,
-      labels: ACCESS_LABELS,
-    });
   })();
   return true;
 }
 
-function setArchived(table, type) {
+function setArchived(table) {
   return (db, projectId, id, archived) => {
     const info = db
       .prepare(
@@ -182,19 +151,11 @@ function setArchived(table, type) {
          WHERE id = ? AND project_id = ?`,
       )
       .run(id, projectId);
-    if (info.changes)
-      logEvent(db, {
-        projectId,
-        type,
-        entityId: id,
-        field: 'Archiv',
-        newValue: archived ? 'archiviert' : 'wiederhergestellt',
-      });
     return info.changes > 0;
   };
 }
-const setHandoverArchived = setArchived('handover', 'handover');
-const setAccessArchived = setArchived('access_notes', 'access_note');
+const setHandoverArchived = setArchived('handover');
+const setAccessArchived = setArchived('access_notes');
 
 // ---------- Übersicht ----------
 const DAY_RANGE = 28;

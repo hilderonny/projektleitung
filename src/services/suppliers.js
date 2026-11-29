@@ -2,8 +2,7 @@
 const { z, text, required, isoDate, number, optionalId } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
 const { diffDays } = require('../lib/format');
-const { createRegister, personName, personMap } = require('./register');
-const { logEvent } = require('./history');
+const { createRegister, personMap } = require('./register');
 
 const CONTRACT_SOON_DAYS = 30;
 
@@ -62,8 +61,6 @@ const register = createRegister({
   label: 'Lieferant',
   prefix: 'L',
   fields: Object.keys(LABELS),
-  labels: LABELS,
-  display: { responsible_id: personName },
 });
 
 function create(db, projectId, data) {
@@ -94,14 +91,6 @@ function toggleChecklistItem(db, projectId, itemId) {
       item.done ? 0 : 1,
       itemId,
     );
-    logEvent(db, {
-      projectId,
-      type: 'supplier',
-      entityId: item.supplier_id,
-      field: 'Checkliste',
-      oldValue: item.done ? 'erledigt' : 'offen',
-      newValue: `${item.text.slice(0, 50)}: ${item.done ? 'offen' : 'erledigt'}`,
-    });
   })();
   return item.supplier_id;
 }

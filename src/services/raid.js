@@ -9,9 +9,8 @@ const {
   ampelOverride,
 } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
-const { createRegister, personName, personMap } = require('./register');
+const { createRegister, personMap } = require('./register');
 const { nextId } = require('./ids');
-const { logEvent } = require('./history');
 const links = require('./links');
 const { isOverdue, riskValue, riskClass, reviewState, dependencyAmpel } = require('./status');
 
@@ -160,8 +159,6 @@ const register = createRegister({
   label: 'RAID-Eintrag',
   prefix: 'R', // wird je Typ überschrieben
   fields: FIELDS,
-  labels: LABELS,
-  display: { responsible_id: personName },
 });
 
 const isClosed = (item) => TYPES[item.type].closed.includes(item.status);
@@ -390,20 +387,6 @@ function convertToIssue(db, projectId, riskId, today) {
     const issue = register.get(db, projectId, issueId);
     links.addLink(db, projectId, 'raid_item', issueId, 'raid_item', riskId);
     if (risk.status !== 'eingetreten') setStatus(db, projectId, riskId, 'eingetreten', today);
-    logEvent(db, {
-      projectId,
-      type: 'raid_item',
-      entityId: riskId,
-      field: 'In Issue umgewandelt',
-      newValue: issue.code,
-    });
-    logEvent(db, {
-      projectId,
-      type: 'raid_item',
-      entityId: issueId,
-      field: 'Entstanden aus',
-      newValue: risk.code,
-    });
     return { ok: true, existing: false, issueId, code: issue.code };
   })();
 }

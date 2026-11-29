@@ -9,7 +9,7 @@ const ms = require('../src/services/milestones');
 const sh = require('../src/services/stakeholders');
 const projects = require('../src/services/projects');
 const { nextWorkPackageId } = require('../src/services/ids');
-const { getHistory } = require('../src/services/history');
+const { auditOf, auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15';
 
@@ -269,11 +269,8 @@ test('Arbeitspaket: Elternprüfung, Abhängigkeiten, Status, Verlauf', () => {
   assert.equal(wps.setStatus(db, pid, b, 'unsinn'), false);
 
   wps.updateWorkPackage(db, pid, a1, wpData({ title: 'A1 neu', parent_id: b }));
-  const log = getHistory(db, 'work_package', a1).map(
-    (h) => `${h.field}: ${h.old_value}→${h.new_value}`,
-  );
-  assert.ok(log.includes('Titel: A1→A1 neu'));
-  assert.ok(log.includes('Übergeordnet: AP-1→AP-2'));
+  assert.deepEqual(auditValues(db, 'work_package', a1, 'title').at(-1), ['A1', 'A1 neu']);
+  assert.deepEqual(auditValues(db, 'work_package', a1, 'parent_id').at(-1), [a, b]);
   assert.equal(wps.getWorkPackage(db, pid, a1).code, 'AP-1.1'); // Code bleibt stabil
 });
 
@@ -345,7 +342,7 @@ test('RACI: Zellen setzen, prüfen, Verantwortliche ableiten', () => {
   m = raci.getMatrix(db, pid);
   assert.equal(m.columns.length, 1);
   assert.equal(m.rows[0].check.ok, false); // kein R mehr
-  assert.ok(getHistory(db, 'work_package', a).some((h) => h.field === 'RACI: Anna'));
+  assert.ok(auditOf(db, 'work_package', a).some((e) => e.tbl === 'raci_cells'));
 });
 
 // --- Meilensteine ---

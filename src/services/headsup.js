@@ -1,13 +1,10 @@
 // Heads-up-Notizen: kurze Hinweise fürs Dashboard, optional mit Ablaufdatum, erledigbar.
 const { z, required, isoDate } = require('../lib/validate');
-const { logEvent, logChanges } = require('./history');
 
 const headsUpSchema = z.object({
   text: required('Die Notiz', 500),
   valid_until: isoDate,
 });
-
-const LABELS = { text: 'Notiz', valid_until: 'Gültig bis' };
 
 // Zustand einer Notiz: erledigt | abgelaufen | aktiv
 function stateOf(n, today) {
@@ -55,13 +52,6 @@ function create(db, projectId, data) {
       .prepare('INSERT INTO heads_up (project_id, text, valid_until) VALUES (?, ?, ?)')
       .run(projectId, data.text, data.valid_until ?? null);
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'heads_up',
-      entityId: id,
-      field: 'Heads-up',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -74,14 +64,6 @@ function update(db, projectId, id, data) {
       `UPDATE heads_up SET text = ?, valid_until = ?, updated_at = datetime('now')
        WHERE id = ? AND project_id = ?`,
     ).run(data.text, data.valid_until ?? null, id, projectId);
-    logChanges(db, {
-      projectId,
-      type: 'heads_up',
-      entityId: id,
-      before,
-      after: { text: data.text, valid_until: data.valid_until ?? null },
-      labels: LABELS,
-    });
   })();
   return true;
 }
@@ -94,14 +76,6 @@ function setDone(db, projectId, id, done) {
     `UPDATE heads_up SET done_at = ${done ? "datetime('now')" : 'NULL'}, updated_at = datetime('now')
      WHERE id = ? AND project_id = ?`,
   ).run(id, projectId);
-  logEvent(db, {
-    projectId,
-    type: 'heads_up',
-    entityId: id,
-    field: 'Status',
-    oldValue: before.done_at ? 'erledigt' : 'aktiv',
-    newValue: done ? 'erledigt' : 'aktiv',
-  });
   return true;
 }
 
@@ -112,14 +86,6 @@ function setArchived(db, projectId, id, archived) {
        WHERE id = ? AND project_id = ?`,
     )
     .run(id, projectId);
-  if (info.changes)
-    logEvent(db, {
-      projectId,
-      type: 'heads_up',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
   return info.changes > 0;
 }
 

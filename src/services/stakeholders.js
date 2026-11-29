@@ -1,6 +1,5 @@
 const { z, text, required, isoDate, integer, choice } = require('../lib/validate');
 const { nextId } = require('./ids');
-const { logChanges, logEvent } = require('./history');
 const { stakeholderQuadrant, contactState, QUADRANTS } = require('./status');
 
 const LEVELS = ['H', 'M', 'N'];
@@ -169,13 +168,6 @@ function createStakeholder(db, projectId, data) {
       )
       .run({ phone: '', email: '', ...data, project_id: projectId, code });
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: id,
-      field: 'Stakeholder',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -192,14 +184,6 @@ function updateStakeholder(db, projectId, id, data) {
       ...Object.fromEntries(keys.map((k) => [k, k in data ? data[k] : before[k]])),
       id,
     });
-    logChanges(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: id,
-      before,
-      after: data,
-      labels: LABELS,
-    });
     return true;
   })();
 }
@@ -211,15 +195,6 @@ function setArchived(db, projectId, id, archived) {
        WHERE id = ? AND project_id = ?`,
     )
     .run(id, projectId);
-  if (info.changes) {
-    logEvent(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
-  }
   return info.changes > 0;
 }
 
@@ -239,13 +214,6 @@ function addContact(db, projectId, id, d) {
          updated_at = datetime('now')
        WHERE id = @id AND project_id = @pid`,
     ).run({ date: d.contact_date, next: d.next_contact, id, pid: projectId });
-    logEvent(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: id,
-      field: 'Kontakt',
-      newValue: d.contact_date + (d.note ? `: ${d.note}` : ''),
-    });
   })();
 }
 
@@ -288,13 +256,6 @@ function addExpectation(db, projectId, stakeholderId, d) {
       `INSERT INTO expectations (project_id, stakeholder_id, description, response, status)
        VALUES (?, ?, ?, ?, ?)`,
     ).run(projectId, stakeholderId, d.description, d.response, d.status);
-    logEvent(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: stakeholderId,
-      field: 'Erwartung',
-      newValue: d.description,
-    });
   })();
 }
 
@@ -309,14 +270,6 @@ function setExpectationStatus(db, projectId, expectationId, status) {
       status,
       expectationId,
     );
-    logEvent(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: row.stakeholder_id,
-      field: 'Erwartung: Status',
-      oldValue: `${row.description} (${row.status})`,
-      newValue: status,
-    });
   })();
   return true;
 }
@@ -340,13 +293,6 @@ function archiveExpectation(db, projectId, expectationId) {
   db.prepare("UPDATE expectations SET archived_at = datetime('now') WHERE id = ?").run(
     expectationId,
   );
-  logEvent(db, {
-    projectId,
-    type: 'stakeholder',
-    entityId: row.stakeholder_id,
-    field: 'Erwartung entfernt',
-    oldValue: row.description,
-  });
   return row;
 }
 

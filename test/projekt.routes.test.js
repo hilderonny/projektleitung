@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createClient, recommendedIn } = require('./helpers');
+const { auditValues } = require('./helpers');
 
 test('ohne Projekt wird zur Anlage weitergeleitet', async () => {
   const c = await createClient();
@@ -70,8 +71,7 @@ test('Projekt anlegen, bearbeiten, Kriterien, Version, archivieren', async () =>
   assert.match(show.text, /Budgetrahmen/);
 
   // Änderungsverlauf enthält Feld alt -> neu
-  const log = c.db.prepare("SELECT * FROM change_log WHERE field = 'Hauptziel'").get();
-  assert.equal(log.new_value, 'Neues System live');
+  assert.equal(auditValues(c.db, 'project', 1, 'main_goal').at(-1)[1], 'Neues System live');
 
   // Kriterium hinzufügen / entfernen
   assert.equal((await c.post('/projekt/kriterien', { criterion: '' })).status, 422);

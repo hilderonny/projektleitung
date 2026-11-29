@@ -3,7 +3,6 @@
 const { z, text, required, isoDate, optionalId, choice } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText, groupBy } = require('../lib/list');
 const { createRegister, personMap } = require('./register');
-const { logEvent } = require('./history');
 const { milestoneStatusFor } = require('./status');
 const links = require('./links');
 const ms = require('./milestones');
@@ -56,7 +55,6 @@ const register = createRegister({
   label: 'Abnahme',
   prefix: 'AB',
   fields: ['milestone_id', ...Object.keys(LABELS)],
-  labels: LABELS,
 });
 
 // Kriterien des Meilensteins: eine Zeile je Kriterium, Aufzählungszeichen entfernen
@@ -83,14 +81,6 @@ function syncMilestone(
   const target = milestoneStatusFor(result, m.status);
   if (!target) return null;
   ms.setStatus(db, projectId, m.id, target);
-  logEvent(db, {
-    projectId,
-    type: 'acceptance',
-    entityId: acceptanceId,
-    field: `Meilenstein ${m.code}: Status`,
-    oldValue: m.status,
-    newValue: target,
-  });
   return { code: m.code, from: m.status, to: target };
 }
 
@@ -176,15 +166,6 @@ function saveCriteria(db, projectId, acceptanceId, rows) {
         'UPDATE acceptance_items SET result = ?, evidence = ?, remark = ? WHERE id = ?',
       ).run(r.result, evidence, remark, item.id);
       changed++;
-      if (item.result !== r.result)
-        logEvent(db, {
-          projectId,
-          type: 'acceptance',
-          entityId: acceptanceId,
-          field: `Kriterium ${item.position}`,
-          oldValue: item.result,
-          newValue: r.result,
-        });
     }
   })();
   return changed;
@@ -195,13 +176,6 @@ function addCriterion(db, projectId, acceptanceId, data) {
     `INSERT INTO acceptance_items (project_id, acceptance_id, kind, position, text)
      VALUES (?, ?, 'criterion', ?, ?)`,
   ).run(projectId, acceptanceId, nextPosition(db, acceptanceId, 'criterion'), data.text);
-  logEvent(db, {
-    projectId,
-    type: 'acceptance',
-    entityId: acceptanceId,
-    field: 'Kriterium ergänzt',
-    newValue: data.text.slice(0, 120),
-  });
 }
 
 function checkPerson(db, projectId, personId) {
@@ -228,13 +202,6 @@ function addDefect(db, projectId, acceptanceId, data) {
       data.due_date,
       data.responsible_id,
     );
-    logEvent(db, {
-      projectId,
-      type: 'acceptance',
-      entityId: acceptanceId,
-      field: 'Mangel festgestellt',
-      newValue: data.text.slice(0, 120),
-    });
   })();
 }
 
@@ -243,14 +210,6 @@ function toggleDefect(db, projectId, acceptanceId, itemId) {
   if (!item || item.kind !== 'defect') return false;
   const done = item.done ? 0 : 1;
   db.prepare('UPDATE acceptance_items SET done = ? WHERE id = ?').run(done, item.id);
-  logEvent(db, {
-    projectId,
-    type: 'acceptance',
-    entityId: acceptanceId,
-    field: `Mangel ${item.position}`,
-    oldValue: item.done ? 'behoben' : 'offen',
-    newValue: done ? 'behoben' : 'offen',
-  });
   return true;
 }
 
@@ -260,13 +219,6 @@ function removeItem(db, projectId, acceptanceId, itemId) {
   if (!item) return false;
   db.transaction(() => {
     db.prepare('DELETE FROM acceptance_items WHERE id = ?').run(item.id);
-    logEvent(db, {
-      projectId,
-      type: 'acceptance',
-      entityId: acceptanceId,
-      field: item.kind === 'criterion' ? 'Kriterium entfernt' : 'Mangel entfernt',
-      oldValue: item.text.slice(0, 120),
-    });
   })();
   return true;
 }

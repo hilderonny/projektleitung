@@ -439,9 +439,9 @@ function describe(db, ownTable, e, cache) {
   const changes = JSON.parse(e.changes || '{}');
   if (e.op === 'event') {
     return {
-      title: Object.hasOwn(changes, 'Import') ? 'Importiert' : 'Ereignis',
+      title: changes.Ereignis || (Object.hasOwn(changes, 'Import') ? 'Importiert' : 'Ereignis'),
       fields: Object.entries(changes)
-        .filter(([, v]) => v !== '' && v !== null)
+        .filter(([k, v]) => k !== 'Ereignis' && v !== '' && v !== null)
         .map(([label, v]) => ({
           label,
           value: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v)

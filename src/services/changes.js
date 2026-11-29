@@ -11,7 +11,7 @@ const {
 } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
 const { addDays } = require('../lib/format');
-const { createRegister, personName, personMap } = require('./register');
+const { createRegister, personMap } = require('./register');
 const { pendingState, changeTolerance } = require('./status');
 
 const STATUSES = ['beantragt', 'bewertet', 'genehmigt', 'abgelehnt', 'zurückgestellt', 'umgesetzt'];
@@ -89,7 +89,6 @@ const register = createRegister({
   prefix: 'CR',
   fields: Object.keys(LABELS),
   labels: LABELS,
-  display: { decider_id: personName },
 });
 
 // Betroffene Arbeitspakete (Verknüpfung CR -> Arbeitspaket) und CRs mit Entscheidungslog-Eintrag

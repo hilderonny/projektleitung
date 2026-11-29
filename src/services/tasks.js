@@ -1,7 +1,7 @@
 const { z, text, required, isoDate, optionalId, choice } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
 const { addDays } = require('../lib/format');
-const { createRegister, personName, personMap } = require('./register');
+const { createRegister, personMap } = require('./register');
 const { isOverdue, DONE_STATES } = require('./status');
 
 const STATUSES = ['offen', 'in Arbeit', 'blockiert', 'in Abnahme', 'erledigt', 'abgebrochen'];
@@ -34,7 +34,6 @@ const register = createRegister({
   prefix: 'T',
   fields: Object.keys(LABELS),
   labels: LABELS,
-  display: { responsible_id: personName },
 });
 
 // Empfohlene Angaben (Hinweise statt Hürden): ein Verantwortlicher, ein Datum, ein Ergebnis.

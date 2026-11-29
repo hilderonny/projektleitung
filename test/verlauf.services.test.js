@@ -10,8 +10,8 @@ const references = require('../src/services/references');
 const sh = require('../src/services/stakeholders');
 const projects = require('../src/services/projects');
 const { parseForm } = require('../src/lib/validate');
-const { getHistory } = require('../src/services/history');
 const fmt = require('../src/lib/format');
+const { auditOf, auditRows, auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15'; // Montag
 
@@ -154,9 +154,9 @@ test('Besprechung: Teilnehmer, Versanddatum folgt dem Status, Verlauf', () => {
   assert.equal(meetings.setStatus(db, pid, id, 'quatsch', TODAY), false);
   // Teilnehmer ändern landet im Verlauf
   meetings.update(db, pid, id, meetingData({ attendee: [String(a)], status: 'versendet' }), TODAY);
-  const fields = getHistory(db, 'meeting', id).map((h) => h.field);
-  assert.ok(fields.includes('Teilnehmer'));
-  assert.ok(fields.includes('Status'));
+  const log = auditOf(db, 'meeting', id);
+  assert.ok(log.some((e) => e.tbl === 'meeting_attendees'));
+  assert.ok(log.some((e) => e.tbl === 'meetings' && e.changes.status));
   // fremde Stakeholder werden nicht übernommen
   const other = projects.createProject(db, { name: 'Anderes', client: '', manager: '' });
   const foreign = person(db, other, 'Fremd');
@@ -220,7 +220,9 @@ const rowsOf = (anna) => ({
 test('Protokoll erzeugt Aufgaben, Entscheidungen und RAID in einem Schritt, verknüpft und protokolliert', () => {
   const { db, pid } = setup();
   const { anna, meeting } = protocol(db, pid);
+  db.audit.action = 'protokoll'; // eine Aktion, wie bei einer Anfrage über die Oberfläche
   const res = meetings.createFromProtocol(db, pid, meeting, rowsOf(anna), TODAY);
+  db.audit.action = '';
   assert.equal(res.ok, true);
   assert.equal(res.created.tasks.length, 2);
   assert.equal(res.created.decisions.length, 2);
@@ -247,13 +249,14 @@ test('Protokoll erzeugt Aufgaben, Entscheidungen und RAID in einem Schritt, verk
   assert.equal(d1.source, 'BP-001 Lenkungskreis');
   assert.equal(d2.status, 'vorgeschlagen');
   // Verlauf auf Objekt und Protokoll
-  const histFields = getHistory(db, 'task', produced.tasks[0].id).map(
-    (h) => `${h.field}:${h.new_value}`,
+  assert.ok(
+    auditOf(db, 'task', produced.tasks[0].id).some(
+      (e) => e.tbl === 'links' && e.changes.to_type?.[1] === 'meeting',
+    ),
   );
-  assert.ok(histFields.includes('Verknüpfung:BP-001'));
-  const mh = getHistory(db, 'meeting', meeting.id).map((h) => h.field);
-  assert.equal(mh.filter((f) => f === 'Aufgabe angelegt').length, 2);
-  assert.ok(mh.includes('RAID-Eintrag angelegt'));
+  const created = auditRows(db, "action_id = 'protokoll' AND op = 'insert'");
+  assert.equal(created.filter((e) => e.tbl === 'tasks').length, 2);
+  assert.ok(created.some((e) => e.tbl === 'raid_items'));
   // IDs aus dem Zähler
   assert.deepEqual(
     produced.tasks.map((t) => t.code),
@@ -376,7 +379,11 @@ test('Tagebuch: Einträge sind nur ergänzbar, nie überschreibbar; Archivieren 
   assert.equal(d.additions.length, 1);
   assert.equal(d.additions[0].kind, 'Korrektur');
   assert.ok(d.additions[0].created_at);
-  assert.equal(getHistory(db, 'diary_entry', id)[0].field, 'Korrektur');
+  assert.ok(
+    auditValues(db, 'diary_entry', id, 'kind', 'diary_additions').some(
+      ([, n]) => n === 'Korrektur',
+    ),
+  );
   // Archivieren verlangt eine Begründung (Schema) und merkt sie sich
   assert.ok(parseForm(diary.archiveSchema, { reason: ' ' }).errors.reason);
   assert.equal(diary.archive(db, pid, id, 'Doppelt erfasst'), true);
@@ -480,14 +487,7 @@ test('Abnahme: Kriterien kommen vom Meilenstein, Anlage setzt "in Abnahme"', () 
   );
   assert.ok(d.criteria.every((c) => c.result === 'offen'));
   // Verlauf am Meilenstein und an der Abnahme
-  assert.ok(
-    getHistory(db, 'milestone', m).some(
-      (h) => h.field === 'Status' && h.new_value === 'in Abnahme',
-    ),
-  );
-  assert.ok(
-    getHistory(db, 'acceptance', res.id).some((h) => h.field === 'Meilenstein M-01: Status'),
-  );
+  assert.ok(auditValues(db, 'milestone', m, 'status').some(([, n]) => n === 'in Abnahme'));
   // Verknüpfung Abnahme -> Meilenstein
   assert.deepEqual(
     references.forEntity(db, pid, 'acceptance', res.id).linked.map((r) => r.code),
@@ -511,14 +511,11 @@ test('Abnahme: Ergebnis setzt den Meilensteinstatus (mit Verlauf), abgebrochen b
     assert.equal(milestoneStatus(db, m), expected, result);
   }
   assert.equal(acceptances.setStatus(db, pid, id, 'quatsch'), false);
-  const statusChanges = getHistory(db, 'milestone', m).filter((h) => h.field === 'Status');
-  assert.deepEqual(statusChanges.map((h) => h.new_value).reverse(), [
-    'in Abnahme',
-    'abgenommen',
-    'in Arbeit',
-    'abgenommen',
-    'in Abnahme',
-  ]);
+  const statusChanges = auditValues(db, 'milestone', m, 'status').filter(([o]) => o !== null);
+  assert.deepEqual(
+    statusChanges.map(([, n]) => n),
+    ['in Abnahme', 'abgenommen', 'in Arbeit', 'abgenommen', 'in Abnahme'],
+  );
   // abgebrochene Meilensteine fasst die Abnahme nicht an
   ms.setStatus(db, pid, m, 'abgebrochen');
   acceptances.setStatus(db, pid, id, 'abgenommen');
@@ -566,8 +563,8 @@ test('Abnahme: Meilenstein fest, nur eigene Projekte, Prüfung und Mängel', () 
     0,
   );
   assert.ok(
-    getHistory(db, 'acceptance', id).some(
-      (h) => h.field === 'Kriterium 1' && h.new_value === 'erfüllt',
+    auditValues(db, 'acceptance', id, 'result', 'acceptance_items').some(
+      ([, n]) => n === 'erfüllt',
     ),
   );
   // Mängel

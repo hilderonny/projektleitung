@@ -9,7 +9,7 @@ const references = require('../src/services/references');
 const sh = require('../src/services/stakeholders');
 const projects = require('../src/services/projects');
 const { parseForm } = require('../src/lib/validate');
-const { getHistory } = require('../src/services/history');
+const { auditOf, auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15';
 
@@ -184,9 +184,8 @@ test('Aufgaben: IDs, Verlauf, Sichten und Gruppierung', () => {
   // Statuswechsel landet im Verlauf, ungültiger wird abgelehnt
   assert.equal(tasks.setStatus(db, pid, a, 'erledigt'), true);
   assert.equal(tasks.setStatus(db, pid, a, 'quatsch'), false);
-  const h = getHistory(db, 'task', a);
   assert.ok(
-    h.some((r) => r.field === 'Status' && r.old_value === 'offen' && r.new_value === 'erledigt'),
+    auditValues(db, 'task', a, 'status').some(([o, n]) => o === 'offen' && n === 'erledigt'),
   );
 });
 const counts = (db, pid) => tasks.viewCounts(db, pid, TODAY);
@@ -287,9 +286,10 @@ test('RAID: closed_on folgt dem Status, Verlauf und "geprüft"', () => {
   assert.equal(raid.setStatus(db, pid, id, 'bestätigt', TODAY), false); // gehört zu Annahmen
   raid.markReviewed(db, pid, id, TODAY);
   assert.equal(raid.get(db, pid, id).last_reviewed, TODAY);
-  const fields = getHistory(db, 'raid_item', id).map((h) => h.field);
-  assert.ok(fields.includes('Status') && fields.includes('Zuletzt geprüft'));
-  assert.ok(!fields.includes('closed_on'));
+  const cols = auditOf(db, 'raid_item', id)
+    .filter((e) => e.op === 'update')
+    .flatMap((e) => Object.keys(e.changes));
+  assert.ok(cols.includes('status') && cols.includes('last_reviewed'));
   // Edit schließt ebenfalls und lässt den Typ unangetastet
   raid.update(db, pid, id, raidData({ type: 'issue', status: 'geschlossen' }), TODAY);
   assert.equal(raid.get(db, pid, id).type, 'risk');
@@ -332,8 +332,9 @@ test('RAID: Risiko → Issue (Verknüpfung, Herkunft, idempotent)', () => {
   assert.ok(!detail.hints.some((h) => /Issue/.test(h)));
   assert.equal(raid.getDetail(db, pid, res.issueId, TODAY).originCode, 'R-001');
   // Verlauf auf beiden Seiten, Verknüpfung vorhanden
-  assert.ok(getHistory(db, 'raid_item', risk).some((h) => h.field === 'In Issue umgewandelt'));
-  assert.ok(getHistory(db, 'raid_item', res.issueId).some((h) => h.field === 'Entstanden aus'));
+  // Herkunft steht im neuen Issue (origin_id), beide Änderungen in derselben Aktion
+  const issueInsert = auditOf(db, 'raid_item', res.issueId).find((e) => e.op === 'insert');
+  assert.equal(issueInsert.changes.origin_id[1], risk);
   assert.equal(references.forEntity(db, pid, 'raid_item', res.issueId).linked[0].code, 'R-001');
   // zweiter Aufruf legt kein zweites Issue an
   const again = raid.convertToIssue(db, pid, risk, TODAY);
@@ -442,20 +443,15 @@ test('Verknüpfungen: per ID, Duplikate, Selbstverweis, Umkehrung, Entfernen', (
     ['T-001'],
   );
 
-  assert.ok(
-    getHistory(db, 'task', t).some((h) => h.field === 'Verknüpfung' && h.new_value === 'R-001'),
-  );
+  const linkLog = () => auditOf(db, 'task', t).filter((e) => e.tbl === 'links');
+  assert.ok(linkLog().some((e) => e.op === 'insert' && e.changes.to_type[1] === 'raid_item'));
   assert.equal(references.unlink(db, pid, task.linked[0].linkId), true);
   assert.equal(references.unlink(db, pid, 99999), false);
   assert.deepEqual(
     references.forEntity(db, pid, 'task', t).linked.map((x) => x.code),
     ['E-001'],
   );
-  assert.ok(
-    getHistory(db, 'task', t).some(
-      (h) => h.field === 'Verknüpfung entfernt' && h.old_value === 'R-001',
-    ),
-  );
+  assert.ok(linkLog().some((e) => e.op === 'delete' && e.changes.to_type[0] === 'raid_item'));
 });
 
 test('Verknüpfungen: Textverweise auf IDs ("Erwähnt in") mit sauberer Wortgrenze', () => {

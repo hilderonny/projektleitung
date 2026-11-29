@@ -1,5 +1,4 @@
 const { buildTree, flatten } = require('./wptree');
-const { logEvent } = require('./history');
 const { stakeholderLabel } = require('./stakeholders');
 
 const VALUES = ['R', 'A', 'A/R', 'C', 'I'];
@@ -126,14 +125,6 @@ function setCell(db, projectId, wpId, columnId, value) {
          ON CONFLICT(wp_id, column_id) DO UPDATE SET value = excluded.value`,
       ).run(projectId, wpId, columnId, value);
     }
-    logEvent(db, {
-      projectId,
-      type: 'work_package',
-      entityId: wpId,
-      field: `RACI: ${col.display}`,
-      oldValue: old?.value || '',
-      newValue: value,
-    });
   })();
   return { ok: true, changed: true };
 }

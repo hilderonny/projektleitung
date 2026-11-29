@@ -8,7 +8,6 @@ const {
   ampelOverride,
 } = require('../lib/validate');
 const { nextId } = require('./ids');
-const { logChanges, logEvent } = require('./history');
 const { milestoneAmpel, milestoneDeviation, isOverdue } = require('./status');
 const { stakeholderLabel } = require('./stakeholders');
 const links = require('./links');
@@ -146,13 +145,6 @@ function createMilestone(db, projectId, data) {
       )
       .run({ ...data, project_id: projectId, code });
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'milestone',
-      entityId: id,
-      field: 'Meilenstein',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -207,27 +199,6 @@ function updateMilestone(db, projectId, id, data, today) {
         data.shift_approved_by,
       );
     }
-    const person = (pid) => {
-      if (!pid) return '';
-      const s = db.prepare('SELECT * FROM stakeholders WHERE id = ?').get(pid);
-      return s ? `${s.code} ${stakeholderLabel(s)}` : '';
-    };
-    logChanges(db, {
-      projectId,
-      type: 'milestone',
-      entityId: id,
-      before: {
-        ...before,
-        responsible_id: person(before.responsible_id),
-        acceptance_by_id: person(before.acceptance_by_id),
-      },
-      after: {
-        ...data,
-        responsible_id: person(data.responsible_id),
-        acceptance_by_id: person(data.acceptance_by_id),
-      },
-      labels: LABELS,
-    });
     return { ok: true, shifts: shifts.length };
   })();
 }
@@ -241,14 +212,6 @@ function setStatus(db, projectId, id, status) {
       status,
       id,
     );
-    logChanges(db, {
-      projectId,
-      type: 'milestone',
-      entityId: id,
-      before,
-      after: { status },
-      labels: LABELS,
-    });
   })();
   return true;
 }
@@ -260,15 +223,6 @@ function setArchived(db, projectId, id, archived) {
        WHERE id = ? AND project_id = ?`,
     )
     .run(id, projectId);
-  if (info.changes) {
-    logEvent(db, {
-      projectId,
-      type: 'milestone',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
-  }
   return info.changes > 0;
 }
 
@@ -301,29 +255,12 @@ function linkWorkPackage(db, projectId, milestoneId, wpId) {
     .prepare('SELECT * FROM work_packages WHERE id = ? AND project_id = ? AND archived_at IS NULL')
     .get(wpId, projectId);
   if (!wp || !getMilestone(db, projectId, milestoneId)) return false;
-  if (links.addLink(db, projectId, 'milestone', milestoneId, 'work_package', wpId)) {
-    logEvent(db, {
-      projectId,
-      type: 'milestone',
-      entityId: milestoneId,
-      field: 'Voraussetzung',
-      newValue: wp.code,
-    });
-  }
+  links.addLink(db, projectId, 'milestone', milestoneId, 'work_package', wpId);
   return true;
 }
 
 function unlinkWorkPackage(db, projectId, milestoneId, wpId) {
-  const wp = db.prepare('SELECT code FROM work_packages WHERE id = ?').get(wpId);
-  if (links.removeLink(db, projectId, 'milestone', milestoneId, 'work_package', wpId)) {
-    logEvent(db, {
-      projectId,
-      type: 'milestone',
-      entityId: milestoneId,
-      field: 'Voraussetzung entfernt',
-      oldValue: wp?.code || '',
-    });
-  }
+  links.removeLink(db, projectId, 'milestone', milestoneId, 'work_package', wpId);
 }
 
 module.exports = {

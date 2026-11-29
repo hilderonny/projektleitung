@@ -8,6 +8,7 @@ const changes = require('../src/services/changes');
 const suppliersSvc = require('../src/services/suppliers');
 const deliveriesSvc = require('../src/services/deliveries');
 const interfacesSvc = require('../src/services/interfaces');
+const { auditRows } = require('./helpers');
 
 async function setup() {
   const c = await createClient();
@@ -262,11 +263,7 @@ test('Aufgaben: anlegen, validieren, bearbeiten, Status inline, archivieren', as
     302,
   );
   assert.equal(one(c, 'SELECT title, status FROM tasks').status, 'in Arbeit');
-  assert.ok(
-    all(c, "SELECT * FROM change_log WHERE entity_type = 'task'").some(
-      (h) => h.field === 'Aufgabe' && h.new_value === 'Freigabe v2',
-    ),
-  );
+  assert.ok(auditRows(c.db, "tbl = 'tasks'").some((e) => e.changes.title?.[1] === 'Freigabe v2'));
 
   // Inline-Statuswechsel rendert die Liste neu und behält den Filter aus der URL
   const inline = await htmx(c, `/aufgaben/${t.id}/status`, 'task-table', '/aufgaben?sicht=heute', {

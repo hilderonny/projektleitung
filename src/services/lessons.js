@@ -56,10 +56,6 @@ const register = createRegister({
   prefix: 'LL',
   fields: Object.keys(LABELS),
   labels: LABELS,
-  display: {
-    milestone_id: (db, id) =>
-      id ? db.prepare('SELECT code FROM milestones WHERE id = ?').get(id)?.code || '' : '',
-  },
 });
 
 function checkMilestone(db, projectId, milestoneId) {

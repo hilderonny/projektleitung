@@ -3,7 +3,6 @@ const { z, text, required, isoDate, requiredDate, optionalId, choice } = require
 const { sortRows, byDate, byText, matchesText, groupBy } = require('../lib/list');
 const { createRegister, personMap } = require('./register');
 const { protocolState, OBJECTION_WORKDAYS } = require('./status');
-const { logEvent } = require('./history');
 const references = require('./references');
 const tasks = require('./tasks');
 const decisions = require('./decisions');
@@ -77,11 +76,6 @@ const register = createRegister({
   label: 'Besprechung',
   prefix: 'BP',
   fields: Object.keys(LABELS),
-  labels: LABELS,
-  display: {
-    event_id: (db, id) =>
-      id ? db.prepare('SELECT code FROM comm_events WHERE id = ?').get(id)?.code || '' : '',
-  },
 });
 
 // --- Teilnehmer aus den Stakeholdern ---
@@ -110,12 +104,6 @@ function setAttendees(db, projectId, meetingId, present, excused) {
   const rows = new Map();
   for (const id of present) if (valid.has(id)) rows.set(id, 0);
   for (const id of excused) if (valid.has(id)) rows.set(id, 1); // entschuldigt hat Vorrang
-  const before = getAttendees(db, meetingId);
-  const fmt = (list) =>
-    list
-      .map((a) => `${a.label || a.code}${a.excused ? ' (entschuldigt)' : ''}`)
-      .sort()
-      .join(', ');
   db.transaction(() => {
     db.prepare('DELETE FROM meeting_attendees WHERE meeting_id = ?').run(meetingId);
     const ins = db.prepare(
@@ -123,16 +111,6 @@ function setAttendees(db, projectId, meetingId, present, excused) {
     );
     for (const [sid, ex] of rows) ins.run(meetingId, sid, ex);
   })();
-  const after = getAttendees(db, meetingId);
-  if (fmt(before) !== fmt(after))
-    logEvent(db, {
-      projectId,
-      type: 'meeting',
-      entityId: meetingId,
-      field: 'Teilnehmer',
-      oldValue: fmt(before),
-      newValue: fmt(after),
-    });
 }
 
 // "Versendet am" folgt dem Status: beim Versand heute, wenn leer
@@ -505,29 +483,21 @@ function parseProtocolRows(db, projectId, meeting, input) {
   return { rows, errors };
 }
 
-// Legt alle Zeilen in EINER Transaktion an und verknüpft sie mit dem Protokoll (Rückverweis + Verlauf).
+// Legt alle Zeilen in EINER Transaktion an und verknüpft sie mit dem Protokoll (Rückverweis).
 // Schlägt irgendetwas fehl, bleibt nichts zurück (alles oder nichts).
 function applyProtocolRows(db, projectId, meeting, rows, today) {
   return db.transaction(() => {
     const created = { tasks: [], decisions: [], raid: [] };
-    const attach = (type, id, bucket, label) => {
+    const attach = (type, id, bucket) => {
       const res = references.linkByCode(db, projectId, type, id, meeting.code);
       if (!res.ok) throw new Error(res.error);
       const code = references.describe(db, projectId, type, id).code;
-      logEvent(db, {
-        projectId,
-        type: 'meeting',
-        entityId: meeting.id,
-        field: `${label} angelegt`,
-        newValue: code,
-      });
       created[bucket].push({ id, code });
     };
-    for (const d of rows.tasks) attach('task', tasks.create(db, projectId, d), 'tasks', 'Aufgabe');
+    for (const d of rows.tasks) attach('task', tasks.create(db, projectId, d), 'tasks');
     for (const d of rows.decisions)
-      attach('decision', decisions.create(db, projectId, d, today), 'decisions', 'Entscheidung');
-    for (const d of rows.raid)
-      attach('raid_item', raid.create(db, projectId, d, today), 'raid', 'RAID-Eintrag');
+      attach('decision', decisions.create(db, projectId, d, today), 'decisions');
+    for (const d of rows.raid) attach('raid_item', raid.create(db, projectId, d, today), 'raid');
     return created;
   })();
 }

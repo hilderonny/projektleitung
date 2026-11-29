@@ -4,7 +4,6 @@ const { z, text, required, requiredDate, choice } = require('../lib/validate');
 const { groupBy, matchesText } = require('../lib/list');
 const { isoWeek } = require('../lib/format');
 const { createRegister } = require('./register');
-const { logEvent } = require('./history');
 const { missingWeekReviews } = require('./status');
 const references = require('./references');
 
@@ -66,7 +65,6 @@ const register = createRegister({
   label: 'Tagebucheintrag',
   prefix: 'TB',
   fields: [...FIELDS, 'archive_reason'],
-  labels: {},
 });
 
 // Es gibt absichtlich kein update: ein gespeicherter Eintrag bleibt, wie er war.
@@ -79,13 +77,6 @@ function addAddition(db, projectId, id, data) {
     db.prepare(
       'INSERT INTO diary_additions (project_id, entry_id, kind, body) VALUES (?, ?, ?, ?)',
     ).run(projectId, id, data.kind, data.body);
-    logEvent(db, {
-      projectId,
-      type: 'diary_entry',
-      entityId: id,
-      field: data.kind,
-      newValue: data.body.slice(0, 120),
-    });
   })();
   return true;
 }
@@ -98,13 +89,6 @@ function archive(db, projectId, id, reason) {
       `UPDATE diary_entries SET archived_at = datetime('now'), archive_reason = ?
        WHERE id = ? AND project_id = ?`,
     ).run(reason, id, projectId);
-    logEvent(db, {
-      projectId,
-      type: 'diary_entry',
-      entityId: id,
-      field: 'Archiv',
-      newValue: `archiviert: ${reason}`,
-    });
   })();
   return true;
 }

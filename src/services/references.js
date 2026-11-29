@@ -2,7 +2,6 @@
 //  - Verknüpft mit: ausgehende Verknüpfungen (Tabelle links), vom Benutzer per ID gesetzt.
 //  - Erwähnt in: eingehende Verknüpfungen plus Textverweise auf die ID in Freitextfeldern anderer Objekte.
 const { addLink, removeLink: dropLink } = require('./links');
-const { logEvent } = require('./history');
 const { formatDate } = require('../lib/format');
 
 // Registry: type -> Tabelle, Anzeigename, URL, Freitextspalten für Textverweise.
@@ -374,7 +373,6 @@ function linkByCode(db, projectId, type, id, rawCode) {
   if (exists) return { ok: false, error: `${target.code} ist bereits verknüpft.` };
   db.transaction(() => {
     addLink(db, projectId, type, id, target.type, target.id);
-    logEvent(db, { projectId, type, entityId: id, field: 'Verknüpfung', newValue: target.code });
   })();
   return { ok: true, target };
 }
@@ -384,15 +382,7 @@ function unlink(db, projectId, linkId) {
     .prepare('SELECT * FROM links WHERE id = ? AND project_id = ?')
     .get(linkId, projectId);
   if (!row) return false;
-  const target = describe(db, projectId, row.to_type, row.to_id);
   dropLink(db, projectId, row.from_type, row.from_id, row.to_type, row.to_id);
-  logEvent(db, {
-    projectId,
-    type: row.from_type,
-    entityId: row.from_id,
-    field: 'Verknüpfung entfernt',
-    oldValue: target?.code || '',
-  });
   return true;
 }
 

@@ -10,7 +10,6 @@ const {
   ampelOverride,
 } = require('../lib/validate');
 const { nextWorkPackageId } = require('./ids');
-const { logChanges, logEvent } = require('./history');
 const { workPackageAmpel, isOverdue } = require('./status');
 const { buildTree, flatten, descendantIds, rollup, wouldCreateCycle } = require('./wptree');
 const { assignmentsByWp } = require('./raci');
@@ -201,13 +200,6 @@ function createWorkPackage(db, projectId, data) {
         position: nextPosition(db, projectId, data.parent_id ?? null),
       });
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'work_package',
-      entityId: id,
-      field: 'Arbeitspaket',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -227,16 +219,6 @@ function updateWorkPackage(db, projectId, id, data) {
       id,
       ...(parentChanged ? { position: nextPosition(db, projectId, data.parent_id ?? null) } : {}),
     });
-    // Im Verlauf stehen Codes statt interner IDs
-    const code = (pid) => (pid ? getWorkPackage(db, projectId, pid)?.code : '');
-    logChanges(db, {
-      projectId,
-      type: 'work_package',
-      entityId: id,
-      before: { ...before, parent_id: code(before.parent_id) },
-      after: { ...data, parent_id: code(data.parent_id) },
-      labels: LABELS,
-    });
     return true;
   })();
 }
@@ -251,14 +233,6 @@ function setStatus(db, projectId, id, status) {
     db.prepare(
       "UPDATE work_packages SET status = ?, progress = ?, updated_at = datetime('now') WHERE id = ?",
     ).run(status, progress, id);
-    logChanges(db, {
-      projectId,
-      type: 'work_package',
-      entityId: id,
-      before,
-      after: { status, progress },
-      labels: LABELS,
-    });
   })();
   return true;
 }
@@ -270,15 +244,6 @@ function setArchived(db, projectId, id, archived) {
        WHERE id = ? AND project_id = ?`,
     )
     .run(id, projectId);
-  if (info.changes) {
-    logEvent(db, {
-      projectId,
-      type: 'work_package',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
-  }
   return info.changes > 0;
 }
 
@@ -304,13 +269,6 @@ function addChecklistItem(db, projectId, wpId, { kind, text: t }) {
   db.prepare(
     'INSERT INTO wp_checklist (project_id, wp_id, kind, text, position) VALUES (?, ?, ?, ?, ?)',
   ).run(projectId, wpId, kind, t, pos);
-  logEvent(db, {
-    projectId,
-    type: 'work_package',
-    entityId: wpId,
-    field: kind === 'deliverable' ? 'Lieferobjekt' : 'Abnahmekriterium',
-    newValue: t,
-  });
 }
 
 function getChecklistItem(db, projectId, itemId) {
@@ -330,13 +288,6 @@ function archiveChecklistItem(db, projectId, itemId) {
   const item = getChecklistItem(db, projectId, itemId);
   if (!item) return null;
   db.prepare("UPDATE wp_checklist SET archived_at = datetime('now') WHERE id = ?").run(itemId);
-  logEvent(db, {
-    projectId,
-    type: 'work_package',
-    entityId: item.wp_id,
-    field: item.kind === 'deliverable' ? 'Lieferobjekt entfernt' : 'Abnahmekriterium entfernt',
-    oldValue: item.text,
-  });
   return item.wp_id;
 }
 
@@ -375,13 +326,6 @@ function addDependency(db, projectId, wpId, dependsOnId) {
     db.prepare(
       'INSERT INTO wp_dependencies (project_id, wp_id, depends_on_id) VALUES (?, ?, ?)',
     ).run(projectId, wpId, dependsOnId);
-    logEvent(db, {
-      projectId,
-      type: 'work_package',
-      entityId: wpId,
-      field: 'Abhängig von',
-      newValue: b.code,
-    });
   })();
   return { ok: true };
 }
@@ -396,13 +340,6 @@ function removeDependency(db, projectId, depId) {
   if (!row) return null;
   db.transaction(() => {
     db.prepare('DELETE FROM wp_dependencies WHERE id = ?').run(depId);
-    logEvent(db, {
-      projectId,
-      type: 'work_package',
-      entityId: row.wp_id,
-      field: 'Abhängigkeit entfernt',
-      oldValue: row.dep_code,
-    });
   })();
   return row.wp_id;
 }

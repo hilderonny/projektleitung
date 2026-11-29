@@ -4,6 +4,7 @@ const { openDb } = require('../src/db');
 const { migrate } = require('../src/db/migrate');
 const { createManager } = require('../src/db/manager');
 const { createApp } = require('../src/app');
+const { tableOf } = require('../src/services/auditview');
 
 const silent = { info() {}, warn() {}, error() {} };
 
@@ -70,4 +71,37 @@ const recommendedIn = (html) =>
     (m) => m[1],
   );
 
-module.exports = { createTestDb, createTestManager, appForDb, createClient, recommendedIn };
+// Prüfprotokoll (audit_log) eines Objekts, älteste zuerst: [{ tbl, op, action, changes }]
+function auditOf(db, type, id) {
+  return db
+    .prepare('SELECT * FROM audit_log WHERE entity_type = ? AND entity_id = ? ORDER BY id')
+    .all(type, id)
+    .map((e) => ({ tbl: e.tbl, op: e.op, action: e.action_id, changes: JSON.parse(e.changes) }));
+}
+
+// Einträge des Prüfprotokolls mit freier Bedingung (nur feste SQL-Texte aus Tests)
+function auditRows(db, where, ...args) {
+  return db
+    .prepare(`SELECT * FROM audit_log WHERE ${where} ORDER BY id`)
+    .all(...args)
+    .map((e) => ({ tbl: e.tbl, op: e.op, action: e.action_id, changes: JSON.parse(e.changes) }));
+}
+
+// Werteverlauf einer Spalte eines Objekts als [[alt, neu], …], älteste zuerst. tbl: Tabelle
+// (Standard: die Tabelle des Objekts selbst; für Teile wie Checklisten angeben)
+function auditValues(db, type, id, column, tbl = tableOf(type)) {
+  return auditOf(db, type, id)
+    .filter((e) => e.tbl === tbl && e.changes[column])
+    .map((e) => e.changes[column]);
+}
+
+module.exports = {
+  createTestDb,
+  createTestManager,
+  appForDb,
+  createClient,
+  recommendedIn,
+  auditOf,
+  auditRows,
+  auditValues,
+};

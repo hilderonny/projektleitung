@@ -10,7 +10,7 @@ const references = require('../src/services/references');
 const projects = require('../src/services/projects');
 const wps = require('../src/services/workpackages');
 const { parseForm } = require('../src/lib/validate');
-const { getHistory } = require('../src/services/history');
+const { auditOf, auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15';
 const day = (n) => {
@@ -223,9 +223,8 @@ test('Änderungen: Validierung, Verlauf, Hinweise, Filter', () => {
   );
   assert.ok(!row().hints.some((h) => /betroffenen Arbeitspakete/.test(h)));
 
-  const hist = getHistory(db, 'change_request', id);
-  assert.ok(hist.some((h) => h.field === 'Status' && h.new_value === 'genehmigt'));
-  assert.ok(hist.some((h) => h.field === 'Entscheidung am'));
+  assert.ok(auditValues(db, 'change_request', id, 'status').some(([, now]) => now === 'genehmigt'));
+  assert.ok(auditValues(db, 'change_request', id, 'decided_on').length);
 
   assert.equal(changes.setStatus(db, pid, id, 'quatsch', TODAY), false);
   assert.equal(changes.listItems(db, pid, TODAY, project, { open: true }).length, 0);
@@ -250,7 +249,11 @@ test('Lieferanten: Checkliste, Lieferungsnummern je Lieferant, Statistik mit sch
   suppliers.toggleChecklistItem(db, pid, chk.items[0].id);
   assert.equal(suppliers.listChecklist(db, s1).done, 0);
   assert.equal(suppliers.toggleChecklistItem(db, pid, 99999), null);
-  assert.ok(getHistory(db, 'supplier', s1).some((h) => h.field === 'Checkliste'));
+  assert.ok(
+    auditOf(db, 'supplier', s1).some(
+      (e) => e.tbl === 'supplier_checklist' && e.op === 'update' && e.changes.done,
+    ),
+  );
 
   const d1 = delivery(db, pid, s1, { due_date: day(40) });
   const d2 = delivery(db, pid, s1, { due_date: day(-2) }); // überfällig -> rot
@@ -458,13 +461,12 @@ test('Schnittstellen: eingefrorene Spezifikation nur mit genehmigtem CR änderba
     true,
   );
   assert.equal(frozen().spec_version, '1.1');
-  const hist = getHistory(db, 'interface', id);
   assert.ok(
-    hist.some(
-      (h) => h.field === 'Änderung an eingefrorener Spezifikation' && h.new_value === 'CR-001',
+    auditOf(db, 'interface', id).some(
+      (e) => e.op === 'event' && e.changes['Begründet durch'] === 'CR-001',
     ),
   );
-  assert.ok(hist.some((h) => h.field === 'Spezifikation (Version)' && h.new_value === '1.1'));
+  assert.ok(auditValues(db, 'interface', id, 'spec_version').some(([, n]) => n === '1.1'));
   assert.deepEqual(
     references.forEntity(db, pid, 'interface', id).linked.map((l) => l.code),
     ['CR-001'],

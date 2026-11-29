@@ -1,5 +1,4 @@
 const { z, text, required, isoDate, number } = require('../lib/validate');
-const { logChanges, logEvent } = require('./history');
 const { todayIso } = require('../lib/format');
 
 const LABELS = {
@@ -143,13 +142,6 @@ function createProject(db, data) {
       `INSERT INTO project_versions (project_id, version, version_date, description)
        VALUES (?, '1.0', ?, 'Erstfassung')`,
     ).run(id, todayIso());
-    logEvent(db, {
-      projectId: id,
-      type: 'project',
-      entityId: id,
-      field: 'Projekt',
-      newValue: 'angelegt',
-    });
     return id;
   })();
 }
@@ -164,14 +156,6 @@ function updateProject(db, id, data) {
       ...Object.fromEntries(keys.map((k) => [k, data[k] ?? null])),
       id,
     });
-    logChanges(db, {
-      projectId: id,
-      type: 'project',
-      entityId: id,
-      before,
-      after: data,
-      labels: LABELS,
-    });
     return true;
   })();
 }
@@ -182,15 +166,6 @@ function setArchived(db, id, archived) {
       `UPDATE projects SET archived_at = ${archived ? "datetime('now')" : 'NULL'} WHERE id = ?`,
     )
     .run(id);
-  if (info.changes) {
-    logEvent(db, {
-      projectId: id,
-      type: 'project',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
-  }
   return info.changes > 0;
 }
 
@@ -210,13 +185,6 @@ function addCriterion(db, projectId, d) {
     `INSERT INTO project_criteria (project_id, position, criterion, metric, target, method)
      VALUES (?,?,?,?,?,?)`,
   ).run(projectId, pos, d.criterion, d.metric, d.target, d.method);
-  logEvent(db, {
-    projectId,
-    type: 'project',
-    entityId: projectId,
-    field: 'Erfolgskriterium',
-    newValue: d.criterion,
-  });
 }
 function archiveCriterion(db, projectId, id) {
   const row = db
@@ -224,13 +192,6 @@ function archiveCriterion(db, projectId, id) {
     .get(id, projectId);
   if (!row) return false;
   db.prepare("UPDATE project_criteria SET archived_at = datetime('now') WHERE id = ?").run(id);
-  logEvent(db, {
-    projectId,
-    type: 'project',
-    entityId: projectId,
-    field: 'Erfolgskriterium entfernt',
-    oldValue: row.criterion,
-  });
   return true;
 }
 
@@ -248,13 +209,6 @@ function addConstraint(db, projectId, d) {
     d.area,
     d.requirement,
   );
-  logEvent(db, {
-    projectId,
-    type: 'project',
-    entityId: projectId,
-    field: 'Rahmenbedingung',
-    newValue: d.area,
-  });
 }
 function archiveConstraint(db, projectId, id) {
   const row = db
@@ -262,13 +216,6 @@ function archiveConstraint(db, projectId, id) {
     .get(id, projectId);
   if (!row) return false;
   db.prepare("UPDATE project_constraints SET archived_at = datetime('now') WHERE id = ?").run(id);
-  logEvent(db, {
-    projectId,
-    type: 'project',
-    entityId: projectId,
-    field: 'Rahmenbedingung entfernt',
-    oldValue: row.area,
-  });
   return true;
 }
 

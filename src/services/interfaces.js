@@ -9,9 +9,9 @@ const {
   ampelOverride,
 } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
-const { createRegister, personName, personMap } = require('./register');
+const { createRegister, personMap } = require('./register');
 const references = require('./references');
-const { logEvent } = require('./history');
+const { logAuditEvent } = require('../db/audit');
 const { isOverdue, interfaceAmpel } = require('./status');
 
 const SPEC_STATUSES = ['Entwurf', 'abgestimmt', 'eingefroren'];
@@ -87,8 +87,6 @@ const register = createRegister({
   label: 'Schnittstelle',
   prefix: 'IF',
   fields: Object.keys(LABELS),
-  labels: LABELS,
-  display: { responsible_id: personName },
 });
 
 // Eingefrorene Spezifikation: Version, Link oder Status ändern nur mit genehmigtem Änderungsantrag.
@@ -127,12 +125,15 @@ function update(db, projectId, id, data) {
     const ref = references.resolveCode(db, projectId, data.change_ref);
     if (ref) {
       references.linkByCode(db, projectId, 'interface', id, ref.code);
-      logEvent(db, {
-        projectId,
-        type: 'interface',
+      // Begründung der Änderung steht in keiner Spalte: als Ereignis ins Prüfprotokoll
+      logAuditEvent(db, {
+        tbl: 'interfaces',
+        entityType: 'interface',
         entityId: id,
-        field: 'Änderung an eingefrorener Spezifikation',
-        newValue: ref.code,
+        details: {
+          Ereignis: 'Änderung an eingefrorener Spezifikation',
+          'Begründet durch': ref.code,
+        },
       });
     }
   }
@@ -307,11 +308,6 @@ const questions = createRegister({
   label: 'Schnittstellenfrage',
   prefix: 'Q',
   fields: Object.keys(Q_LABELS),
-  labels: Q_LABELS,
-  display: {
-    interface_id: (db, id) =>
-      db.prepare('SELECT code FROM interfaces WHERE id = ?').get(id)?.code || '',
-  },
 });
 
 function checkInterface(db, projectId, interfaceId) {

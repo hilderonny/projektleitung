@@ -1,8 +1,7 @@
 // Kommunikationsplan: Regeltermine (RT-01 …), Berichtswesen (BR-01 …), Kommunikation je Stakeholder.
 const { z, text, required, isoDate, integer, optionalId, choice } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
-const { createRegister, personName, personMap } = require('./register');
-const { logChanges } = require('./history');
+const { createRegister, personMap } = require('./register');
 const { reportDue } = require('./status');
 const { stakeholderLabel } = require('./stakeholders');
 
@@ -52,7 +51,6 @@ const events = createRegister({
   label: 'Regeltermin',
   prefix: 'RT',
   fields: Object.keys(EVENT_LABELS),
-  labels: EVENT_LABELS,
 });
 
 // Empfohlene Angaben (Hinweise statt Hürden) für Regeltermine, Berichte und die Kommunikation je
@@ -163,8 +161,6 @@ const reports = createRegister({
   label: 'Bericht',
   prefix: 'BR',
   fields: Object.keys(REPORT_LABELS),
-  labels: REPORT_LABELS,
-  display: { sender_id: personName },
 });
 
 const intervalOf = (r) => r.interval_days ?? RHYTHM_DAYS[r.rhythm] ?? null;
@@ -240,13 +236,6 @@ function checkSender(db, projectId, personId) {
 }
 
 // --- Kommunikation je Stakeholder ---
-const SH_LABELS = {
-  info_need: 'Kommunikation: Info-Bedarf',
-  channel: 'Kommunikation: Kanal',
-  rhythm: 'Kommunikation: Rhythmus',
-  responsible_id: 'Kommunikation: Verantwortlich',
-};
-
 const stakeholderCommSchema = z.object({
   info_need: text(500),
   channel: text(200),
@@ -314,8 +303,6 @@ function saveStakeholderComm(db, projectId, stakeholderId, data) {
   if (!cur) return false;
   const err = checkSender(db, projectId, data.responsible_id);
   if (err) return false;
-  const blank = { info_need: '', channel: '', rhythm: '', responsible_id: null };
-  const before = cur.comm || blank;
   db.transaction(() => {
     if (cur.comm) {
       db.prepare(
@@ -329,18 +316,6 @@ function saveStakeholderComm(db, projectId, stakeholderId, data) {
          VALUES (@project_id, @stakeholder_id, @info_need, @channel, @rhythm, @responsible_id)`,
       ).run({ ...data, project_id: projectId, stakeholder_id: stakeholderId });
     }
-    const show = (row) => ({
-      ...row,
-      responsible_id: personName(db, row.responsible_id),
-    });
-    logChanges(db, {
-      projectId,
-      type: 'stakeholder',
-      entityId: stakeholderId,
-      before: show(before),
-      after: show(data),
-      labels: SH_LABELS,
-    });
   })();
   return true;
 }

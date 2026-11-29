@@ -18,6 +18,7 @@ const changes = require('../src/services/changes');
 const suppliers = require('../src/services/suppliers');
 const deliveries = require('../src/services/deliveries');
 const comm = require('../src/services/comm');
+const { auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15';
 const form = (schema, body) => {
@@ -345,10 +346,7 @@ test('Einarbeitung: Fundorte und Protokoll mit Verlauf, Passwort-Verdacht, Archi
     true,
   );
   assert.deepEqual(handover.getAccess(s.db, s.pid, b).location, 'Tresor');
-  const log = s.db
-    .prepare("SELECT * FROM change_log WHERE entity_type = 'access_note' AND entity_id = ?")
-    .all(b);
-  assert.ok(log.some((l) => l.field === 'Fundort' && l.new_value === 'Tresor'));
+  assert.ok(auditValues(s.db, 'access_note', b, 'location').some(([, now]) => now === 'Tresor'));
 
   handover.setAccessArchived(s.db, s.pid, a, true);
   assert.equal(handover.listAccess(s.db, s.pid).length, 1);

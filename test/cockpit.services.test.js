@@ -16,7 +16,7 @@ const changes = require('../src/services/changes');
 const suppliers = require('../src/services/suppliers');
 const deliveries = require('../src/services/deliveries');
 const meetings = require('../src/services/meetings');
-const { getHistory } = require('../src/services/history');
+const { auditRows, auditValues } = require('./helpers');
 
 const TODAY = '2026-06-15';
 
@@ -102,13 +102,11 @@ test('Überschreibung: Pflichtbegründung, Begründung im Modell, aufheben, Verl
   assert.equal(a.termine.manual, false);
   assert.equal(a.termine.value, 'rot');
 
-  // Änderungen stehen im Verlauf
-  const log = db
-    .prepare("SELECT * FROM change_log WHERE entity_type = 'status_override' ORDER BY id")
-    .all();
-  assert.ok(log.length >= 4);
-  assert.match(log[0].new_value, /Aufholplan steht/);
-  assert.ok(getHistory(db, 'status_override', log[0].entity_id).length >= 1);
+  // Setzen und Aufheben stehen im Prüfprotokoll
+  const log = auditRows(db, "tbl = 'status_overrides'");
+  assert.ok(log.filter((e) => e.op === 'insert').length >= 2);
+  assert.match(log[0].changes.reason[1], /Aufholplan steht/);
+  assert.ok(log.some((e) => e.op === 'update' && e.changes.ended_at));
   assert.equal(overrides.setOverride(db, pid, 'unbekannt', { ampel: 'gelb', reason: 'x' }), false);
 });
 
@@ -374,8 +372,9 @@ test('Heads-up: Zustände, Erledigen, Archivieren, Verlauf', () => {
   assert.equal(headsup.list(db, pid, TODAY, { view: 'alle' }).length, 1);
   assert.equal(headsup.list(db, pid, TODAY, { archived: true }).length, 1);
   headsup.update(db, pid, id, { text: 'Wartung verschoben', valid_until: '2026-06-25' });
-  const h = getHistory(db, 'heads_up', id);
-  assert.ok(h.some((x) => x.field === 'Notiz' && x.new_value === 'Wartung verschoben'));
-  assert.ok(h.some((x) => x.field === 'Status'));
+  assert.ok(
+    auditValues(db, 'heads_up', id, 'text').some(([, now]) => now === 'Wartung verschoben'),
+  );
+  assert.ok(auditValues(db, 'heads_up', id, 'done_at').length >= 2);
   assert.equal(headsup.setDone(db, pid + 1, id, true), false);
 });

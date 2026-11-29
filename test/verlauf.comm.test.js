@@ -8,8 +8,8 @@ const comm = require('../src/services/comm');
 const lessons = require('../src/services/lessons');
 const glossary = require('../src/services/glossary');
 const references = require('../src/services/references');
-const { getHistory } = require('../src/services/history');
 const { parseForm } = require('../src/lib/validate');
+const { auditValues } = require('./helpers');
 
 const TODAY = todayIso();
 const day = (n) => addDays(TODAY, n);
@@ -190,7 +190,9 @@ test('Lessons Learned: Erkenntnis und Retro anlegen, Validierung, Hinweise, Meil
   });
   assert.equal(upd.status, 302);
   assert.ok(
-    getHistory(c.db, 'lesson', 1).some((h) => h.field === 'Empfehlung für künftige Projekte'),
+    auditValues(c.db, 'lesson', 1, 'recommendation').some(
+      ([, now]) => now === 'Termine mit Konventionalstrafe',
+    ),
   );
   assert.equal((await c.post('/lessons/1/archivieren')).status, 302);
   assert.match((await c.get('/lessons?archiv=1')).text, /Spezifikation kam zu spät/);
@@ -246,7 +248,7 @@ test('Glossar: anlegen, durchsuchen (Begriff und Definition), Buchstaben, Duplik
   await c.post('/glossar/5/archivieren');
   assert.doesNotMatch((await c.get('/glossar')).text, /zweiter Eintrag/);
   assert.match((await c.get('/glossar?archiv=1')).text, /zweiter Eintrag/);
-  assert.ok(getHistory(c.db, 'glossary_term', 5).some((h) => h.field === 'Archiv'));
+  assert.ok(auditValues(c.db, 'glossary_term', 5, 'archived_at').some(([o, n]) => !o && n));
 });
 
 test('Glossar: Sortierung nach Begriff (deutsch, ohne Groß-/Kleinschreibung), Buchstaben, Verweise', async () => {
@@ -373,7 +375,7 @@ test('Berichtswesen: fälliger Bericht wird angezeigt, "Versendet" setzt das Dat
   assert.equal(st.status, 200);
   assert.doesNotMatch(st.text, /<html/);
   assert.equal(one(c, 'SELECT last_sent FROM comm_reports WHERE id = 1').last_sent, TODAY);
-  assert.ok(getHistory(c.db, 'comm_report', 1).some((h) => h.field === 'Zuletzt versendet'));
+  assert.ok(auditValues(c.db, 'comm_report', 1, 'last_sent').some(([, n]) => n === TODAY));
   assert.doesNotMatch((await c.get('/kommunikation/termine')).text, /Ein Bericht ist fällig/);
   // ohne htmx: zurück zur Seite
   const plain = await c.post('/kommunikation/berichte/1/versendet');
@@ -441,20 +443,9 @@ test('Kommunikation je Stakeholder: Lücken sichtbar, speichern, Verlauf am Stak
     responsible_id: '2',
   });
   assert.equal(all(c, 'SELECT * FROM comm_stakeholder').length, 1);
-  const hist = getHistory(c.db, 'stakeholder', 1).filter((h) =>
-    h.field.startsWith('Kommunikation'),
-  );
-  assert.ok(
-    hist.some(
-      (h) =>
-        h.field === 'Kommunikation: Kanal' &&
-        h.old_value === 'persönlich + Bericht' &&
-        h.new_value === 'Mail',
-    ),
-  );
-  assert.ok(
-    hist.some((h) => h.field === 'Kommunikation: Verantwortlich' && /S-02 Bernd/.test(h.new_value)),
-  );
+  const commValues = (col) => auditValues(c.db, 'stakeholder', 1, col, 'comm_stakeholder');
+  assert.ok(commValues('channel').some(([o, n]) => o === 'persönlich + Bericht' && n === 'Mail'));
+  assert.ok(commValues('responsible_id').some(([, n]) => n === 2));
   // nur Lücken: Anna ist vollständig, Bernd nicht
   const gaps = (await c.get('/kommunikation/stakeholder?luecken=1')).text;
   assert.match(gaps, /Bernd/);

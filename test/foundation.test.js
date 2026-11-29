@@ -7,7 +7,6 @@ const { openDb } = require('../src/db');
 const { migrate } = require('../src/db/migrate');
 const { createTestDb } = require('./helpers');
 const { nextId, format } = require('../src/services/ids');
-const { logChanges, getHistory } = require('../src/services/history');
 const fmt = require('../src/lib/format');
 const projects = require('../src/services/projects');
 
@@ -51,24 +50,6 @@ test('IDs: fortlaufend, formatiert, je Projekt getrennt und nie wiederverwendet'
   assert.equal(nextId(db, p1, 'M'), 'M-01');
   assert.equal(format('CR', 3), 'CR-003');
   assert.equal(format('IF', 4), 'IF-04');
-});
-
-test('Verlauf: nur geänderte Felder werden protokolliert', () => {
-  const { db } = createTestDb();
-  const id = projects.createProject(db, { name: 'A' });
-  const n = logChanges(db, {
-    projectId: id,
-    type: 'x',
-    entityId: 1,
-    before: { a: 'alt', b: 'gleich', c: null },
-    after: { a: 'neu', b: 'gleich', c: '' },
-    labels: { a: 'Feld A' },
-  });
-  assert.equal(n, 1);
-  const h = getHistory(db, 'x', 1);
-  assert.equal(h[0].field, 'Feld A');
-  assert.equal(h[0].old_value, 'alt');
-  assert.equal(h[0].new_value, 'neu');
 });
 
 test('Format: Datum und Zahlen', () => {

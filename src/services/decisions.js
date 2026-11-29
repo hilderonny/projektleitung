@@ -1,6 +1,6 @@
 const { z, text, required, isoDate, optionalId, choice } = require('../lib/validate');
 const { sortRows, byDate, byText, matchesText } = require('../lib/list');
-const { createRegister, personName, personMap } = require('./register');
+const { createRegister, personMap } = require('./register');
 const { decisionDue } = require('./status');
 
 const STATUSES = ['vorgeschlagen', 'beschlossen', 'verworfen', 'überholt'];
@@ -61,12 +61,6 @@ const register = createRegister({
   prefix: 'E',
   fields: Object.keys(LABELS),
   labels: LABELS,
-  display: {
-    responsible_id: personName,
-    decider_id: personName,
-    superseded_by_id: (db, id) =>
-      id ? db.prepare('SELECT code FROM decisions WHERE id = ?').get(id)?.code || '' : '',
-  },
 });
 
 // Empfohlene Angaben je Status (Hinweise statt Hürden). Dieselbe Liste markiert im Formular die

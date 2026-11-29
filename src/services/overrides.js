@@ -1,6 +1,5 @@
 // Manuelle Überschreibung von Dimensionsampeln (Pflichtbegründung, aufhebbar, mit Verlauf).
 const { z, required } = require('../lib/validate');
-const { logEvent } = require('./history');
 const { DIMENSIONS } = require('./status');
 
 const DIMENSION_KEYS = Object.keys(DIMENSIONS);
@@ -53,14 +52,6 @@ function setOverride(db, projectId, dimension, data, computedAmpel = null) {
          VALUES (?, ?, ?, ?, ?)`,
       )
       .run(projectId, dimension, data.ampel, data.reason, computedAmpel);
-    logEvent(db, {
-      projectId,
-      type: 'status_override',
-      entityId: Number(info.lastInsertRowid),
-      field: `Ampel ${DIMENSIONS[dimension].label}`,
-      oldValue: cur ? AMPEL_LABEL[cur.ampel] : 'berechnet',
-      newValue: `${AMPEL_LABEL[data.ampel]}: ${data.reason}`,
-    });
     return Number(info.lastInsertRowid);
   })();
 }
@@ -77,14 +68,6 @@ function liftOverride(db, projectId, dimension, note = '') {
     db.prepare(
       `UPDATE status_overrides SET ended_at = datetime('now'), end_note = ? WHERE id = ?`,
     ).run(note || 'aufgehoben', cur.id);
-    logEvent(db, {
-      projectId,
-      type: 'status_override',
-      entityId: cur.id,
-      field: `Ampel ${DIMENSIONS[dimension].label}`,
-      oldValue: `${AMPEL_LABEL[cur.ampel]}: ${cur.reason}`,
-      newValue: 'berechnet (Überschreibung aufgehoben)',
-    });
   })();
   return true;
 }

@@ -5,7 +5,6 @@ const { z, text, required, requiredDate, isoDate, optionalId } = require('../lib
 const { sortRows, byText, matchesText } = require('../lib/list');
 const { addDays } = require('../lib/format');
 const { nextId } = require('./ids');
-const { logEvent } = require('./history');
 const status = require('./status');
 const cockpit = require('./cockpit');
 const activity = require('./activity');
@@ -301,15 +300,6 @@ function create(db, project, data, today) {
         sent_on: sent ? today : null,
       });
     const id = Number(info.lastInsertRowid);
-    logEvent(db, {
-      projectId,
-      type: 'status_report',
-      entityId: id,
-      field: 'Statusbericht',
-      newValue: previous
-        ? `gespeichert als Version ${previous.version + 1} von ${previous.code}`
-        : 'gespeichert',
-    });
     if (report) {
       references.linkByCode(db, projectId, 'status_report', id, report.code);
       if (sent) comm.markSent(db, projectId, report.id, today);
@@ -325,14 +315,6 @@ function setArchived(db, projectId, id, archived) {
        WHERE id = ? AND project_id = ?`,
     )
     .run(id, projectId);
-  if (info.changes)
-    logEvent(db, {
-      projectId,
-      type: 'status_report',
-      entityId: id,
-      field: 'Archiv',
-      newValue: archived ? 'archiviert' : 'wiederhergestellt',
-    });
   return info.changes > 0;
 }
 

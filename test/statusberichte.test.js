@@ -19,7 +19,7 @@ const tasks = require('../src/services/tasks');
 const decisions = require('../src/services/decisions');
 const changes = require('../src/services/changes');
 const overrides = require('../src/services/overrides');
-const { getHistory } = require('../src/services/history');
+const { auditOf } = require('./helpers');
 
 const TODAY = '2026-06-15';
 const form = (schema, body) => {
@@ -177,9 +177,9 @@ test('Speichern: ID SB-001, Version, eingefroren, nie wiederverwendete IDs', () 
   const id3 = reports.create(s.db, s.project(), reportData(), TODAY);
   assert.equal(reports.get(s.db, s.pid, id3).code, 'SB-003'); // SB-002 wird nicht wiederverwendet
 
-  const log = getHistory(s.db, 'status_report', id1);
-  assert.ok(log.some((l) => l.new_value === 'gespeichert'));
-  assert.ok(log.some((l) => l.field === 'Archiv'));
+  const log = auditOf(s.db, 'status_report', id1);
+  assert.ok(log.some((e) => e.op === 'insert'));
+  assert.ok(log.some((e) => e.op === 'update' && e.changes.archived_at));
 });
 
 test('Korrektur = neue Version: Verweis auf das Original, Vergleichsstand bleibt erhalten', () => {

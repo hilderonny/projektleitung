@@ -11,7 +11,6 @@ const { openDb } = require('../db');
 const { migrate, appliedVersion } = require('../db/migrate');
 const { getMeta, setMeta } = require('../db/meta');
 const { createBackup, backupDirFor, backupName } = require('./backup');
-const { logEvent } = require('./history');
 const { logAuditEvent } = require('../db/audit');
 
 const EXT = '.plprojekt';
@@ -85,6 +84,13 @@ function lastChange(db) {
       const v = db.prepare(`SELECT MAX(${quote(col)}) AS v FROM ${quote(table)}`).get()?.v;
       if (v && (!max || String(v) > max)) max = String(v);
     }
+  }
+  // Prüfprotokoll (ab Migration 010): erfasst auch Teile ohne eigenen Zeitstempel (Teilnehmer,
+  // RACI …). Ereignisse wie der Import selbst zählen nicht als Änderung.
+  if (db.prepare("SELECT 1 AS x FROM sqlite_master WHERE name = 'audit_log'").get()) {
+    const at = db.prepare("SELECT MAX(at) AS v FROM audit_log WHERE op != 'event'").get()?.v;
+    const v = at ? at.slice(0, 19).replace('T', ' ') : null;
+    if (v && (!max || v > max)) max = v;
   }
   return max;
 }
@@ -342,13 +348,6 @@ function commit(manager, token, mode, { backupDir, now = new Date() } = {}) {
     db.transaction(() => {
       db.prepare(`DELETE FROM meta WHERE key IN ('demo', ${EXPORT_KEYS})`).run();
       db.prepare("UPDATE projects SET name = name || ' (Kopie)' WHERE id = 1").run();
-      logEvent(db, {
-        projectId: 1,
-        type: 'project',
-        entityId: 1,
-        field: 'Import',
-        newValue: 'als Kopie importiert',
-      });
     })();
     manager.refresh(uid);
   } else {

@@ -80,10 +80,6 @@ const deliveries = createRegister({
   prefix: 'L',
   fields: Object.keys(D_LABELS),
   labels: D_LABELS,
-  display: {
-    supplier_id: (db, id) =>
-      db.prepare('SELECT code FROM suppliers WHERE id = ?').get(id)?.code || '',
-  },
 });
 
 // Lieferungsnummern hängen am Lieferanten: L-01.1, L-01.2 … (Zähler je Lieferant, nie zurückgesetzt)
@@ -284,10 +280,6 @@ const defects = createRegister({
   prefix: 'MG',
   fields: Object.keys(M_LABELS),
   labels: M_LABELS,
-  display: {
-    delivery_id: (db, id) =>
-      db.prepare('SELECT code FROM deliveries WHERE id = ?').get(id)?.code || '',
-  },
 });
 
 function checkDelivery(db, projectId, deliveryId) {
