@@ -10,6 +10,8 @@ Lokale Webanwendung für einen Projektleiter (Client-Server-Implementierungsproj
 
 ## Voraussetzungen
 
+Für den Start aus dem Quellcode (`npm start`) und zum Bauen der Desktop-Pakete. Die fertigen Desktop-Pakete (Installer, ZIP, DMG, AppImage, deb) brauchen nichts davon, siehe [docs/desktop.md](docs/desktop.md).
+
 - **Node.js ≥ 22.13** (getestet mit Node 24). Die Datenbank ist das in Node eingebaute `node:sqlite`; es wird keine native Zusatzbibliothek gebaut.
 - Windows, macOS oder Linux. Unter Windows funktionieren Git Bash und PowerShell.
 - Ein aktueller Browser (Edge, Chrome, Firefox).

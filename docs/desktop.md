@@ -9,13 +9,21 @@ Gebaut wird **auf dem jeweiligen Betriebssystem selbst**: den Windows-Installer 
 | System | Datei in `dist/` | Installation |
 |---|---|---|
 | Windows (x64) | `Projektleitung-<Version>-win-x64.exe` | Installer (ohne Administratorrechte, Zielordner wählbar), Startmenü- und Desktop-Verknüpfung |
-| Windows (x64), portabel | `Projektleitung-<Version>-win-x64-portable.exe` | Keine Installation: eine Datei, die überall läuft (USB-Stick, Netzlaufwerk); Daten neben der Datei, siehe [Portable Version](#portable-version-windows) |
+| Windows (x64), portabel | `Projektleitung-<Version>-win-x64.zip` | Keine Installation: ZIP entpacken und `Projektleitung.exe` starten (auch vom USB-Stick); Daten im selben Ordner, siehe [Portable Version](#portable-version-windows) |
 | macOS | `Projektleitung-<Version>-mac-arm64.dmg` (Apple Silicon) bzw. `…-mac-x64.dmg` (Intel) | DMG öffnen, App in „Programme“ ziehen |
 | Linux (x64) | `Projektleitung-<Version>-linux-x86_64.AppImage` und `…-linux-amd64.deb` | AppImage ausführbar machen und starten, oder `.deb` installieren |
 
-Größe: etwa 120 MB je Installer (Chromium und Node sind enthalten).
+Größe: etwa 120 MB je Installer, das Windows-ZIP etwa 155 MB (Chromium und Node sind enthalten).
 
-## Voraussetzungen (alle Systeme)
+## Voraussetzungen
+
+### Zum Benutzen (Installer, ZIP, DMG, AppImage, deb)
+
+**Keine.** Die Pakete bringen alles mit, was sie brauchen, auch Node.js und die Browser-Engine. Auf dem Rechner, auf dem die Anwendung läuft, müssen weder Git noch Node.js noch ein bestimmter Browser installiert sein. Die Systemanforderungen sind die von Electron 45: Windows 10 oder neuer (64 Bit), macOS 12 oder neuer, ein aktuelles 64-Bit-Linux.
+
+### Zum Bauen (alle Systeme)
+
+Nur der Rechner, auf dem Sie die Pakete erzeugen, braucht:
 
 - **Git** und **Node.js ≥ 22.13** (empfohlen: aktuelle LTS, getestet mit Node 24) mit npm.
 - Internetzugang beim ersten Build: electron-builder lädt Electron und die Paketierwerkzeuge herunter und legt sie im Cache ab (Windows `%LOCALAPPDATA%\electron-builder\Cache`, macOS `~/Library/Caches/electron-builder`, Linux `~/.cache/electron-builder`).
@@ -40,14 +48,14 @@ npm run dist           # Paket für das aktuelle System nach dist/
 
 ## Windows
 
-Voraussetzungen: Node.js (Installer von nodejs.org oder `winget install OpenJS.NodeJS.LTS`), Git.
+Zum Bauen: Node.js (Installer von nodejs.org oder `winget install OpenJS.NodeJS.LTS`), Git.
 
 ```
 npm ci
 npm run dist:win
 ```
 
-Ergebnis: `dist\Projektleitung-<Version>-win-x64.exe` (Installer) und `dist\Projektleitung-<Version>-win-x64-portable.exe` (portabel). Zum Ausprobieren ohne Installation liegt das entpackte Programm in `dist\win-unpacked\Projektleitung.exe`.
+Ergebnis: `dist\Projektleitung-<Version>-win-x64.exe` (Installer) und `dist\Projektleitung-<Version>-win-x64.zip` (portabel). Zum Ausprobieren ohne Installation liegt das entpackte Programm in `dist\win-unpacked\Projektleitung.exe`.
 
 Installation: Installer starten. Da er unsigniert ist, meldet Windows SmartScreen „Der Computer wurde durch Windows geschützt“. Klicken Sie auf **Weitere Informationen → Trotzdem ausführen**. Der Installer fragt nach dem Zielordner und braucht keine Administratorrechte (Standard: `%LOCALAPPDATA%\Programs\Projektleitung`).
 
@@ -55,18 +63,26 @@ Hinweis für das VS-Code-Terminal: Dort ist `ELECTRON_RUN_AS_NODE=1` gesetzt. `n
 
 ### Portable Version (Windows)
 
-`Projektleitung-<Version>-win-x64-portable.exe` braucht keine Installation und keine Administratorrechte. Legen Sie die Datei in einen beliebigen Ordner, zum Beispiel auf einen USB-Stick, und starten Sie sie. Die Daten liegen dann im Ordner **`Projektleitung-Daten`** neben der Datei (`app.db`, `projects/`, `backups/`, `logs/`; Electrons Zwischenspeicher in `_electron/`). Den Ordner `%APPDATA%` fasst die portable Version nicht an. Datei und Ordner zusammen sind Ihre komplette Anwendung samt Daten.
+`Projektleitung-<Version>-win-x64.zip` braucht keine Installation und keine Administratorrechte:
 
-Abwägung:
+1. ZIP mit Rechtsklick → **Alle extrahieren** entpacken, zum Beispiel auf einen USB-Stick oder nach `D:\Programme`. Die Dateien liegen im ZIP ohne eigenen Oberordner; „Alle extrahieren“ legt einen an. Entpacken Sie nicht in einen Ordner, in dem schon andere Dateien liegen.
+2. Im entpackten Ordner `Projektleitung.exe` starten. Für bequemen Zugriff: Rechtsklick → **Verknüpfung erstellen** und die Verknüpfung auf den Desktop ziehen.
 
-- **Start dauert etwa 13 Sekunden** (installiert: unter 1 Sekunde), weil die Datei bei jedem Start rund 300 MB in den Temp-Ordner entpackt. Bis dahin ist kein Fenster zu sehen. Starten Sie deshalb nicht doppelt.
-- Gut geeignet für Rechner ohne Installationsrechte oder um die Anwendung samt Daten mitzunehmen. Für den täglichen Gebrauch auf dem eigenen Rechner ist der Installer angenehmer.
+Die Daten liegen dann im Ordner **`Projektleitung-Daten`** im selben Ordner wie `Projektleitung.exe` (`app.db`, `projects/`, `backups/`, `logs/`; Electrons Zwischenspeicher in `_electron/`). Den Ordner `%APPDATA%` fasst die portable Version nicht an. Der entpackte Ordner ist damit Ihre komplette Anwendung samt Daten.
+
+So erkennt das Programm, dass es portabel läuft: Neben `Projektleitung.exe` liegt kein `Uninstall Projektleitung.exe`. Das Deinstallationsprogramm legt nur der Installer an.
+
+Hinweise:
+
+- Der erste Start nach dem Entpacken kann einige Sekunden dauern, weil der Virenscanner die neuen Dateien prüft. Danach startet die Anwendung in unter einer Sekunde, so schnell wie die installierte Version.
+- Gut geeignet für Rechner ohne Installationsrechte oder um die Anwendung samt Daten mitzunehmen.
+- **Aktualisieren:** Neues ZIP in einen neuen Ordner entpacken und den Ordner `Projektleitung-Daten` aus dem alten Ordner hineinverschieben (Anwendung vorher schließen). Entpacken Sie nicht über den alten Ordner: Dateien, die es in der neuen Version nicht mehr gibt, blieben sonst liegen.
 - Auf einem USB-Stick: Ziehen Sie den Stick erst ab, wenn das Fenster geschlossen ist. Erst dann sind die Datenbanken sauber abgeschlossen. Ein Netzlaufwerk funktioniert, solange nur eine Person die Anwendung von dort startet (SQLite und Netzlaufwerke vertragen keinen gleichzeitigen Zugriff).
 - Installierte und portable Version haben getrennte Daten. Zum Übertragen: Export/Import.
 
 ## macOS
 
-Voraussetzungen:
+Zum Bauen:
 
 ```
 xcode-select --install          # Kommandozeilenwerkzeuge (bringt auch git mit)
@@ -108,7 +124,7 @@ Beim Schließen des letzten Fensters beendet sich die App vollständig (anders a
 
 ## Linux
 
-Voraussetzungen (Debian/Ubuntu):
+Zum Bauen (Debian/Ubuntu):
 
 ```
 sudo apt install git curl
@@ -151,7 +167,7 @@ Die Desktop-Version speichert ihre Daten **im Benutzerordner**, nicht im Program
 | System | Datenordner |
 |---|---|
 | Windows | `%APPDATA%\Projektleitung\data` |
-| Windows, portabel | `Projektleitung-Daten` neben der `.exe` |
+| Windows, portabel (ZIP) | `Projektleitung-Daten` im Ordner von `Projektleitung.exe` |
 | macOS | `~/Library/Application Support/Projektleitung/data` |
 | Linux | `~/.config/Projektleitung/data` |
 

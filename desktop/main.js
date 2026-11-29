@@ -1,17 +1,24 @@
 // Desktop-Hülle (Electron): startet den Express-Server im selben Prozess und zeigt ihn in einem Fenster.
 // Der Server lauscht nur auf 127.0.0.1 und einem freien Port; ein Zufallstoken (Cookie) sperrt
 // andere lokale Prozesse aus. Daten liegen im Benutzerordner (DATA_DIR überschreibt).
+const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { app, BrowserWindow, Menu, dialog, shell, session } = require('electron');
 
 if (app.isPackaged) process.env.NODE_ENV = 'production';
 
-// Portable Windows-Version (electron-builder setzt PORTABLE_EXECUTABLE_DIR): Daten im Ordner
-// Projektleitung-Daten neben der .exe, Electrons Cache darin unter _electron. Muss vor app.ready
-// und vor dem Single-Instance-Lock passieren.
-const PORTABLE_DIR = process.env.PORTABLE_EXECUTABLE_DIR;
-const PORTABLE_DATA = PORTABLE_DIR && path.join(PORTABLE_DIR, 'Projektleitung-Daten');
+// Portable Windows-Version (ZIP): gepackt unter Windows, aber ohne das Deinstallationsprogramm,
+// das der NSIS-Installer neben die .exe legt. Dann Daten im Ordner Projektleitung-Daten neben
+// der .exe, Electrons Cache darin unter _electron. Muss vor app.ready und vor dem
+// Single-Instance-Lock passieren.
+function portableDataDir() {
+  if (!app.isPackaged || process.platform !== 'win32') return null;
+  const exeDir = path.dirname(process.execPath);
+  if (fs.existsSync(path.join(exeDir, `Uninstall ${app.getName()}.exe`))) return null;
+  return path.join(exeDir, 'Projektleitung-Daten');
+}
+const PORTABLE_DATA = portableDataDir();
 if (PORTABLE_DATA) app.setPath('userData', path.join(PORTABLE_DATA, '_electron'));
 
 const { load } = require('../src/config');

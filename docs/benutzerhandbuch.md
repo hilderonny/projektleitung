@@ -273,7 +273,7 @@ Die Anwendung gibt es auch als eigenständiges Programm für Windows, macOS und 
 
 **Starten und beenden:** Starten Sie „Projektleitung“ über das Startmenü, das Dock oder das Anwendungsmenü. Schließen Sie das Fenster, ist die Anwendung beendet und alle Daten sind sauber gespeichert. Ein zweiter Start öffnet kein zweites Fenster, sondern holt das vorhandene nach vorn.
 
-**Wo liegen meine Daten?** Im Benutzerordner, nicht im Programmordner: unter Windows `%APPDATA%\Projektleitung\data` (portable Version: Ordner `Projektleitung-Daten` neben der Programmdatei), unter macOS `~/Library/Application Support/Projektleitung/data`, unter Linux `~/.config/Projektleitung/data`. **Hilfe → Über Projektleitung** zeigt die genauen Pfade, **Datei → Datenordner öffnen** öffnet den Ordner. Deinstallieren löscht die Daten nicht.
+**Wo liegen meine Daten?** Im Benutzerordner, nicht im Programmordner: unter Windows `%APPDATA%\Projektleitung\data` (portable Version aus dem ZIP: Ordner `Projektleitung-Daten` im selben Ordner wie `Projektleitung.exe`), unter macOS `~/Library/Application Support/Projektleitung/data`, unter Linux `~/.config/Projektleitung/data`. **Hilfe → Über Projektleitung** zeigt die genauen Pfade, **Datei → Datenordner öffnen** öffnet den Ordner. Deinstallieren löscht die Daten nicht.
 
 **Menü:**
 
