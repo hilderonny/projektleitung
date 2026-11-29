@@ -7,6 +7,13 @@ const { app, BrowserWindow, Menu, dialog, shell, session } = require('electron')
 
 if (app.isPackaged) process.env.NODE_ENV = 'production';
 
+// Portable Windows-Version (electron-builder setzt PORTABLE_EXECUTABLE_DIR): Daten im Ordner
+// Projektleitung-Daten neben der .exe, Electrons Cache darin unter _electron. Muss vor app.ready
+// und vor dem Single-Instance-Lock passieren.
+const PORTABLE_DIR = process.env.PORTABLE_EXECUTABLE_DIR;
+const PORTABLE_DATA = PORTABLE_DIR && path.join(PORTABLE_DIR, 'Projektleitung-Daten');
+if (PORTABLE_DATA) app.setPath('userData', path.join(PORTABLE_DATA, '_electron'));
+
 const { load } = require('../src/config');
 const { createLogger } = require('../src/logger');
 const { start } = require('../src/start');
@@ -19,7 +26,8 @@ let config = null;
 let closed = false;
 
 function configFor() {
-  const dataDir = process.env.DATA_DIR || path.join(app.getPath('userData'), 'data');
+  const dataDir =
+    process.env.DATA_DIR || PORTABLE_DATA || path.join(app.getPath('userData'), 'data');
   return {
     ...load({ ...process.env, DATA_DIR: dataDir }),
     port: 0,

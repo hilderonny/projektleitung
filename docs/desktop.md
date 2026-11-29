@@ -9,6 +9,7 @@ Gebaut wird **auf dem jeweiligen Betriebssystem selbst**: den Windows-Installer 
 | System | Datei in `dist/` | Installation |
 |---|---|---|
 | Windows (x64) | `Projektleitung-<Version>-win-x64.exe` | Installer (ohne Administratorrechte, Zielordner wählbar), Startmenü- und Desktop-Verknüpfung |
+| Windows (x64), portabel | `Projektleitung-<Version>-win-x64-portable.exe` | Keine Installation: eine Datei, die überall läuft (USB-Stick, Netzlaufwerk); Daten neben der Datei, siehe [Portable Version](#portable-version-windows) |
 | macOS | `Projektleitung-<Version>-mac-arm64.dmg` (Apple Silicon) bzw. `…-mac-x64.dmg` (Intel) | DMG öffnen, App in „Programme“ ziehen |
 | Linux (x64) | `Projektleitung-<Version>-linux-x86_64.AppImage` und `…-linux-amd64.deb` | AppImage ausführbar machen und starten, oder `.deb` installieren |
 
@@ -46,11 +47,22 @@ npm ci
 npm run dist:win
 ```
 
-Ergebnis: `dist\Projektleitung-<Version>-win-x64.exe`. Zum Ausprobieren ohne Installation liegt das entpackte Programm in `dist\win-unpacked\Projektleitung.exe`.
+Ergebnis: `dist\Projektleitung-<Version>-win-x64.exe` (Installer) und `dist\Projektleitung-<Version>-win-x64-portable.exe` (portabel). Zum Ausprobieren ohne Installation liegt das entpackte Programm in `dist\win-unpacked\Projektleitung.exe`.
 
 Installation: Installer starten. Da er unsigniert ist, meldet Windows SmartScreen „Der Computer wurde durch Windows geschützt“. Klicken Sie auf **Weitere Informationen → Trotzdem ausführen**. Der Installer fragt nach dem Zielordner und braucht keine Administratorrechte (Standard: `%LOCALAPPDATA%\Programs\Projektleitung`).
 
 Hinweis für das VS-Code-Terminal: Dort ist `ELECTRON_RUN_AS_NODE=1` gesetzt. `npm run desktop` entfernt die Variable selbst. Wenn Sie Electron oder `dist\win-unpacked\Projektleitung.exe` direkt aus diesem Terminal starten, lassen Sie die Variable weg (PowerShell: `Remove-Item Env:ELECTRON_RUN_AS_NODE`).
+
+### Portable Version (Windows)
+
+`Projektleitung-<Version>-win-x64-portable.exe` braucht keine Installation und keine Administratorrechte. Legen Sie die Datei in einen beliebigen Ordner, zum Beispiel auf einen USB-Stick, und starten Sie sie. Die Daten liegen dann im Ordner **`Projektleitung-Daten`** neben der Datei (`app.db`, `projects/`, `backups/`, `logs/`; Electrons Zwischenspeicher in `_electron/`). Den Ordner `%APPDATA%` fasst die portable Version nicht an. Datei und Ordner zusammen sind Ihre komplette Anwendung samt Daten.
+
+Abwägung:
+
+- **Start dauert etwa 13 Sekunden** (installiert: unter 1 Sekunde), weil die Datei bei jedem Start rund 300 MB in den Temp-Ordner entpackt. Bis dahin ist kein Fenster zu sehen. Starten Sie deshalb nicht doppelt.
+- Gut geeignet für Rechner ohne Installationsrechte oder um die Anwendung samt Daten mitzunehmen. Für den täglichen Gebrauch auf dem eigenen Rechner ist der Installer angenehmer.
+- Auf einem USB-Stick: Ziehen Sie den Stick erst ab, wenn das Fenster geschlossen ist. Erst dann sind die Datenbanken sauber abgeschlossen. Ein Netzlaufwerk funktioniert, solange nur eine Person die Anwendung von dort startet (SQLite und Netzlaufwerke vertragen keinen gleichzeitigen Zugriff).
+- Installierte und portable Version haben getrennte Daten. Zum Übertragen: Export/Import.
 
 ## macOS
 
@@ -139,6 +151,7 @@ Die Desktop-Version speichert ihre Daten **im Benutzerordner**, nicht im Program
 | System | Datenordner |
 |---|---|
 | Windows | `%APPDATA%\Projektleitung\data` |
+| Windows, portabel | `Projektleitung-Daten` neben der `.exe` |
 | macOS | `~/Library/Application Support/Projektleitung/data` |
 | Linux | `~/.config/Projektleitung/data` |
 
