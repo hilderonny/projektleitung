@@ -140,15 +140,5 @@
   </form>
 </div>
 
-<div class="card">
-  <h2>Änderungsverlauf (Felder)</h2>
-  {% if changes.length %}
-  <div class="table-wrap"><table class="table">
-    <thead><tr><th>Wann</th><th>Feld</th><th>Alt</th><th>Neu</th></tr></thead>
-    <tbody>
-    {% for c in changes %}<tr><td class="nowrap">{{ c.changed_at | datumzeit }}</td><td>{{ c.field }}</td><td class="muted">{{ c.old_value | truncate(60) }}</td><td>{{ c.new_value | truncate(60) }}</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
-  {% else %}<p class="muted">Noch keine Änderungen.</p>{% endif %}
-</div>
+{% include "partials/_history.njk" %}
 {% endblock %}

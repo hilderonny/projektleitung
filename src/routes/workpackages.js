@@ -1,6 +1,5 @@
 const express = require('express');
 const wps = require('../services/workpackages');
-const history = require('../services/history');
 const references = require('../services/references');
 const { parseForm } = require('../lib/validate');
 const { todayIso, formatNumber } = require('../lib/format');
@@ -171,7 +170,7 @@ function showModel(req, extra = {}) {
     ],
     refs: references.forEntity(db, req.project.id, 'work_package', req.wp.id),
     refEntity: { type: 'work_package', id: req.wp.id },
-    changes: history.getHistory(db, 'work_package', req.wp.id, 40),
+    historyRef: { type: 'work_package', id: req.wp.id },
     statusOptions: wps.STATUSES,
     ...extra,
   };

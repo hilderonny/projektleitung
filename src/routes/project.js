@@ -1,6 +1,5 @@
 const express = require('express');
 const projects = require('../services/projects');
-const history = require('../services/history');
 const { parseForm } = require('../lib/validate');
 const { todayIso, formatNumber } = require('../lib/format');
 
@@ -15,7 +14,7 @@ function viewModel(req) {
     criteria,
     constraints,
     versions: projects.listVersions(db, p.id),
-    changes: history.getHistory(db, 'project', p.id, 30),
+    historyRef: { type: 'project', id: p.id },
     hints: projects.hints(p, criteria, constraints),
     recommended: projects.recommendedFields,
   };

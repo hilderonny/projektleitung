@@ -144,7 +144,7 @@ test('Änderungsliste: erfassen, bewerten, entscheiden, Summen, Toleranz, Verkn�
     cost_eur: '1.000,00',
   });
   assert.equal(one(c, 'SELECT cost_eur FROM change_requests').cost_eur, 1000);
-  assert.match((await c.get(`/aenderungen/${cr.id}`)).text, /Zusatzkosten \(€\)/);
+  assert.match((await c.get(`/verlauf/change_request/${cr.id}`)).text, /Zusatzkosten \(€\)/);
   assert.match((await c.get('/aenderungen?status=genehmigt')).text, /v2/);
   assert.doesNotMatch((await c.get('/aenderungen?status=abgelehnt')).text, /v2/);
   await c.post(`/aenderungen/${cr.id}/archivieren`);

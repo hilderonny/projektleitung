@@ -1,6 +1,5 @@
 const express = require('express');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const { QUADRANTS } = require('../services/status');
 const { parseForm } = require('../lib/validate');
 const { todayIso, formatNumber } = require('../lib/format');
@@ -184,7 +183,7 @@ function showModel(req, extra = {}) {
     title: `${s.code} ${s.label}`,
     s,
     contacts: sh.listContacts(db, s.id),
-    changes: history.getHistory(db, 'stakeholder', s.id, 30),
+    historyRef: { type: 'stakeholder', id: s.id },
     today: todayIso(),
     ...expectationsView(req, { s: s.id }),
     ...formOptions,

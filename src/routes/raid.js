@@ -1,7 +1,6 @@
 const express = require('express');
 const raid = require('../services/raid');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso, formatDate } = require('../lib/format');
 const { oneOf, str, sortLink, currentQuery } = require('../lib/url');
@@ -101,7 +100,7 @@ function showModel(req, extra = {}) {
     convertedItem: related.find((r) => r.id !== item.origin_id) || null,
     refs: references.forEntity(db, req.project.id, 'raid_item', item.id),
     refEntity: { type: 'raid_item', id: item.id },
-    changes: history.getHistory(db, 'raid_item', item.id, 40),
+    historyRef: { type: 'raid_item', id: item.id },
     ...extra,
   };
 }

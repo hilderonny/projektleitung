@@ -1,7 +1,6 @@
 const express = require('express');
 const interfaces = require('../services/interfaces');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso } = require('../lib/format');
 const { oneOf, str, idParam, sortLink, currentQuery } = require('../lib/url');
@@ -77,7 +76,7 @@ function showModel(req, extra = {}) {
     }),
     refs: references.forEntity(db, req.project.id, 'interface', item.id),
     refEntity: { type: 'interface', id: item.id },
-    changes: history.getHistory(db, 'interface', item.id, 40),
+    historyRef: { type: 'interface', id: item.id },
     implStatuses: interfaces.IMPL_STATUSES,
     specStatuses: interfaces.SPEC_STATUSES,
     ...extra,
@@ -205,7 +204,7 @@ function qShowModel(req, extra = {}) {
     item,
     refs: references.forEntity(db, req.project.id, 'interface_question', item.id),
     refEntity: { type: 'interface_question', id: item.id },
-    changes: history.getHistory(db, 'interface_question', item.id, 40),
+    historyRef: { type: 'interface_question', id: item.id },
     statusOptions: interfaces.Q_STATUSES,
     ...extra,
   };

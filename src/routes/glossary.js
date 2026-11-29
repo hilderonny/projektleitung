@@ -1,6 +1,5 @@
 const express = require('express');
 const glossary = require('../services/glossary');
-const history = require('../services/history');
 const references = require('../services/references');
 const { oneOf, str } = require('../lib/url');
 const { mountRegister } = require('./crud');
@@ -38,7 +37,7 @@ function showModel(req, extra = {}) {
     item,
     refs: references.forEntity(db, req.project.id, 'glossary_term', item.id),
     refEntity: { type: 'glossary_term', id: item.id },
-    changes: history.getHistory(db, 'glossary_term', item.id, 40),
+    historyRef: { type: 'glossary_term', id: item.id },
     ...extra,
   };
 }

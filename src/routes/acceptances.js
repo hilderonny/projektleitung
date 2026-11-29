@@ -2,7 +2,6 @@ const express = require('express');
 const acc = require('../services/acceptances');
 const sh = require('../services/stakeholders');
 const ms = require('../services/milestones');
-const history = require('../services/history');
 const references = require('../services/references');
 const { parseForm } = require('../lib/validate');
 const { todayIso } = require('../lib/format');
@@ -76,7 +75,7 @@ function showModel(req, extra = {}) {
     resultOptions: acc.RESULTS,
     refs: references.forEntity(db, req.project.id, 'acceptance', a.id),
     refEntity: { type: 'acceptance', id: a.id },
-    changes: history.getHistory(db, 'acceptance', a.id, 40),
+    historyRef: { type: 'acceptance', id: a.id },
     ...extra,
   };
 }

@@ -3,7 +3,6 @@
 const express = require('express');
 const reports = require('../services/statusreports');
 const comm = require('../services/comm');
-const history = require('../services/history');
 const references = require('../services/references');
 const { parseForm } = require('../lib/validate');
 const { todayIso } = require('../lib/format');
@@ -125,7 +124,7 @@ router.get(`${BASE}/:id`, (req, res) => {
     r: req.item,
     refs: references.forEntity(db, req.project.id, 'status_report', req.item.id),
     refEntity: { type: 'status_report', id: req.item.id },
-    changes: history.getHistory(db, 'status_report', req.item.id, 40),
+    historyRef: { type: 'status_report', id: req.item.id },
     readonly: Boolean(req.item.archived_at),
   });
 });

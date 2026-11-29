@@ -162,6 +162,14 @@ Beschreiben Sie jede Schnittstelle (Anbieter, Verbraucher, Protokoll, Sicherheit
 
 Empfohlen sind immer Anbieter, Konsument, Zweck, Verantwortlicher und „testbar ab“. Ab „abgestimmt“ kommen der Fundort der Spezifikation und das Abstimmungsdatum dazu. Bei offenen Fragen sind Adressat und Frist empfohlen, bei beantworteten die Antwort. Das Formular markiert die Felder für den Stand, mit dem Sie es öffnen.
 
+## Änderungsverlauf auf jeder Seite
+
+Am Ende jeder Detailseite (Aufgabe, Risiko, Besprechung, Meilenstein, Projektauftrag …) steht der aufklappbare Abschnitt **Änderungsverlauf**. Ein Klick öffnet ihn; erst dann werden die Einträge geladen, die Seite bleibt also schnell.
+
+Jeder Block zeigt **wann** (Datum und Uhrzeit auf die Sekunde), **wer** (der Bearbeitername aus den [Einstellungen](#einstellungen-und-bearbeitername)) und **was**: angelegt, geändert, archiviert oder wiederhergestellt, jeweils mit dem bisherigen Wert (durchgestrichen) und dem neuen. Was zu einer Aktion gehört, steht zusammen, zum Beispiel alle Felder, die Sie mit einem Klick auf „Speichern“ geändert haben. Auch Teile eines Eintrags erscheinen hier, etwa „Teilnehmer … entfernt“ bei einer Besprechung oder „Checklistenpunkt … hinzugefügt“ bei einem Arbeitspaket. Hat eine Aktion andere Einträge mitgeändert, wird das genannt, zum Beispiel „Meilenstein M-02 … geändert“ bei einer Abnahme.
+
+Lange Texte sind eingeklappt; ein Klick zeigt sie vollständig. Einträge aus der Zeit vor Einführung dieser Funktion zeigen „Unbekannt“ als Bearbeiter. Ein Zurücksetzen auf einen früheren Stand gibt es nicht; der Verlauf dient der Nachvollziehbarkeit.
+
 ## Verlauf
 
 ### Besprechungen und Protokolle

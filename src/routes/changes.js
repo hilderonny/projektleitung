@@ -1,7 +1,6 @@
 const express = require('express');
 const changes = require('../services/changes');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso, formatNumber } = require('../lib/format');
 const { oneOf, str, sortLink } = require('../lib/url');
@@ -68,7 +67,7 @@ function showModel(req, extra = {}) {
     item,
     refs: references.forEntity(db, req.project.id, 'change_request', item.id),
     refEntity: { type: 'change_request', id: item.id },
-    changes: history.getHistory(db, 'change_request', item.id, 40),
+    historyRef: { type: 'change_request', id: item.id },
     statusOptions: changes.STATUSES,
     ...extra,
   };

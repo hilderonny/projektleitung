@@ -2,7 +2,6 @@
 const express = require('express');
 const comm = require('../services/comm');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { parseForm } = require('../lib/validate');
 const { todayIso, formatDate } = require('../lib/format');
@@ -83,7 +82,7 @@ mountRegister(events, {
       item,
       refs: references.forEntity(db, req.project.id, 'comm_event', item.id),
       refEntity: { type: 'comm_event', id: item.id },
-      changes: history.getHistory(db, 'comm_event', item.id, 40),
+      historyRef: { type: 'comm_event', id: item.id },
       ...extra,
     };
   },
@@ -160,7 +159,7 @@ mountRegister(reports, {
       item,
       refs: references.forEntity(db, req.project.id, 'comm_report', item.id),
       refEntity: { type: 'comm_report', id: item.id },
-      changes: history.getHistory(db, 'comm_report', item.id, 40),
+      historyRef: { type: 'comm_report', id: item.id },
       ...extra,
     };
   },
@@ -229,9 +228,7 @@ function skForm(req, res, values, errors, status = 200) {
       { value: '', label: '– nicht festgelegt –' },
       ...sh.stakeholderOptions(req.db, req.project.id),
     ],
-    changes: history
-      .getHistory(req.db, 'stakeholder', req.stakeholderComm.stakeholder.id, 30)
-      .filter((c) => c.field.startsWith('Kommunikation')),
+    historyRef: { type: 'stakeholder', id: req.stakeholderComm.stakeholder.id },
   });
 }
 

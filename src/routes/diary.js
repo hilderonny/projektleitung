@@ -1,6 +1,5 @@
 const express = require('express');
 const diary = require('../services/diary');
-const history = require('../services/history');
 const references = require('../services/references');
 const review = require('../services/review');
 const { parseForm } = require('../lib/validate');
@@ -99,7 +98,7 @@ function showModel(req, extra = {}) {
     additionKinds: diary.ADDITION_KINDS,
     refs: references.forEntity(db, req.project.id, 'diary_entry', req.item.id),
     refEntity: { type: 'diary_entry', id: req.item.id },
-    changes: history.getHistory(db, 'diary_entry', req.item.id, 40),
+    historyRef: { type: 'diary_entry', id: req.item.id },
     ...extra,
   };
 }

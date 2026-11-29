@@ -87,6 +87,7 @@ function createApp({ manager, config, logger }) {
   app.use(require('./routes/cockpit'));
   app.use(require('./routes/help'));
   app.use(require('./routes/settings'));
+  app.use(require('./routes/history'));
   app.use(require('./routes/search'));
   app.use(require('./routes/timeline'));
   app.use(require('./routes/statusreports'));

@@ -2,7 +2,6 @@ const express = require('express');
 const suppliers = require('../services/suppliers');
 const deliveries = require('../services/deliveries');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso, formatNumber } = require('../lib/format');
 const { oneOf, str, sortLink } = require('../lib/url');
@@ -63,7 +62,7 @@ function showModel(req, extra = {}) {
     checklist: suppliers.listChecklist(db, item.id),
     refs: references.forEntity(db, req.project.id, 'supplier', item.id),
     refEntity: { type: 'supplier', id: item.id },
-    changes: history.getHistory(db, 'supplier', item.id, 40),
+    historyRef: { type: 'supplier', id: item.id },
     ...extra,
   };
 }

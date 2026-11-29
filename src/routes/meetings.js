@@ -1,7 +1,6 @@
 const express = require('express');
 const meetings = require('../services/meetings');
 const sh = require('../services/stakeholders');
-const history = require('../services/history');
 const references = require('../services/references');
 const { todayIso } = require('../lib/format');
 const { oneOf, str, idParam, sortLink } = require('../lib/url');
@@ -76,7 +75,7 @@ function showModel(req, extra = {}) {
       .filter((r) => !(r.type === 'meeting' && r.id === m.id)),
     refs: references.forEntity(db, req.project.id, 'meeting', m.id),
     refEntity: { type: 'meeting', id: m.id },
-    changes: history.getHistory(db, 'meeting', m.id, 40),
+    historyRef: { type: 'meeting', id: m.id },
     statusOptions: meetings.STATUSES,
     ...extra,
   };

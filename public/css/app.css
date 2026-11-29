@@ -1876,3 +1876,112 @@ kbd {
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
+
+/* Änderungsverlauf (Prüfprotokoll), aufklappbar */
+.history-card {
+  padding: 0;
+}
+.history-card > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  cursor: pointer;
+  list-style: none;
+  flex-wrap: wrap;
+}
+.history-card > summary::-webkit-details-marker {
+  display: none;
+}
+.history-card > summary h2 {
+  margin: 0;
+}
+.history-card > summary .icon:last-child {
+  margin-left: auto;
+  transition: transform 0.15s;
+}
+.history-card[open] > summary .icon:last-child {
+  transform: rotate(180deg);
+}
+.history-card > summary:hover {
+  background: var(--surface-2);
+}
+.history-body {
+  padding: 0 var(--s5) var(--s5);
+}
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history-group {
+  border-left: 3px solid var(--border);
+  padding: var(--s2) 0 var(--s2) var(--s4);
+  margin-bottom: var(--s3);
+}
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  margin-bottom: var(--s1);
+}
+.history-meta time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.history-actor {
+  font-weight: 600;
+}
+.history-item + .history-item {
+  margin-top: var(--s2);
+}
+.history-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.history-fields {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr;
+  gap: 2px var(--s4);
+  margin: var(--s1) 0 0;
+  font-size: 0.92rem;
+}
+.history-fields dt {
+  color: var(--text-muted);
+}
+.history-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.history-old {
+  color: var(--text-muted);
+}
+del.history-old {
+  text-decoration-thickness: 1px;
+}
+.history-arrow {
+  color: var(--text-muted);
+}
+.history-long summary {
+  cursor: pointer;
+}
+.history-long .prewrap {
+  margin-top: var(--s1);
+  padding: var(--s2) var(--s3);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 640px) {
+  .history-fields {
+    grid-template-columns: 1fr;
+  }
+  .history-fields dd {
+    margin-bottom: var(--s2);
+  }
+}
+@media print {
+  .history-card {
+    display: none;
+  }
+}

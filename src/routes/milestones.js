@@ -2,7 +2,6 @@ const express = require('express');
 const ms = require('../services/milestones');
 const sh = require('../services/stakeholders');
 const wps = require('../services/workpackages');
-const history = require('../services/history');
 const references = require('../services/references');
 const acceptances = require('../services/acceptances');
 const { parseForm } = require('../lib/validate');
@@ -140,7 +139,7 @@ function showModel(req, extra = {}) {
     retroCount: acceptances.retroCount(db, req.project.id, m.id),
     refs: references.forEntity(db, req.project.id, 'milestone', m.id),
     refEntity: { type: 'milestone', id: m.id },
-    changes: history.getHistory(db, 'milestone', m.id, 40),
+    historyRef: { type: 'milestone', id: m.id },
     statusOptions: ms.STATUSES,
     ...extra,
   };

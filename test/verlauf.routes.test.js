@@ -577,8 +577,10 @@ test('Abnahme: Kriterien übernehmen, Ergebnis setzt Meilensteinstatus, Prüfung
   assert.equal(upd.status, 302);
   assert.equal(one(c, 'SELECT status FROM milestones').status, 'in Arbeit');
   assert.equal(one(c, 'SELECT milestone_id FROM acceptances').milestone_id, 1);
-  const hist = await c.get('/abnahmen/1');
-  assert.match(hist.text, /Meilenstein M-01: Status/);
+  // Der Meilensteinstatus ändert sich mit, der Verlauf der Abnahme nennt das
+  const hist = await c.get('/verlauf/acceptance/1');
+  assert.match(hist.text, /Meilenstein M-01 [^<]*geändert/);
+  assert.match(hist.text, /<dt>Status<\/dt>/);
 
   // Archivierte Abnahme: Positionen sind gesperrt
   await c.post('/abnahmen/1/archivieren');
