@@ -111,6 +111,12 @@ function userContext(manager) {
   return (req, res, next) => {
     req.user = appsettings.currentUser(manager.registry);
     res.locals.user = req.user;
+    // Prüfprotokoll: alle Änderungen dieser Anfrage tragen Bearbeiter, Instanz und Herkunft
+    manager.setAuditContext({
+      actor: req.user.name,
+      instance: req.user.instanceId,
+      origin: `${req.method} ${req.path}`.slice(0, 200),
+    });
     next();
   };
 }

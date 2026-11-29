@@ -12,6 +12,7 @@ const { migrate, appliedVersion } = require('../db/migrate');
 const { getMeta, setMeta } = require('../db/meta');
 const { createBackup, backupDirFor, backupName } = require('./backup');
 const { logEvent } = require('./history');
+const { logAuditEvent } = require('../db/audit');
 
 const EXT = '.plprojekt';
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -21,7 +22,7 @@ const MAGIC = Buffer.from('SQLite format 3\0', 'latin1');
 const SCHEMA_SQL =
   "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name";
 // Tabellen ohne fachliche Zeitstempel (Volltextindex, Verwaltung)
-const SKIP_TABLES = /^(sqlite_|search_index|schema_migrations$|meta$)/;
+const SKIP_TABLES = /^(sqlite_|search_index|schema_migrations$|meta$|audit_log$)/;
 const TIME_COLUMNS = ['updated_at', 'created_at', 'changed_at', 'archived_at'];
 
 // Fehler mit Meldung für die Oberfläche
@@ -49,13 +50,16 @@ function exportFileName(name, now = new Date()) {
 const sqlNow = (now) => now.toISOString().slice(0, 19).replace('T', ' ');
 
 // Schreibt eine konsistente Kopie des Projekts nach target (auch bei laufender App sicher).
-function exportProject(db, target, now = new Date()) {
+// user = { name, instanceId }: wer exportiert hat (erscheint beim Import im Prüfprotokoll)
+function exportProject(db, target, { now = new Date(), user = null } = {}) {
   fs.rmSync(target, { force: true });
   // VACUUM INTO kennt keine Parameter: Pfad als SQL-Literal mit verdoppelten Hochkommas
   db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
   const copy = new DatabaseSync(target);
   try {
     setMeta(copy, 'exported_at', sqlNow(now));
+    if (user?.name) setMeta(copy, 'exported_by', user.name);
+    if (user?.instanceId) setMeta(copy, 'exported_instance', user.instanceId);
   } finally {
     copy.close();
   }
@@ -175,6 +179,7 @@ function inspect(file, { migrationsDir, latest, isUid }) {
       uid: isUid(uid) ? uid : null,
       demo: hasMeta && getMeta(db, 'demo') === '1',
       exportedAt: hasMeta ? getMeta(db, 'exported_at') : null,
+      exportedBy: hasMeta ? getMeta(db, 'exported_by') : null,
       schema: version,
       outdated: version < latest,
       project,
@@ -288,6 +293,25 @@ function backupExisting(manager, uid, backupDir, now) {
   return target;
 }
 
+const EXPORT_KEYS = "'exported_at', 'exported_by', 'exported_instance'";
+
+// Eintrag im Prüfprotokoll: wer hat wann was importiert, von wem stammt die Datei
+function logImport(db, mode, backup) {
+  logAuditEvent(db, {
+    details: {
+      Import: {
+        neu: 'neu',
+        ueberschreiben: 'überschreibt vorhandenes Projekt',
+        kopie: 'als Kopie',
+      }[mode],
+      'Exportiert am': getMeta(db, 'exported_at') ?? '',
+      'Exportiert von': getMeta(db, 'exported_by') ?? '',
+      'Exportiert auf Instanz': getMeta(db, 'exported_instance') ?? '',
+      'Sicherung vorher': backup ? path.basename(backup) : '',
+    },
+  });
+}
+
 // Führt den Import aus. mode: 'neu' | 'ueberschreiben' | 'kopie'
 function commit(manager, token, mode, { backupDir, now = new Date() } = {}) {
   const file = stagedFile(manager, token);
@@ -303,19 +327,20 @@ function commit(manager, token, mode, { backupDir, now = new Date() } = {}) {
         'Dieses Projekt ist hier bereits vorhanden. Bitte wählen Sie, wie Sie fortfahren möchten.',
       );
     uid = info.uid || manager.newUid();
-    manager.install(file, { uid });
+    logImport(manager.install(file, { uid }), mode, backup);
   } else if (mode === 'ueberschreiben') {
     if (!conflict)
       throw importError('Es gibt kein vorhandenes Projekt, das überschrieben werden könnte.');
     uid = info.uid;
     backup = backupExisting(manager, uid, backupDir, now);
-    manager.install(file, { uid, replace: true });
+    logImport(manager.install(file, { uid, replace: true }), mode, backup);
   } else if (mode === 'kopie') {
     uid = manager.newUid();
     const db = manager.install(file, { uid });
+    logImport(db, mode, backup);
     // Eine Kopie ist kein Demo-Projekt (seed:demo --force ersetzt nur das eine) und erkennbar benannt
     db.transaction(() => {
-      db.prepare("DELETE FROM meta WHERE key IN ('demo', 'exported_at')").run();
+      db.prepare(`DELETE FROM meta WHERE key IN ('demo', ${EXPORT_KEYS})`).run();
       db.prepare("UPDATE projects SET name = name || ' (Kopie)' WHERE id = 1").run();
       logEvent(db, {
         projectId: 1,
@@ -329,10 +354,10 @@ function commit(manager, token, mode, { backupDir, now = new Date() } = {}) {
   } else {
     throw importError('Unbekannte Importart.');
   }
-  // Bewusst kein Verlaufseintrag: Er wäre die jüngste Änderung und verfälschte beim nächsten
-  // Import den Vergleich, welcher Stand neuer ist.
+  // Bewusst kein Eintrag im Änderungsverlauf: Er wäre die jüngste Änderung und verfälschte beim
+  // nächsten Import den Vergleich, welcher Stand neuer ist (das Prüfprotokoll zählt dort nicht).
   if (mode !== 'kopie')
-    manager.get(uid).prepare("DELETE FROM meta WHERE key = 'exported_at'").run();
+    manager.get(uid).prepare(`DELETE FROM meta WHERE key IN (${EXPORT_KEYS})`).run();
   removeStaged(file);
   const project = readProjectRow(manager.get(uid));
   return { uid, backup, project };

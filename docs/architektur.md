@@ -12,7 +12,7 @@ Aufbau: **Fortschritt** → **Module im Überblick** (was kann die Anwendung heu
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
 | M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku · Export/Import einzelner Projekte) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
-| M8 Nachvollziehbarkeit | in Arbeit (Etappen: **Bearbeitername und Einstellungen ✔** · Prüfprotokoll per Trigger mit Abdeckungstest · Verlauf je Seite aus dem Prüfprotokoll · Druckfußzeile und Verfasser bei Berichten) |
+| M8 Nachvollziehbarkeit | in Arbeit (Etappen: **Bearbeitername und Einstellungen ✔** · **Prüfprotokoll per Trigger mit Abdeckungstest ✔** · Verlauf je Seite aus dem Prüfprotokoll · Druckfußzeile und Verfasser bei Berichten) |
 
 ## Module im Überblick
 Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (FK), sonst Freitext. Felder `id`, `project_id`, `created_at`, `updated_at`, `archived_at` sind weggelassen. Bedienung aus Anwendersicht: `docs/benutzerhandbuch.md`.
@@ -66,7 +66,8 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 |---|---|---|
 | Fachliche IDs | `services/ids.js` | `PRÄFIX-NNN` mit fester Stellenzahl je Präfix (`S`, `L`, `IF`, `M`, `RT`, `BR` zweistellig, sonst dreistellig); Zähler in `id_counters`, nie zurückgesetzt. Sonderfälle: `AP-2.1` (Zähler je Elternpaket), `L-01.1` (Zähler je Lieferant) |
 | Verknüpft mit / Erwähnt in | `services/references.js` (REGISTRY), Tabelle `links`, `partials/_refs.njk` | Verknüpfen per Eingabe einer fachlichen ID auf der Detailseite (`POST /verknuepfungen`). „Verknüpft mit“ = ausgehende Links; „Erwähnt in“ = eingehende Links + IDs im Freitext (Spalten `text` der REGISTRY, Wortgrenze). Seiten ohne `_refs.njk`: Projektauftrag, Stakeholder, Review |
-| Änderungsverlauf | `services/history.js`, Tabelle `change_log` | Feld alt → neu je Objekt, `partials/_history.njk` |
+| Änderungsverlauf | `services/history.js`, Tabelle `change_log` | Feld alt → neu je Objekt, `partials/_history.njk`. Wird in M8 durch die Anzeige aus dem Prüfprotokoll ersetzt |
+| Prüfprotokoll | `src/db/audit.js`, Tabelle `audit_log` (Migration 010), `scripts/gen-audit-triggers.js`, `test/audit.test.js` | **Jede** Änderung an Projektdaten per Trigger (Einfügen, Ändern, Löschen): `at` (UTC, ms), `actor`, `instance_id`, `action_id` (eine je Anfrage), `origin` (z. B. `POST /aufgaben/neu`, `Migration`, `npm run seed:demo`), `tbl`/`row_id`, `entity_type`/`entity_id` (Objekt, zu dem die Zeile gehört; Typen wie in REGISTRY, Teile wie Teilnehmer beim Elternobjekt), `changes` = `{"spalte": [alt, neu]}` nur für betroffene Spalten (`updated_at` allein erzeugt keinen Eintrag). Ohne Protokoll: `schema_migrations`, `meta`, `change_log`, `id_counters`, `search_index*`. Unveränderlich (Trigger). Kontext: SQL-Funktionen `audit_actor()` usw. lesen `db.audit` (registriert in `db/index.js`); der Manager teilt ein Objekt für alle Projekte, `userContext` setzt es je Anfrage (`manager.setAuditContext`), `withAudit` für Migrationen und Sonderfälle. Ereignisse ohne Datenänderung (`op = event`, z. B. Import) über `logAuditEvent`. **Folge:** Fremde Werkzeuge (SQLite-CLI, DB Browser) können Projektdaten nicht mehr ändern, die Funktionen fehlen dort |
 | Register-Module | `services/register.js` + `routes/crud.js` (`mountRegister`) | Liste, Neu, Detail, Bearbeiten, Status (htmx), Archiv; Module liefern Schema, Anreicherung (Ampel, `hints`), Views |
 | Formularfelder: Pflicht, empfohlen, optional | Makro `ui.field` (`required`, `recommended`, `placeholder`, `hint`) | Pflicht = Schema lehnt ab (Sternchen). Empfohlen = Speichern geht, fehlt es, meldet das Modul einen Hinweis; die Markierung kommt aus **derselben Liste** wie der Hinweis (Muster: `projects.RECOMMENDED` → `recommendedFields` → Template, Test vergleicht Markierung und Liste). Platzhalter nur für ein kurzes Beispiel („z. B. …“), die Regel steht im `hint` unter dem Feld. Hilfetexte je Seite nach dem Muster Wozu? · Wie mache ich es gut? · Beispiel (gut/weniger gut, aus dem Demo-Projekt). Test-Helfer `recommendedIn(html)` in `test/helpers.js`. **Falle:** `recommended` nur mit `true` oder gar nicht übergeben; das Makro prüft `=== true`, weil ein undefinierter Wert (Import `with context`) sonst auf die Kontextvariable `recommended` zurückfällt. Stand: umgesetzt in allen Modulen mit Formularen (Projektauftrag bis Glossar). Neue Module bitte nach demselben Muster anlegen: `_help.njk` je Modul, `RECOMMENDED` im Service, `recommended` im formModel, Test mit `recommendedIn`. **Ausnahme Projekttagebuch und Statusberichte:** Gespeicherte Einträge sind unveränderlich, daher nur Hilfetext, Platzhalter und `hint`, keine Markierung „empfohlen“ und keine Feld-Hinweise (Tests prüfen das) |
 | Abschnitte abhängig von einem Feld | `public/js/app.js` (`applyShowIf`) | `data-show-if-field="kind" data-show-if-value="woche"` an einem Element blendet es aus, solange das gleichnamige Feld im selben Formular einen anderen Wert hat. Ohne JavaScript bleibt alles sichtbar. Einzelne Felder über `ui.field(…, showIf='kind=lesson')`. Genutzt im Tagebuch (Abschnitt Wochenrückblick; der Server verwirft die Felder bei Tageseinträgen) , bei Lessons Learned (Felder je Art), Abnahmen (Nachbesserung, Neutermin, Begründung je Ergebnis), Entscheidungen (Abschnitt „Überholt“) und Änderungsanträgen („Umgesetzt am“). Außer beim Tagebuch bleiben ausgeblendete Inhalte gespeichert |
@@ -75,7 +76,7 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 | Ampeln, Fristen, Überfälligkeit | `services/status.js` | Rein, „heute“ wird als Parameter übergeben. Die **Routen** ermitteln „heute“ per `todayIso()` (Echtzeit); Routentests mit festem Datum daher über `t.mock.timers.enable({ apis: ['Date'], now })` |
 | Suche | Migration `008_search.sql`, `services/search.js` | FTS5-Index per Trigger je REGISTRY-Tabelle |
 | Export und Import | `services/transfer.js`, `routes/transfer.js`, `manager.install` | Export = `VACUUM INTO` der Projekt-DB als `*.plprojekt` (+ `meta.exported_at`). Import: Upload roh (`application/octet-stream`, `public/js/app.js`, `form[data-upload]`) → `transfer.stage` prüft (SQLite-Kopf, `integrity_check`, Version ≤ Code, Schema exakt wie `migrate(…, {upTo})`, Projektzeile) und legt `data/import/<token>.plprojekt` ab → Vorschau → `transfer.commit` mit `neu` / `ueberschreiben` (vorher Sicherung) / `kopie` (neue UID). `manager.install` ersetzt atomar (`.import` → Umbenennen, alte Datei als `.previous` bis zum erfolgreichen Öffnen, WAL-Reste gelöscht). **Neue Migrationen brauchen keine Anpassung**, der Schemavergleich erzeugt die Referenz aus den Migrationsdateien |
-| Neuer Objekttyp | — | REGISTRY, `nav.js`, Suche (Migration mit Triggern), `_refs.njk` + `_history.njk` einbinden, diese Übersicht ergänzen |
+| Neuer Objekttyp | — | REGISTRY, `nav.js`, Suche (Migration mit Triggern), Prüfprotokoll (`ENTITIES` in `db/audit.js`, Trigger per `node scripts/gen-audit-triggers.js <tabelle>` in dieselbe Migration), `_refs.njk` + `_history.njk` einbinden, diese Übersicht ergänzen. Neue Spalte → Trigger der Tabelle in der Migration neu anlegen (gleiches Skript); `test/audit.test.js` meldet beides |
 
 ## Verzeichnisstruktur
 ```
@@ -127,6 +128,7 @@ Gemeinsam: jede Tabelle hat `id` (PK), `project_id` (FK), `created_at`, `updated
 | Verlauf | `meetings`, `meeting_attendees`, `diary_entries`, `diary_additions`, `acceptances`, `acceptance_items`, `lessons`, `glossary`, `comm_events`, `comm_reports`, `comm_stakeholder` (Migration 006) | 4 |
 | Cockpit | `status_overrides`, `status_reports`, `review_runs`, `handover`, `access_notes`, `heads_up` (Migration 007) | 5 |
 | Suche | `search_index` (FTS5, virtuell; Trigger je Objekttabelle, Migration 008) | 6 |
+| Prüfprotokoll | `audit_log` (Trigger je Tabelle, Migration 010) | 8 |
 
 `links(project_id, from_type, from_id, to_type, to_id)` bildet allgemeine Verknüpfungen ab („Verknüpft mit“); „Erwähnt in“ ergibt sich aus der Umkehrabfrage plus Textverweisen auf IDs (`R-007` im Freitext).
 
@@ -172,7 +174,7 @@ erDiagram
 Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuellen Stand je Modul zeigt „Module im Überblick“.
 
 ### Routen (M8)
-`GET/POST /einstellungen` (Bearbeitername; ohne aktives Projekt erreichbar).
+`GET/POST /einstellungen` (Bearbeitername; ohne aktives Projekt erreichbar). Das Prüfprotokoll hat noch keine eigene Anzeige (folgt in Etappe 3).
 
 ### M8-Entscheidungen
 | Entscheidung | Begründung |
@@ -180,7 +182,13 @@ Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuelle
 | Bearbeitername je Installation in `app.db` (`app_settings`), nicht je Projekt | Der Name beschreibt, wer diese Installation bedient; er wandert nicht mit einer exportierten Projektdatei mit |
 | Zufällige Instanz-ID (16 Hexzeichen) per App-Migration 002 | Unterscheidet gleichnamige Bearbeiter auf verschiedenen Rechnern |
 | Kein Login, kein Zwang: leerer Name = Hinweis in der Seitenleiste | Einzelnutzer-Werkzeug; der Name ist Kennzeichnung, keine Authentifizierung |
-| Geplant: Einträge speichern den Namen als Text-Schnappschuss, Altbestand „Unbekannt“ | Name bleibt nach Export/Import und späterer Umbenennung korrekt |
+| Einträge speichern den Namen als Text-Schnappschuss (Altbestand „Unbekannt“ bei der Anzeige) | Name bleibt nach Export/Import und späterer Umbenennung korrekt |
+| Prüfprotokoll per Trigger statt Aufrufen im Code | Vollständig, auch für Hilfstabellen und künftige Codepfade; ein vergessener Aufruf ist nicht mehr möglich |
+| Nur geänderte Spalten (`json_patch` entfernt unveränderte), beim Anlegen/Löschen alle befüllten | Rund 3–10 MB je Projektjahr statt 20–40 MB bei vollen Zeilen; „alt → neu“ direkt ablesbar. Demo-Projekt: 270 Einträge, rund 165 KB inkl. Index |
+| Bearbeiter über eigene SQL-Funktionen statt Kontexttabelle | Trigger dürfen keine TEMP-Tabellen lesen; eine Kontexttabelle wäre selbst eine Änderung und könnte veralten |
+| Trigger-SQL erzeugt (`db/audit.js`), in der Migration als fester Text; Test vergleicht mit dem Schema | „Migrationen nie ändern“ bleibt gültig, neue Spalten fallen sofort auf |
+| `entity_type`/`entity_id` mit denselben Typen wie `change_log` und REGISTRY | Verlauf je Seite fragt Prüfprotokoll und Altbestand gleich ab |
+| Import = Ereignis im Prüfprotokoll (wer, Modus, exportiert am/von/auf Instanz, Sicherung); Export schreibt `exported_by`/`exported_instance` in `meta` | Nachvollziehbar, woher ein Stand kommt; `lastChange` zählt `audit_log` nicht, die Warnung „vorhandener Stand ist neuer“ bleibt richtig |
 
 ### Routen (M7)
 Export/Import: `GET /projekte/:uid/export` (Download `*.plprojekt`) · `POST /projekte/import` (Rohdaten, Antwort JSON `location` oder `error`) · `GET /projekte/import/:token` (Vorschau, Konfliktwarnung) · `POST /projekte/import/:token/neu|ueberschreiben|kopie|abbrechen`.

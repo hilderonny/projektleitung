@@ -254,6 +254,8 @@ Unten links in der Seitenleiste steht Ihr Name („Bearbeiter: …“). Ein Klic
 
 Der Name gilt für diese Installation (alle Projekte auf diesem Rechner), nicht für ein einzelnes Projekt. Daneben zeigt die Seite eine automatisch vergebene **Kennung dieser Installation**. Sie unterscheidet zwei Personen mit gleichem Namen auf verschiedenen Rechnern.
 
+Jede Änderung an einem Projekt wird mit Zeitpunkt, Ihrem Namen und dem Stand vorher und nachher in einem **Prüfprotokoll** festgehalten, auch Änderungen, die im Änderungsverlauf einer Seite bisher nicht auftauchen (zum Beispiel Teilnehmer einer Besprechung oder Verknüpfungen). Das Protokoll lässt sich nicht bearbeiten oder löschen und wandert beim Export mit dem Projekt mit.
+
 Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
 
 ## Datensicherung und Wiederherstellung
@@ -277,6 +279,8 @@ Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `
 
 Eine Wiederherstellung innerhalb der Anwendung gibt es nicht.
 
+**Hinweis für Fachleute:** Projektdaten lassen sich nur über die Anwendung ändern. Ein SQLite-Werkzeug (zum Beispiel DB Browser) kann die Dateien lesen; Änderungen scheitern dort mit „no such function: audit_actor“, weil jede Änderung ins Prüfprotokoll geschrieben wird.
+
 ## Projekte exportieren und importieren
 
 So nehmen Sie **ein einzelnes Projekt** auf einen anderen Rechner mit, auf dem die Anwendung ebenfalls läuft:
@@ -284,7 +288,7 @@ So nehmen Sie **ein einzelnes Projekt** auf einen anderen Rechner mit, auf dem d
 1. **Exportieren:** Unter „Projekte“ in der Zeile des Projekts auf **Exportieren** klicken. Ihr Browser speichert eine Datei wie `Projektname-2026-11-29.plprojekt`. Sie enthält das Projekt mit allen Daten und ist auch bei laufender Anwendung vollständig.
 2. Die Datei auf den anderen Rechner übertragen (USB-Stick, Netzlaufwerk). Behandeln Sie sie wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
 3. **Importieren:** Dort unter „Projekte“ oben auf **Importieren** klicken, die Datei auswählen und **Datei prüfen**. Die Anwendung zeigt, was die Datei enthält (Projekt, Auftraggeber, Exportzeitpunkt, letzte Änderung). Bis hierhin wurde nichts verändert.
-4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt.
+4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt. Im Prüfprotokoll steht, wer es wann importiert hat und von wem die Datei exportiert wurde; Änderungen vom anderen Rechner behalten den Namen ihres Bearbeiters.
 
 **Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Hat der Zielrechner ein Projekt mit derselben ID (zum Beispiel weil Sie es früher schon einmal übertragen haben), erscheint eine Warnung mit der letzten Änderung beider Stände. Ist der vorhandene Stand neuer als die Datei, wird das deutlich hervorgehoben. Sie wählen:
 

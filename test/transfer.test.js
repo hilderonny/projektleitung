@@ -151,6 +151,36 @@ test('Import auf einem anderen Rechner: Vorschau, Bestätigung, gleiche UID, all
   assert.match((await b.agent.get('/aufgaben')).text, /Firewall freischalten/);
 });
 
+test('Import im Prüfprotokoll: Verlauf des anderen Rechners bleibt, Import ist ein eigener Eintrag', async () => {
+  const a = await machine();
+  await a.post('/einstellungen', { user_name: 'Anna Alt' });
+  const { uid } = await createProject(a, 'Portal');
+  await a.post('/aufgaben/neu', { title: 'Firewall freischalten' });
+  const file = (await download(a, uid)).body;
+
+  const b = await machine();
+  await b.post('/einstellungen', { user_name: 'Bernd Neu' });
+  const up = await b.upload(file);
+  await b.post(`${up.body.location}/neu`);
+  const db = b.manager.get(uid);
+  const log = db.prepare('SELECT * FROM audit_log ORDER BY id').all();
+  const task = log.find((e) => e.tbl === 'tasks' && e.op === 'insert');
+  assert.equal(task.actor, 'Anna Alt');
+  const event = log.at(-1);
+  assert.equal(event.op, 'event');
+  assert.equal(event.actor, 'Bernd Neu');
+  assert.ok(event.origin.startsWith('POST /projekte/import/'), event.origin);
+  const details = JSON.parse(event.changes);
+  assert.equal(details.Import, 'neu');
+  assert.equal(details['Exportiert von'], 'Anna Alt');
+  assert.match(details['Exportiert auf Instanz'], /^[0-9a-f]{16}$/);
+  assert.notEqual(details['Exportiert auf Instanz'], event.instance_id);
+  assert.equal(getMeta(db, 'exported_by'), null);
+  assert.equal(getMeta(db, 'exported_instance'), null);
+  // Der Import zählt nicht als Änderung (Vergleich „vorhandener Stand ist neuer“)
+  assert.ok(transfer.lastChange(db) < event.at.replace('T', ' '));
+});
+
 test('Vorhandene UID: Warnung, Abbrechen ändert nichts', async () => {
   const a = await machine();
   const { uid, db } = await createProject(a, 'Portal');
@@ -232,6 +262,9 @@ test('Ungültige Dateien werden abgewiesen und nicht zwischengelagert', async ()
     const file = path.join(tmp('pl-bad-'), 'x.plprojekt');
     fs.writeFileSync(file, good);
     const db = new DatabaseSync(file);
+    // Fremdes Werkzeug: kennt die Protokollfunktionen der Anwendung nicht, daher Ersatz
+    for (const f of ['audit_actor', 'audit_instance', 'audit_action', 'audit_origin'])
+      db.function(f, () => 'fremd');
     fn(db);
     db.close();
     return fs.readFileSync(file);

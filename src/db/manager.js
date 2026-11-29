@@ -5,7 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { openDb } = require('./index');
+const { openDb, withAudit } = require('./index');
 const { migrate, latestVersion, appliedVersion } = require('./migrate');
 const { getMeta, setMeta } = require('./meta');
 const registry = require('../services/registry');
@@ -23,6 +23,20 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
   const handles = new Map(); // uid -> geöffnete Projektdatenbank
   const errors = new Map(); // uid -> Fehlertext (Anzeige in der Projektliste)
   const latest = latestVersion(projectMigrationsDir);
+  // Gemeinsamer Kontext des Prüfprotokolls für alle Projektdatenbanken (setzt die Middleware je
+  // Anfrage, Skripte einmal). Alles läuft synchron in einem Prozess.
+  const audit = { actor: '', instance: '', action: '', origin: '' };
+  const newAction = () => crypto.randomBytes(6).toString('hex');
+  function openProject(file) {
+    const db = openDb(file);
+    db.audit = audit;
+    return db;
+  }
+  // Migrationen erscheinen im Prüfprotokoll als „System“
+  const runMigrations = (db) =>
+    withAudit(db, { actor: 'System', origin: 'Migration', action: newAction() }, () =>
+      migrate(db, projectMigrationsDir),
+    );
 
   const reg = openDb(memory ? ':memory:' : path.join(dataDir, 'app.db'));
   try {
@@ -69,8 +83,8 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     if (memory || !fs.existsSync(fileOf(uid))) return null;
     let db = null;
     try {
-      db = openDb(fileOf(uid));
-      migrate(db, projectMigrationsDir);
+      db = openProject(fileOf(uid));
+      runMigrations(db);
       setMeta(db, 'uid', uid);
       handles.set(uid, db);
       errors.delete(uid);
@@ -101,9 +115,9 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
   function provision() {
     const uid = newUid();
     if (!memory) fs.mkdirSync(dirOf(uid), { recursive: true });
-    const db = openDb(memory ? ':memory:' : fileOf(uid));
+    const db = openProject(memory ? ':memory:' : fileOf(uid));
     try {
-      migrate(db, projectMigrationsDir);
+      runMigrations(db);
       setMeta(db, 'uid', uid);
     } catch (err) {
       closeDb(db);
@@ -126,6 +140,7 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
   // Hängt eine bereits fertige Projektdatenbank ein (nur für Tests)
   function adopt(db) {
     const uid = crypto.randomBytes(8).toString('hex');
+    db.audit = audit;
     handles.set(uid, db);
     setMeta(db, 'uid', uid);
     register(uid);
@@ -248,6 +263,11 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     registry.touchOpened(reg, uid);
   }
 
+  // Kontext für die folgenden Änderungen (Bearbeiter, Instanz, Herkunft) mit neuer Aktions-ID
+  function setAuditContext({ actor = '', instance = '', origin = '' } = {}) {
+    Object.assign(audit, { actor, instance, origin, action: newAction() });
+  }
+
   function close() {
     for (const db of handles.values()) closeDb(db);
     handles.clear();
@@ -276,6 +296,8 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     projectFile: fileOf,
     projectMigrationsDir,
     latestVersion: latest,
+    audit,
+    setAuditContext,
     close,
   };
 }

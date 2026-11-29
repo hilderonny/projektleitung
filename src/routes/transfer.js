@@ -25,7 +25,7 @@ router.get('/projekte/:uid/export', (req, res, next) => {
   const row = db && db.prepare('SELECT name FROM projects ORDER BY id LIMIT 1').get();
   if (!row) return next();
   const tmp = path.join(os.tmpdir(), `pl-export-${crypto.randomBytes(8).toString('hex')}.db`);
-  transfer.exportProject(db, tmp);
+  transfer.exportProject(db, tmp, { user: req.user });
   res.set('Cache-Control', 'no-store');
   return res.download(tmp, transfer.exportFileName(row.name), (err) => {
     fs.rmSync(tmp, { force: true });

@@ -19,6 +19,7 @@
     <dt>Projektleitung</dt><dd>{{ p.manager or '–' }}</dd>
     <dt>Zeitraum</dt><dd>{% if p.start_date %}{{ p.start_date | datum }}{% if p.end_date %} – {{ p.end_date | datum }}{% endif %}{% else %}–{% endif %}</dd>
     <dt>Exportiert am</dt><dd>{{ (info.exportedAt | datumzeit) or 'unbekannt' }}</dd>
+    <dt>Exportiert von</dt><dd>{{ info.exportedBy or 'unbekannt' }}</dd>
     <dt>Zuletzt geändert</dt><dd>{{ (info.lastChange | datumzeit) or 'unbekannt' }}</dd>
     <dt>Programmstand</dt><dd>{% if info.outdated %}{{ ui.badge('info', 'info', 'älter') }} wird beim Import aktualisiert{% else %}{{ ui.badge('ok', 'check-circle', 'aktuell') }}{% endif %}</dd>
   </dl>

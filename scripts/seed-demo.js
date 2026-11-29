@@ -4,6 +4,7 @@
 // Alle Fachdaten entstehen über die Services (IDs, Verlauf, Verknüpfungen und Suchindex stimmen).
 const { load } = require('../src/config');
 const { createManager } = require('../src/db/manager');
+const { currentUser } = require('../src/services/appsettings');
 const { setMeta } = require('../src/db/meta');
 const { parseForm } = require('../src/lib/validate');
 const { addDays, todayIso } = require('../src/lib/format');
@@ -1637,6 +1638,12 @@ function createDemoProject(manager, { force = false, today = todayIso() } = {}) 
     manager.discard(existing);
   }
   const { uid, db } = manager.provision();
+  // Im Prüfprotokoll als eigene Herkunft erkennbar, nicht als Änderung des Bearbeiters
+  manager.setAuditContext({
+    actor: 'Demo-Daten',
+    instance: currentUser(manager.registry).instanceId,
+    origin: 'npm run seed:demo',
+  });
   try {
     const result = seedDemo(db, { today });
     setMeta(db, 'demo', '1');

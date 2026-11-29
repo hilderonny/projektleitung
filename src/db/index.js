@@ -33,9 +33,14 @@ function wrapStatement(stmt, sql) {
   };
 }
 
+// Kontext des Prüfprotokolls (src/db/audit.js): wer, welche Instanz, welche Aktion, woher.
+// Der Manager ersetzt das Objekt durch ein gemeinsames für alle Projektdatenbanken.
+const emptyAudit = () => ({ actor: '', instance: '', action: '', origin: '' });
+
 class Database extends DatabaseSync {
   #depth = 0;
   #savepoint = 0;
+  audit = emptyAudit();
 
   prepare(sql) {
     return wrapStatement(super.prepare(sql), sql);
@@ -80,6 +85,15 @@ function openDb(dbPath) {
   try {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
+    // Für die Trigger des Prüfprotokolls; Werte kommen aus db.audit (zum Aufrufzeitpunkt)
+    for (const [fn, key] of [
+      ['audit_actor', 'actor'],
+      ['audit_instance', 'instance'],
+      ['audit_action', 'action'],
+      ['audit_origin', 'origin'],
+    ]) {
+      db.function(fn, () => String(db.audit[key] ?? ''));
+    }
   } catch (err) {
     // z. B. keine SQLite-Datei: Handle schließen, sonst bleibt die Datei (Windows) gesperrt
     db.close();
@@ -88,4 +102,15 @@ function openDb(dbPath) {
   return db;
 }
 
-module.exports = { openDb };
+// Führt fn mit vorübergehend geändertem Protokollkontext aus (z. B. Migration, Import, Demo-Daten)
+function withAudit(db, ctx, fn) {
+  const saved = { ...db.audit };
+  Object.assign(db.audit, ctx);
+  try {
+    return fn();
+  } finally {
+    Object.assign(db.audit, saved);
+  }
+}
+
+module.exports = { openDb, withAudit };
