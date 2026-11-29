@@ -59,6 +59,10 @@
     if (action === 'print') {
       window.print();
     }
+    if (action === 'dialog-open') {
+      var od = document.getElementById(t.getAttribute('data-target'));
+      if (od && od.showModal) od.showModal();
+    }
     if (action === 'dialog-close') {
       var d = t.closest('dialog');
       if (d) d.close();
@@ -69,6 +73,57 @@
   document.addEventListener('change', function (e) {
     var f = e.target.closest('form[data-autosubmit]');
     if (f && e.target.tagName.toLowerCase() === 'select') f.requestSubmit();
+  });
+
+  // Datei-Upload (Projektimport): Datei roh senden, die Antwort nennt die Prüfseite oder den Fehler
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('form[data-upload]');
+    if (!f) return;
+    e.preventDefault();
+    var input = f.querySelector('input[type="file"]');
+    var out = f.querySelector('[data-upload-error]');
+    var button = f.querySelector('button[type="submit"]');
+    function fail(text) {
+      if (button) button.disabled = false;
+      if (out) {
+        out.textContent = text;
+        out.hidden = false;
+      }
+    }
+    if (!input || !input.files.length) return fail('Bitte wählen Sie eine Datei aus.');
+    if (out) out.hidden = true;
+    if (button) button.disabled = true;
+    fetch(f.getAttribute('action'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-CSRF-Token': meta ? meta.content : '',
+      },
+      body: input.files[0],
+    })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () {
+            return {};
+          })
+          .then(function (data) {
+            if (res.ok && data.location) {
+              window.location.href = data.location;
+              return;
+            }
+            fail(
+              data.error ||
+                (res.status === 413
+                  ? 'Die Datei ist zu groß.'
+                  : 'Die Datei konnte nicht geprüft werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut.'),
+            );
+          });
+      })
+      .catch(function () {
+        fail('Die Verbindung zur Anwendung ist fehlgeschlagen.');
+      });
   });
 
   // Abschnitte abhängig von einem Formularfeld ein-/ausblenden:

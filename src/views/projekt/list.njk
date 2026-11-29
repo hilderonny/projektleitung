@@ -2,13 +2,34 @@
 {% import "macros/ui.njk" as ui with context %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Projekte</h1><p>Alle Daten gehören zu genau einem Projekt. Hier wechseln oder archivieren Sie Projekte.</p></div>
-  <div class="actions"><a class="btn btn-primary" href="/projekte/neu">{{ ui.icon('plus') }}Neues Projekt</a></div>
+  <div><h1>Projekte</h1><p>Alle Daten gehören zu genau einem Projekt. Hier wechseln, archivieren, exportieren oder importieren Sie Projekte.</p></div>
+  <div class="actions">
+    <button class="btn" type="button" data-action="dialog-open" data-target="import-dialog">{{ ui.icon('upload') }}Importieren</button>
+    <a class="btn btn-primary" href="/projekte/neu">{{ ui.icon('plus') }}Neues Projekt</a>
+  </div>
 </div>
 
 {% call ui.help('Was ist ein Projekt in dieser Anwendung?') %}
 <p>Alle Daten (Aufgaben, Risiken, Berichte …) gehören zu genau einem Projekt. Sie können mehrere Projekte nebeneinander führen und oben links zwischen ihnen wechseln. Archivierte Projekte bleiben erhalten und lassen sich wiederherstellen; gelöscht wird nichts.</p>
+<p><strong>Exportieren</strong> speichert ein Projekt mit allen Daten als Datei (<code>*.plprojekt</code>), etwa um es auf einem anderen Rechner weiterzuführen. <strong>Importieren</strong> liest eine solche Datei ein. Gibt es das Projekt dort schon, entscheiden Sie vor dem Import, ob Sie abbrechen, das vorhandene überschreiben (es wird vorher gesichert) oder eine Kopie anlegen. Änderungen werden nicht zusammengeführt: Arbeiten Sie nicht auf zwei Rechnern gleichzeitig am selben Projekt.</p>
 {% endcall %}
+
+<dialog id="import-dialog" aria-labelledby="import-dialog-title">
+  <form method="post" action="/projekte/import" data-upload>
+    <h2 id="import-dialog-title">Projekt importieren</h2>
+    <div class="field">
+      <label for="f-import-file">Projektdatei (*.plprojekt)</label>
+      <input id="f-import-file" type="file" name="file" accept=".plprojekt" required>
+      <div class="hint">Die Datei wird zuerst nur geprüft. Was importiert wird, bestätigen Sie im nächsten Schritt.</div>
+    </div>
+    <div class="error-text" role="alert" data-upload-error hidden></div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ ui.icon('upload') }}Datei prüfen</button>
+      <button class="btn" type="button" data-action="dialog-close">Abbrechen</button>
+    </div>
+    <noscript><p class="muted">Für den Import muss JavaScript aktiviert sein.</p></noscript>
+  </form>
+</dialog>
 
 <div class="card">
   <h2>Aktiv</h2>
@@ -25,6 +46,7 @@
         {% if not p.error and (not project or p.uid != project.uid) %}
         <form class="inline-form" method="post" action="/projekte/{{ p.uid }}/wechseln">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">Wechseln</button></form>
         {% endif %}
+        {% if not p.error %}<a class="btn btn-sm btn-quiet" href="/projekte/{{ p.uid }}/export" download>{{ ui.icon('download') }}Exportieren</a>{% endif %}
         {% if not p.error %}<button class="btn btn-sm btn-quiet" type="button" data-action="confirm-open" data-target="confirm-dialog" data-url="/projekte/{{ p.uid }}/archivieren" data-text="Projekt „{{ p.name }}“ archivieren? Es lässt sich jederzeit wiederherstellen.">{{ ui.icon('archive') }}Archivieren</button>{% endif %}
       </td>
     </tr>
@@ -43,7 +65,8 @@
     <tbody>
     {% for p in archived %}
     <tr><td>{{ p.name }}</td><td class="muted">archiviert am {{ p.archived_at | datum }}</td>
-      <td class="nowrap"><form class="inline-form" method="post" action="/projekte/{{ p.uid }}/wiederherstellen">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">Wiederherstellen</button></form></td></tr>
+      <td class="nowrap"><form class="inline-form" method="post" action="/projekte/{{ p.uid }}/wiederherstellen">{{ ui.csrf() }}<button class="btn btn-sm" type="submit">Wiederherstellen</button></form>
+        <a class="btn btn-sm btn-quiet" href="/projekte/{{ p.uid }}/export" download>{{ ui.icon('download') }}Exportieren</a></td></tr>
     {% endfor %}
     </tbody>
   </table></div>

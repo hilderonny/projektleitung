@@ -83,11 +83,23 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     }
   }
 
-  // Neue, migrierte Projektdatenbank (noch nicht in der Registry)
-  function provision() {
+  // Gibt es das Projekt hier schon (geöffnet oder als Ordner, auch wenn nicht lesbar)?
+  function exists(uid) {
+    if (!isUid(uid)) return false;
+    return handles.has(uid) || (!memory && fs.existsSync(dirOf(uid)));
+  }
+
+  // Freie UID (weder geöffnet noch als Ordner vorhanden)
+  function newUid() {
     let uid;
     do uid = crypto.randomBytes(8).toString('hex');
-    while (handles.has(uid) || (!memory && fs.existsSync(dirOf(uid))));
+    while (exists(uid));
+    return uid;
+  }
+
+  // Neue, migrierte Projektdatenbank (noch nicht in der Registry)
+  function provision() {
+    const uid = newUid();
     if (!memory) fs.mkdirSync(dirOf(uid), { recursive: true });
     const db = openDb(memory ? ':memory:' : fileOf(uid));
     try {
@@ -118,6 +130,44 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     setMeta(db, 'uid', uid);
     register(uid);
     return uid;
+  }
+
+  // Setzt eine geprüfte Projektdatei als Projekt <uid> ein (Import). replace = vorhandenes Projekt
+  // ersetzen. Die alte Datei bleibt bis zum erfolgreichen Öffnen als .previous liegen; schlägt das
+  // Öffnen (Migration) fehl, wird der vorherige Zustand wiederhergestellt.
+  function install(source, { uid, replace = false }) {
+    if (memory) throw new Error('Import ist ohne Datenordner nicht möglich.');
+    if (!isUid(uid)) throw new Error('Ungültige Projekt-UID.');
+    const target = fileOf(uid);
+    const present = fs.existsSync(target);
+    if (present && !replace) throw new Error(`Projekt ${uid} ist bereits vorhanden.`);
+    const open = handles.get(uid);
+    if (open) closeDb(open);
+    handles.delete(uid);
+    errors.delete(uid);
+    fs.mkdirSync(dirOf(uid), { recursive: true });
+    const incoming = `${target}.import`;
+    const previous = `${target}.previous`;
+    // Reste der früheren Datei (WAL) dürfen nie auf die neue angewendet werden
+    const sidecars = () => {
+      for (const s of ['-wal', '-shm', '-journal']) fs.rmSync(target + s, { force: true });
+    };
+    fs.copyFileSync(source, incoming);
+    if (present) fs.renameSync(target, previous);
+    sidecars();
+    fs.renameSync(incoming, target);
+    if (!get(uid)) {
+      const reason = errors.get(uid) || 'Datenbank lässt sich nicht öffnen.';
+      errors.delete(uid);
+      fs.rmSync(target, { force: true });
+      sidecars();
+      if (present) fs.renameSync(previous, target);
+      else fs.rmSync(dirOf(uid), { recursive: true, force: true });
+      throw new Error(`Import fehlgeschlagen: ${reason}`);
+    }
+    fs.rmSync(previous, { force: true });
+    register(uid);
+    return handles.get(uid);
   }
 
   function discard(uid) {
@@ -212,6 +262,9 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     list,
     get,
     provision,
+    newUid,
+    exists,
+    install,
     adopt,
     register,
     refresh: register,
@@ -220,6 +273,9 @@ function createManager({ dataDir, appMigrationsDir, projectMigrationsDir, logger
     findByMeta,
     touchOpened,
     projectDir: dirOf,
+    projectFile: fileOf,
+    projectMigrationsDir,
+    latestVersion: latest,
     close,
   };
 }

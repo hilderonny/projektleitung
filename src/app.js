@@ -92,6 +92,7 @@ function createApp({ manager, config, logger }) {
   app.use(require('./routes/handover'));
   app.use(require('./routes/headsup'));
   app.use(require('./routes/project'));
+  app.use(require('./routes/transfer'));
   app.use(require('./routes/projects'));
   app.use(require('./routes/stakeholders'));
   app.use(require('./routes/workpackages'));

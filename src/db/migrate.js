@@ -20,7 +20,8 @@ function appliedVersion(db) {
 }
 
 // Versionierte Migrationen: migrations/NNN_name.sql, nur vorwärts, jede in einer Transaktion.
-function migrate(db, dir) {
+// upTo: nur bis zu dieser Version (Vergleichsschema für den Import älterer Projektdateien).
+function migrate(db, dir, { upTo = Infinity } = {}) {
   // Daten aus einer neueren Programmversion nie anfassen
   if (appliedVersion(db) > latestVersion(dir)) {
     const err = new Error(
@@ -46,7 +47,7 @@ function migrate(db, dir) {
   const ran = [];
   for (const file of files) {
     const version = Number(file.slice(0, 3));
-    if (applied.has(version)) continue;
+    if (applied.has(version) || version > upTo) continue;
     const sql = fs.readFileSync(path.join(dir, file), 'utf8');
     db.transaction(() => {
       db.exec(sql);

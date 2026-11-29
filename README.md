@@ -78,6 +78,10 @@ data/logs/app.log                    Protokoll (Fehler mit Fehler-ID)
 
 Die Projekt-ID ist eine zufällige, 16-stellige Kennung (Kleinbuchstaben und Ziffern); der Projektname steht nicht im Pfad. Die `app.db` lässt sich jederzeit löschen: Beim Start wird sie aus den Projektordnern neu aufgebaut.
 
+## Ein Projekt exportieren und importieren
+
+Unter „Projekte“ exportiert **Exportieren** ein einzelnes Projekt als Datei `*.plprojekt` (eine konsistente Kopie seiner Datenbank). Auf einem anderen Rechner liest **Importieren** sie wieder ein: erst prüfen, dann bestätigen. Gibt es dort ein Projekt mit derselben Projekt-ID, warnt die Anwendung und Sie wählen: abbrechen, überschreiben (der vorhandene Stand wird vorher gesichert) oder als Kopie mit neuer ID importieren. Änderungen werden nicht zusammengeführt. Details im Benutzerhandbuch.
+
 ## Daten auf einen anderen Rechner übertragen
 
 Der Ordner `data/` ist nicht an den Rechner gebunden (keine absoluten Pfade):

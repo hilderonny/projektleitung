@@ -10,7 +10,7 @@ Aufbau: **Fortschritt** → **Module im Überblick** (was kann die Anwendung heu
 | M3 Steuerung | fertig |
 | M4 Verlauf und Berichte | fertig (Etappen: node:sqlite · Besprechungen, Tagebuch, Abnahmen · Lessons, Kommunikationsplan, Glossar) |
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
-| M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku) |
+| M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku · Export/Import einzelner Projekte) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
 
 ## Module im Überblick
@@ -58,7 +58,7 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 | Einarbeitung (`/einarbeitung`) · `handover`, `access_notes` | Übersicht aus den Modulen, Übergabeprotokoll (Vertretung), Fundorte von Zugängen | **Keine Passwörter**, `lib/secrets.js` warnt |
 | Heads-up (`/heads-up`) · `heads_up` | Notizen fürs Dashboard, optional mit Ablaufdatum, erledigbar | — |
 | Zeitleiste (`/zeitleiste`), Suche (`/suche`), Hilfe (`/hilfe`, `/hilfe/handbuch`) | Meilensteine × Monate plus Ereignisse; FTS5-Volltextsuche; Benutzerhandbuch | Siehe M6-Entscheidungen |
-| Projekte (`/projekte`) · Registry `project_registry` in `app.db` | Projekte anlegen, wechseln, archivieren | Eine DB je Projekt, siehe „Datenhaltung“ |
+| Projekte (`/projekte`) · Registry `project_registry` in `app.db` | Projekte anlegen, wechseln, archivieren, exportieren und importieren (`*.plprojekt`, `services/transfer.js`) | Eine DB je Projekt, siehe „Datenhaltung“; Import siehe „Export und Import“ |
 
 ## Übergreifende Mechanismen
 | Mechanismus | Wo | Kurz |
@@ -72,6 +72,7 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 | Archiv | Spalte `archived_at` | Soft-Delete; archivierte Objekte in der Archivansicht der Listen (z. B. `?archiv=1`), wiederherstellbar |
 | Ampeln, Fristen, Überfälligkeit | `services/status.js` | Rein, „heute“ wird als Parameter übergeben. Die **Routen** ermitteln „heute“ per `todayIso()` (Echtzeit); Routentests mit festem Datum daher über `t.mock.timers.enable({ apis: ['Date'], now })` |
 | Suche | Migration `008_search.sql`, `services/search.js` | FTS5-Index per Trigger je REGISTRY-Tabelle |
+| Export und Import | `services/transfer.js`, `routes/transfer.js`, `manager.install` | Export = `VACUUM INTO` der Projekt-DB als `*.plprojekt` (+ `meta.exported_at`). Import: Upload roh (`application/octet-stream`, `public/js/app.js`, `form[data-upload]`) → `transfer.stage` prüft (SQLite-Kopf, `integrity_check`, Version ≤ Code, Schema exakt wie `migrate(…, {upTo})`, Projektzeile) und legt `data/import/<token>.plprojekt` ab → Vorschau → `transfer.commit` mit `neu` / `ueberschreiben` (vorher Sicherung) / `kopie` (neue UID). `manager.install` ersetzt atomar (`.import` → Umbenennen, alte Datei als `.previous` bis zum erfolgreichen Öffnen, WAL-Reste gelöscht). **Neue Migrationen brauchen keine Anpassung**, der Schemavergleich erzeugt die Referenz aus den Migrationsdateien |
 | Neuer Objekttyp | — | REGISTRY, `nav.js`, Suche (Migration mit Triggern), `_refs.njk` + `_history.njk` einbinden, diese Übersicht ergänzen |
 
 ## Verzeichnisstruktur
@@ -106,6 +107,7 @@ Route (parsen, zod-validieren, Service aufrufen, rendern/redirect) → Service (
 data/app.db                              Registry: project_registry (uid, name, client, manager, Zeitraum, archived_at, …)
 data/projects/<uid>/project.db           alle Fachdaten eines Projekts (project_id = 1), Tabelle meta (uid, demo)
 data/backups/<uid>/project-….db          Sicherungen je Projekt
+data/import/<token>.plprojekt            Zwischenablage hochgeladener Importdateien (nach 24 h entfernt)
 ```
 Die Registry ist ein Cache; maßgeblich sind die Projekt-DBs. Der Scan beim Start (`manager.scan()`) ergänzt, aktualisiert und entfernt Einträge anhand der Ordner. Der Datenordner ist portabel.
 
@@ -167,6 +169,7 @@ erDiagram
 Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuellen Stand je Modul zeigt „Module im Überblick“.
 
 ### Routen (M7)
+Export/Import: `GET /projekte/:uid/export` (Download `*.plprojekt`) · `POST /projekte/import` (Rohdaten, Antwort JSON `location` oder `error`) · `GET /projekte/import/:token` (Vorschau, Konfliktwarnung) · `POST /projekte/import/:token/neu|ueberschreiben|kopie|abbrechen`.
 `/projekte` (Liste mit Registry-Daten, Fehlerzeile „Nicht lesbar“) · `/projekte/neu` · `POST /projekte` · `POST /projekte/:uid/wechseln|archivieren|wiederherstellen` (`:uid` = 16 Hexzeichen, sonst 404). Cookie `pid` enthält die UID.
 
 ### M7-Entscheidungen
@@ -183,6 +186,11 @@ Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuelle
 | Backup je Projekt in `BACKUP_DIR/<uid>/project-….db`, Registry wird nicht gesichert | Sicherungsalter und Hinweise gelten je Projekt; Registry ist wiederherstellbar |
 | Demo ist ein normales Projekt (`meta.demo = 1`), `--force` ersetzt nur dieses | Kein eigener Datenordner, keine Umgebungsvariable zum Umschalten |
 | Keine projektübergreifenden Funktionen (Suche, Portfolio) | Bewusst nicht gewünscht; die Registry cached deshalb keine Ampeln |
+| Export = Projekt-DB mit eigener Endung `.plprojekt`, kein ZIP | Die DB beschreibt sich selbst (UID, Version, Zeitstempel); keine Zusatzbibliothek; ZIP erst bei Dateianhängen sinnvoll |
+| Import zweistufig, UID bleibt erhalten; Konflikt → abbrechen / überschreiben (mit Sicherung) / Kopie | Bewusste Entscheidung des Nutzers; Überschreiben ohne Datenverlust rückgängig machbar; kein Merge |
+| Schema der Importdatei muss exakt der Referenz aus `migrate(…, {upTo: version})` entsprechen; `trusted_schema = OFF`, `enableDefensive` | Fremde Datei: keine eingeschleusten Trigger/Views, Migration älterer Dateien bleibt möglich |
+| Upload roh per `fetch` statt `multipart/form-data` | Keine neue Abhängigkeit (multer/busboy); `express.raw` mit Größengrenze |
+| Import schreibt keinen Verlaufseintrag (außer bei Kopie: Namenszusatz) | „Zuletzt geändert“ bliebe sonst der Importzeitpunkt und verfälschte die Warnung „vorhandener Stand ist neuer“ |
 
 ### Routen (M6)
 `/suche` (`?q`, `?typ`, `?archiv=1`) · `/zeitleiste` (`?typ` mehrfach, `?von`, `?bis`) · `/hilfe` (Einstieg) und `/hilfe/handbuch` (Benutzerhandbuch, aus `docs/benutzerhandbuch.md` gerendert) · Fehlerseiten 404/403/400/413/500. `npm run seed:demo` legt das Demo-Projekt als normales Projekt im Datenordner an (`--force` ersetzt nur das vorhandene Demo-Projekt).

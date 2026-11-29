@@ -265,7 +265,26 @@ Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `
 
 Eine Wiederherstellung innerhalb der Anwendung gibt es nicht.
 
-**Daten auf einen anderen Rechner mitnehmen:** Anwendung beenden und den ganzen Ordner `data/` kopieren. Auf dem anderen Rechner das Repository klonen, `npm install` ausführen, den Ordner `data/` hineinkopieren und starten. Die Anwendung muss dort mindestens denselben Stand haben; ein Projekt aus einer neueren Version erscheint in der Projektliste als „Nicht lesbar“ (dann das Repository aktualisieren).
+## Projekte exportieren und importieren
+
+So nehmen Sie **ein einzelnes Projekt** auf einen anderen Rechner mit, auf dem die Anwendung ebenfalls läuft:
+
+1. **Exportieren:** Unter „Projekte“ in der Zeile des Projekts auf **Exportieren** klicken. Ihr Browser speichert eine Datei wie `Projektname-2026-11-29.plprojekt`. Sie enthält das Projekt mit allen Daten und ist auch bei laufender Anwendung vollständig.
+2. Die Datei auf den anderen Rechner übertragen (USB-Stick, Netzlaufwerk). Behandeln Sie sie wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
+3. **Importieren:** Dort unter „Projekte“ oben auf **Importieren** klicken, die Datei auswählen und **Datei prüfen**. Die Anwendung zeigt, was die Datei enthält (Projekt, Auftraggeber, Exportzeitpunkt, letzte Änderung). Bis hierhin wurde nichts verändert.
+4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt.
+
+**Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Hat der Zielrechner ein Projekt mit derselben ID (zum Beispiel weil Sie es früher schon einmal übertragen haben), erscheint eine Warnung mit der letzten Änderung beider Stände. Ist der vorhandene Stand neuer als die Datei, wird das deutlich hervorgehoben. Sie wählen:
+
+- **Abbrechen:** Es bleibt alles, wie es ist.
+- **Vorhandenes überschreiben:** Das vorhandene Projekt wird vollständig durch den Inhalt der Datei ersetzt. Vorher legt die Anwendung automatisch eine Sicherung des bisherigen Stands an (siehe Datensicherung); die Meldung nennt ihren Dateinamen.
+- **Als Kopie importieren:** Die Datei wird als zusätzliches Projekt „Name (Kopie)“ mit neuer Projekt-ID angelegt, das vorhandene bleibt unverändert. Praktisch, um zwei Stände zu vergleichen.
+
+Änderungen werden **nicht zusammengeführt**. Arbeiten Sie deshalb nicht auf zwei Rechnern gleichzeitig am selben Projekt, sondern übergeben Sie es bewusst: exportieren, auf dem anderen Rechner überschreiben, dort weiterarbeiten.
+
+Die Anwendung nimmt nur unveränderte Projektdateien an. Stammt die Datei aus einer älteren Programmversion, wird sie beim Import auf den aktuellen Stand gebracht. Stammt sie aus einer **neueren**, lehnt die Anwendung sie ab; aktualisieren Sie dann zuerst die Anwendung auf dem Zielrechner.
+
+**Alle Daten auf einen anderen Rechner mitnehmen:** Anwendung beenden und den ganzen Ordner `data/` kopieren. Auf dem anderen Rechner das Repository klonen, `npm install` ausführen, den Ordner `data/` hineinkopieren und starten. Die Anwendung muss dort mindestens denselben Stand haben; ein Projekt aus einer neueren Version erscheint in der Projektliste als „Nicht lesbar“ (dann das Repository aktualisieren).
 
 ## Demo-Daten
 
@@ -301,5 +320,6 @@ Es wird als normales Projekt neben Ihren eigenen angelegt und erscheint im Proje
 - **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person auf einem Rechner gedacht und nur über `127.0.0.1` erreichbar.
 - **Kein Versand von E-Mails.** Sie verschicken Berichte und Protokolle selbst und vermerken es.
 - **Keine Ist-Kosten.** Die Anwendung kennt Budget, Toleranz und Zusatzkosten aus Änderungsanträgen, aber keine gebuchten Kosten.
-- **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Projektdatenbank.
+- **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Projektdatenbank. Ganze Projekte übertragen Sie als Datei (siehe „Projekte exportieren und importieren“).
+- **Kein Zusammenführen** von Ständen: Ein Import ersetzt ein vorhandenes Projekt vollständig oder legt eine Kopie an.
 - **Keine automatische Wiederherstellung** aus der Anwendung heraus (siehe Datensicherung).

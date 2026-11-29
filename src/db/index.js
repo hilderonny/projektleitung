@@ -77,8 +77,14 @@ class Database extends DatabaseSync {
 function openDb(dbPath) {
   if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new Database(dbPath);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
+  try {
+    db.pragma('journal_mode = WAL');
+    db.pragma('foreign_keys = ON');
+  } catch (err) {
+    // z. B. keine SQLite-Datei: Handle schließen, sonst bleibt die Datei (Windows) gesperrt
+    db.close();
+    throw err;
+  }
   return db;
 }
 
