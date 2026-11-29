@@ -173,7 +173,8 @@ function buildSnapshot(db, project, today, { basisId = null } = {}) {
 }
 
 // Vorschlag für den Berichtszeitraum und die Textfelder
-function draftFor(db, project, today, { basisId = null } = {}) {
+// author: Vorschlag für „Verfasser“ (Bearbeitername), sonst die Projektleitung
+function draftFor(db, project, today, { basisId = null, author = '' } = {}) {
   const snapshot = buildSnapshot(db, project, today, { basisId });
   const basis = basisId ? getDetail(db, project.id, basisId) : null;
   const from = snapshot.previous?.date || addDays(today, -14);
@@ -187,7 +188,7 @@ function draftFor(db, project, today, { basisId = null } = {}) {
     report_date: today,
     period_from: from,
     period_to: today,
-    author: project.manager || '',
+    author: author || project.manager || '',
     recipients: '',
     summary: '',
     achieved: activity.asText(achieved),

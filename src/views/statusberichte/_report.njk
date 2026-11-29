@@ -8,6 +8,7 @@
       · Berichtsdatum {{ r.report_date | datum }}
       {% if r.period_from or r.period_to %}· Berichtszeitraum {{ (r.period_from | datum) or '…' }} bis {{ (r.period_to | datum) or '…' }}{% endif %}
       <br>Verfasser: {{ r.author or '–' }} · Empfänger: {{ r.recipients or '–' }}
+      {% if savedBy %}<br>Gespeichert von {{ savedBy.actor }} am {{ savedBy.at }}{% endif %}
       {% if r.sent_on %}<br>Versendet am {{ r.sent_on | datum }}{% endif %}
     </p>
   </header>

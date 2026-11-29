@@ -1,4 +1,5 @@
 const express = require('express');
+const auditview = require('../services/auditview');
 const meetings = require('../services/meetings');
 const sh = require('../services/stakeholders');
 const references = require('../services/references');
@@ -125,7 +126,8 @@ mountRegister(router, {
       event_id: ev ? ev.id : '',
       title: ev ? ev.title : '',
       leader: ev ? ev.leader : '',
-      recorder: ev ? ev.recorder : '',
+      // Ohne Vorgabe des Regeltermins schreibt der Bearbeiter selbst Protokoll
+      recorder: (ev && ev.recorder) || req.user?.name || '',
       participants_text: ev ? ev.participants : '',
       // „Ziel / Agenda“ des Regeltermins als Vorlage für die Agenda
       agenda: ev ? ev.purpose : '',
@@ -213,6 +215,7 @@ router.get(`${BASE}/:id/druck`, (req, res) => {
     item: m,
     project: req.project,
     ...meetings.printModel(db, req.project.id, m, today),
+    createdBy: auditview.createdBy(db, 'meeting', m.id),
     backUrl: `${BASE}/${m.id}`,
   });
 });

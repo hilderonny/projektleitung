@@ -1,6 +1,7 @@
 // Statusberichte: Liste, Generator (neu), Detail, Druckansicht, Archiv.
 // Es gibt bewusst keine Bearbeiten-Route: gespeicherte Berichte bleiben unverändert.
 const express = require('express');
+const auditview = require('../services/auditview');
 const reports = require('../services/statusreports');
 const comm = require('../services/comm');
 const references = require('../services/references');
@@ -64,7 +65,10 @@ router.get(`${BASE}/neu`, (req, res) => {
   const basisId = idParam(req.query.basis);
   if (basisId && !reports.get(db, req.project.id, basisId))
     throw notFound('Der Bericht, der korrigiert werden soll, existiert nicht.');
-  const draft = reports.draftFor(db, req.project, todayIso(), { basisId: basisId || null });
+  const draft = reports.draftFor(db, req.project, todayIso(), {
+    basisId: basisId || null,
+    author: req.user.name,
+  });
   res.render(
     'statusberichte/form',
     formModel(req, { values: draft.values, snapshot: draft.snapshot, basis: draft.basis }),
@@ -125,6 +129,7 @@ router.get(`${BASE}/:id`, (req, res) => {
     refs: references.forEntity(db, req.project.id, 'status_report', req.item.id),
     refEntity: { type: 'status_report', id: req.item.id },
     historyRef: { type: 'status_report', id: req.item.id },
+    savedBy: auditview.createdBy(db, 'status_report', req.item.id),
     readonly: Boolean(req.item.archived_at),
   });
 });
@@ -133,6 +138,7 @@ router.get(`${BASE}/:id/druck`, (req, res) => {
   res.render('statusberichte/druck', {
     title: `${req.item.code} ${req.item.title}`,
     r: req.item,
+    savedBy: auditview.createdBy(req.db, 'status_report', req.item.id),
     backUrl: `${BASE}/${req.item.id}`,
   });
 });

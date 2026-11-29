@@ -5,7 +5,7 @@
 <article class="report">
   <header class="report-head">
     <h1>{{ 'Einladung' if invitation else 'Protokoll' }}: {{ item.title }}</h1>
-    <p class="report-meta">{{ project.name }} · {{ item.code }}{% if item.event %} · Regeltermin {{ item.event.code }} {{ item.event.title }}{% endif %}{% if not invitation %} · Status: {{ item.status }}{% if item.sent_on %}, versendet am {{ item.sent_on | datum }}{% endif %}{% endif %}</p>
+    <p class="report-meta">{{ project.name }} · {{ item.code }}{% if item.event %} · Regeltermin {{ item.event.code }} {{ item.event.title }}{% endif %}{% if not invitation %} · Status: {{ item.status }}{% if item.sent_on %}, versendet am {{ item.sent_on | datum }}{% endif %}{% endif %}{% if createdBy %}<br>Angelegt von {{ createdBy.actor }} am {{ createdBy.at }}{% endif %}</p>
   </header>
 
   <div class="table-wrap"><table class="table report-table">

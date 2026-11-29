@@ -12,10 +12,23 @@
   <div class="print-bar no-print">
     <a class="btn" href="{{ backUrl or '/' }}">← Zurück</a>
     <button class="btn btn-primary" type="button" data-action="print">{{ ui.icon('printer') }}<span>Drucken</span></button>
-    <span class="small muted">Tipp: Im Druckdialog „Kopf- und Fußzeilen“ ausschalten und bei Bedarf „Hintergrundgrafiken“ einschalten.</span>
+    <span class="small muted">Tipp: Im Druckdialog „Kopf- und Fußzeilen“ des Browsers ausschalten (die Anwendung druckt ihre eigene Kopfzeile) und bei Bedarf „Hintergrundgrafiken“ einschalten.</span>
   </div>
   <main class="print-page">
-    {% block content %}{% endblock %}
+    {# Der Tabellenkopf wiederholt sich beim Drucken auf jeder Seite (Kopfzeile) #}
+    <table class="print-frame">
+      <thead>
+        <tr><td>
+          <div class="print-header">
+            <span>{{ project.name if project }}{% if title %} · {{ title }}{% endif %}</span>
+            <span>Gedruckt am {{ printedAt }} von {{ user.name if user and user.name else 'Unbekannt (kein Bearbeitername festgelegt)' }}</span>
+          </div>
+        </td></tr>
+      </thead>
+      <tbody><tr><td>
+        {% block content %}{% endblock %}
+      </td></tr></tbody>
+    </table>
   </main>
 </body>
 </html>

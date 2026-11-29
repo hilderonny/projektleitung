@@ -681,6 +681,21 @@ function tableOf(type) {
   return REGISTRY[type]?.table ?? TYPE_TABLES[type] ?? null;
 }
 
+// Wer hat das Objekt angelegt und wann? { actor, at } aus dem Prüfprotokoll, null ohne Eintrag
+// (angelegt vor Einführung des Prüfprotokolls)
+function createdBy(db, type, id) {
+  const table = tableOf(type);
+  if (!table) return null;
+  const e = db
+    .prepare(
+      `SELECT actor, at FROM audit_log WHERE tbl = ? AND row_id = ? AND op = 'insert'
+       ORDER BY id LIMIT 1`,
+    )
+    .get(table, id);
+  if (!e) return null;
+  return { actor: e.actor || UNKNOWN, at: formatTimestamp(parseUtc(e.at)) };
+}
+
 // Bezeichnung eines vorhandenen Objekts („T-001 Firewall freischalten“), null wenn es fehlt
 function objectLabel(db, type, id) {
   const table = tableOf(type);
@@ -692,6 +707,7 @@ function objectLabel(db, type, id) {
 module.exports = {
   TABLE_LABELS,
   objectLabel,
+  createdBy,
   FIELDS,
   BY_TABLE,
   HIDDEN,

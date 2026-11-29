@@ -11,6 +11,12 @@ function formatDateTime(s) {
   return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}` : formatDate(s);
 }
 
+// Zeitpunkt (Date) in Ortszeit TT.MM.JJJJ HH:MM, z. B. für „Gedruckt am“
+function formatLocalDateTime(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(date.getDate())}.${p(date.getMonth() + 1)}.${date.getFullYear()} ${p(date.getHours())}:${p(date.getMinutes())}`;
+}
+
 function formatNumber(n, digits = 2) {
   if (n === null || n === undefined || n === '') return '';
   return Number(n).toLocaleString('de-DE', {
@@ -92,6 +98,7 @@ module.exports = {
   addWorkdays,
   formatDate,
   formatDateTime,
+  formatLocalDateTime,
   formatNumber,
   parseNumber,
   todayIso,

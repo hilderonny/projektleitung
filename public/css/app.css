@@ -1985,3 +1985,33 @@ del.history-old {
     display: none;
   }
 }
+
+/* Kopfzeile der Druckansicht: als Tabellenkopf, damit sie sich auf jeder gedruckten Seite wiederholt */
+.print-frame {
+  width: 100%;
+  border-collapse: collapse;
+}
+.print-frame > thead > tr > td,
+.print-frame > tbody > tr > td {
+  padding: 0;
+  vertical-align: top;
+}
+.print-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  padding-bottom: var(--s2);
+  margin-bottom: var(--s4);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+@media print {
+  .print-frame > thead {
+    display: table-header-group;
+  }
+  .print-header {
+    margin-bottom: 4mm;
+  }
+}

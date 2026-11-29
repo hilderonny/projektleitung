@@ -76,6 +76,8 @@ function createApp({ manager, config, logger }) {
     res.locals.nav = buildNav(req.path);
     res.locals.quickCreate = quickCreate;
     res.locals.currentUrl = req.originalUrl;
+    // Für die Kopfzeile von Ausdrucken („Gedruckt am … von …“)
+    res.locals.printedAt = fmt.formatLocalDateTime(new Date());
     next();
   });
 
