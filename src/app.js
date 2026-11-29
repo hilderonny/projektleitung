@@ -6,7 +6,7 @@ const fmt = require('./lib/format');
 const { markHtml } = require('./lib/highlight');
 const { buildNav, quickCreate } = require('./nav');
 const { notFoundHandler, errorHandler } = require('./middleware/errors');
-const { cookiesAndFlash, csrf, projectContext } = require('./middleware/context');
+const { cookiesAndFlash, csrf, projectContext, userContext } = require('./middleware/context');
 
 function createApp({ manager, config, logger }) {
   const app = express();
@@ -68,6 +68,7 @@ function createApp({ manager, config, logger }) {
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookiesAndFlash);
   app.use(csrf);
+  app.use(userContext(manager));
   app.use(projectContext(manager));
 
   app.use((req, res, next) => {
@@ -85,6 +86,7 @@ function createApp({ manager, config, logger }) {
   app.use(require('./routes/home'));
   app.use(require('./routes/cockpit'));
   app.use(require('./routes/help'));
+  app.use(require('./routes/settings'));
   app.use(require('./routes/search'));
   app.use(require('./routes/timeline'));
   app.use(require('./routes/statusreports'));

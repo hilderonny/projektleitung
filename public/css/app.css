@@ -256,6 +256,29 @@ a:hover {
   margin-top: auto;
   font-size: 0.82rem;
 }
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px var(--s2);
+  margin-bottom: var(--s2);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.sidebar-user:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.sidebar-user[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.sidebar-user-missing {
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 600;
+}
 
 .main {
   min-width: 0;

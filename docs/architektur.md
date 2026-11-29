@@ -12,6 +12,7 @@ Aufbau: **Fortschritt** → **Module im Überblick** (was kann die Anwendung heu
 | M5 Cockpit | fertig (Etappen: Ampeln, Dashboard, Lücken & Hinweise · Statusberichte, Backup · Review, Einarbeitung, Heads-up) |
 | M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku · Export/Import einzelner Projekte) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
+| M8 Nachvollziehbarkeit | in Arbeit (Etappen: **Bearbeitername und Einstellungen ✔** · Prüfprotokoll per Trigger mit Abdeckungstest · Verlauf je Seite aus dem Prüfprotokoll · Druckfußzeile und Verfasser bei Berichten) |
 
 ## Module im Überblick
 Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (FK), sonst Freitext. Felder `id`, `project_id`, `created_at`, `updated_at`, `archived_at` sind weggelassen. Bedienung aus Anwendersicht: `docs/benutzerhandbuch.md`.
@@ -69,6 +70,7 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 | Register-Module | `services/register.js` + `routes/crud.js` (`mountRegister`) | Liste, Neu, Detail, Bearbeiten, Status (htmx), Archiv; Module liefern Schema, Anreicherung (Ampel, `hints`), Views |
 | Formularfelder: Pflicht, empfohlen, optional | Makro `ui.field` (`required`, `recommended`, `placeholder`, `hint`) | Pflicht = Schema lehnt ab (Sternchen). Empfohlen = Speichern geht, fehlt es, meldet das Modul einen Hinweis; die Markierung kommt aus **derselben Liste** wie der Hinweis (Muster: `projects.RECOMMENDED` → `recommendedFields` → Template, Test vergleicht Markierung und Liste). Platzhalter nur für ein kurzes Beispiel („z. B. …“), die Regel steht im `hint` unter dem Feld. Hilfetexte je Seite nach dem Muster Wozu? · Wie mache ich es gut? · Beispiel (gut/weniger gut, aus dem Demo-Projekt). Test-Helfer `recommendedIn(html)` in `test/helpers.js`. **Falle:** `recommended` nur mit `true` oder gar nicht übergeben; das Makro prüft `=== true`, weil ein undefinierter Wert (Import `with context`) sonst auf die Kontextvariable `recommended` zurückfällt. Stand: umgesetzt in allen Modulen mit Formularen (Projektauftrag bis Glossar). Neue Module bitte nach demselben Muster anlegen: `_help.njk` je Modul, `RECOMMENDED` im Service, `recommended` im formModel, Test mit `recommendedIn`. **Ausnahme Projekttagebuch und Statusberichte:** Gespeicherte Einträge sind unveränderlich, daher nur Hilfetext, Platzhalter und `hint`, keine Markierung „empfohlen“ und keine Feld-Hinweise (Tests prüfen das) |
 | Abschnitte abhängig von einem Feld | `public/js/app.js` (`applyShowIf`) | `data-show-if-field="kind" data-show-if-value="woche"` an einem Element blendet es aus, solange das gleichnamige Feld im selben Formular einen anderen Wert hat. Ohne JavaScript bleibt alles sichtbar. Einzelne Felder über `ui.field(…, showIf='kind=lesson')`. Genutzt im Tagebuch (Abschnitt Wochenrückblick; der Server verwirft die Felder bei Tageseinträgen) , bei Lessons Learned (Felder je Art), Abnahmen (Nachbesserung, Neutermin, Begründung je Ergebnis), Entscheidungen (Abschnitt „Überholt“) und Änderungsanträgen („Umgesetzt am“). Außer beim Tagebuch bleiben ausgeblendete Inhalte gespeichert |
+| Bearbeiter | `services/appsettings.js`, Tabelle `app_settings` in `app.db`, `middleware/context.js` (`userContext`), `/einstellungen` | Name je Installation (nicht je Projekt) und zufällige Instanz-ID; `req.user` / `res.locals.user` = `{ name, instanceId }`. Leerer Name = Hinweis in der Seitenleiste, keine Sperre. Kennzeichnung, keine Authentifizierung |
 | Archiv | Spalte `archived_at` | Soft-Delete; archivierte Objekte in der Archivansicht der Listen (z. B. `?archiv=1`), wiederherstellbar |
 | Ampeln, Fristen, Überfälligkeit | `services/status.js` | Rein, „heute“ wird als Parameter übergeben. Die **Routen** ermitteln „heute“ per `todayIso()` (Echtzeit); Routentests mit festem Datum daher über `t.mock.timers.enable({ apis: ['Date'], now })` |
 | Suche | Migration `008_search.sql`, `services/search.js` | FTS5-Index per Trigger je REGISTRY-Tabelle |
@@ -96,7 +98,7 @@ public/                  css/app.css, js/app.js, vendor/htmx.min.js, icons.svg
 scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt)
 test/                    node:test
 docs/                    architektur, annahmen, benutzerhandbuch
-data/                    app.db (Registry), projects/<uid>/project.db, backups/<uid>/, logs/ (nicht im Git)
+data/                    app.db (Registry, Einstellungen), projects/<uid>/project.db, backups/<uid>/, logs/ (nicht im Git)
 ```
 
 ## Schichten
@@ -105,11 +107,12 @@ Route (parsen, zod-validieren, Service aufrufen, rendern/redirect) → Service (
 ## Datenhaltung (M7)
 ```
 data/app.db                              Registry: project_registry (uid, name, client, manager, Zeitraum, archived_at, …)
+                                         und app_settings (user_name, instance_id; kein Cache, M8)
 data/projects/<uid>/project.db           alle Fachdaten eines Projekts (project_id = 1), Tabelle meta (uid, demo)
 data/backups/<uid>/project-….db          Sicherungen je Projekt
 data/import/<token>.plprojekt            Zwischenablage hochgeladener Importdateien (nach 24 h entfernt)
 ```
-Die Registry ist ein Cache; maßgeblich sind die Projekt-DBs. Der Scan beim Start (`manager.scan()`) ergänzt, aktualisiert und entfernt Einträge anhand der Ordner. Der Datenordner ist portabel.
+Die Registry ist ein Cache; maßgeblich sind die Projekt-DBs. Ausnahme in `app.db`: `app_settings` (Bearbeitername, Instanz-ID) gehört zur Installation und ist nicht wiederherstellbar; bei Verlust wird der Name neu eingetragen und eine neue Instanz-ID vergeben. Der Scan beim Start (`manager.scan()`) ergänzt, aktualisiert und entfernt Einträge anhand der Ordner. Der Datenordner ist portabel.
 
 ## Datenmodell (Übersicht, wächst mit Meilensteinen)
 Gilt je Projekt-DB (Migrationslinie `migrations/project/`, zusätzlich `009_meta.sql` mit der Tabelle `meta`).
@@ -167,6 +170,17 @@ erDiagram
 
 ## Anhang: Routen und Entscheidungen je Meilenstein
 Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuellen Stand je Modul zeigt „Module im Überblick“.
+
+### Routen (M8)
+`GET/POST /einstellungen` (Bearbeitername; ohne aktives Projekt erreichbar).
+
+### M8-Entscheidungen
+| Entscheidung | Begründung |
+|---|---|
+| Bearbeitername je Installation in `app.db` (`app_settings`), nicht je Projekt | Der Name beschreibt, wer diese Installation bedient; er wandert nicht mit einer exportierten Projektdatei mit |
+| Zufällige Instanz-ID (16 Hexzeichen) per App-Migration 002 | Unterscheidet gleichnamige Bearbeiter auf verschiedenen Rechnern |
+| Kein Login, kein Zwang: leerer Name = Hinweis in der Seitenleiste | Einzelnutzer-Werkzeug; der Name ist Kennzeichnung, keine Authentifizierung |
+| Geplant: Einträge speichern den Namen als Text-Schnappschuss, Altbestand „Unbekannt“ | Name bleibt nach Export/Import und späterer Umbenennung korrekt |
 
 ### Routen (M7)
 Export/Import: `GET /projekte/:uid/export` (Download `*.plprojekt`) · `POST /projekte/import` (Rohdaten, Antwort JSON `location` oder `error`) · `GET /projekte/import/:token` (Vorschau, Konfliktwarnung) · `POST /projekte/import/:token/neu|ueberschreiben|kopie|abbrechen`.

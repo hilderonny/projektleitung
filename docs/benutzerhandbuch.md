@@ -8,22 +8,24 @@ Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) 
 
 **1. Anwendung starten.** Öffnen Sie ein Terminal im Projektordner und geben Sie `npm start` ein. Öffnen Sie dann im Browser `http://127.0.0.1:3000`.
 
-**2. Projekt anlegen.** Beim ersten Start fragt Sie die Anwendung nach dem Projektnamen. Auftraggeber und Projektleitung können Sie gleich mit eintragen.
+**2. Ihren Namen eintragen.** Unten links in der Seitenleiste steht „Bearbeitername festlegen“. Tragen Sie dort unter „Einstellungen“ Ihren Namen ein (siehe [Einstellungen und Bearbeitername](#einstellungen-und-bearbeitername)).
 
-**3. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
+**3. Projekt anlegen.** Beim ersten Start fragt Sie die Anwendung nach dem Projektnamen. Auftraggeber und Projektleitung können Sie gleich mit eintragen.
+
+**4. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
 
 - Auftraggeber, Projektleitung, Start- und Endtermin, Budgetrahmen
 - das Hauptziel in einem Satz und mindestens ein messbares Erfolgskriterium
 - was im Umfang enthalten ist und was ausdrücklich **nicht**
 - die Toleranzen (zum Beispiel Termin ± 7 Tage, Budget ± 10 %). Sie bestimmen später die Ampeln.
 
-**4. Menschen erfassen.** Unter „Stakeholder“ legen Sie Auftraggeber, Fachbereich, Lieferanten und Betrieb an. Wichtig sind Einfluss, Interesse und die Haltung (unterstützend, neutral, skeptisch).
+**5. Menschen erfassen.** Unter „Stakeholder“ legen Sie Auftraggeber, Fachbereich, Lieferanten und Betrieb an. Wichtig sind Einfluss, Interesse und die Haltung (unterstützend, neutral, skeptisch).
 
-**5. Meilensteine anlegen.** Unter „Meilensteine“ tragen Sie die wichtigen Termine ein, zum Beispiel „Anforderungen freigegeben“ und „Go-live“.
+**6. Meilensteine anlegen.** Unter „Meilensteine“ tragen Sie die wichtigen Termine ein, zum Beispiel „Anforderungen freigegeben“ und „Go-live“.
 
-**6. Aufgaben und Risiken.** Legen Sie unter „Aufgaben“ an, was als Nächstes ansteht (eine Person, ein Datum, ein Ergebnis). Unter „RAID-Log“ halten Sie Risiken fest, die Ihnen Sorgen machen.
+**7. Aufgaben und Risiken.** Legen Sie unter „Aufgaben“ an, was als Nächstes ansteht (eine Person, ein Datum, ein Ergebnis). Unter „RAID-Log“ halten Sie Risiken fest, die Ihnen Sorgen machen.
 
-**7. Wochenreview.** Einmal pro Woche öffnen Sie „Wochenreview“ und gehen die Checkliste durch. Das dauert etwa 30 Minuten und hält alles aktuell.
+**8. Wochenreview.** Einmal pro Woche öffnen Sie „Wochenreview“ und gehen die Checkliste durch. Das dauert etwa 30 Minuten und hält alles aktuell.
 
 > Tipp: Sie müssen nicht alles sofort ausfüllen. Die Anwendung weist Sie unter „Lücken & Hinweise“ darauf hin, was fehlt, ohne Sie zu blockieren.
 
@@ -244,9 +246,19 @@ Unter „Einarbeitung“ stellt die Anwendung zusammen, was eine Vertretung wiss
 ### Heads-up
 Unter „Heads-up“ stehen kurze Notizen, die in keine Tabelle passen („Urlaub im Kernteam“, „Wartungsfenster am Sonntag“). Sie erscheinen auf der Startseite, bis das Ablaufdatum erreicht ist oder Sie sie als erledigt markieren.
 
+## Einstellungen und Bearbeitername
+
+Unten links in der Seitenleiste steht Ihr Name („Bearbeiter: …“). Ein Klick darauf öffnet die **Einstellungen**. Solange noch kein Name eingetragen ist, steht dort hervorgehoben „Bearbeitername festlegen“.
+
+**Wozu?** Die Anwendung hat keine Anmeldung. Damit trotzdem nachvollziehbar bleibt, wer etwas geändert hat, tragen Sie hier einmal Ihren Namen ein. Er wird bei Änderungen im Verlauf vermerkt und erscheint auf Ausdrucken als erstellende Person. Das ist besonders wichtig, wenn ein Projekt exportiert und auf einem anderen Rechner von jemand anderem weiterbearbeitet wird.
+
+Der Name gilt für diese Installation (alle Projekte auf diesem Rechner), nicht für ein einzelnes Projekt. Daneben zeigt die Seite eine automatisch vergebene **Kennung dieser Installation**. Sie unterscheidet zwei Personen mit gleichem Namen auf verschiedenen Rechnern.
+
+Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
+
 ## Datensicherung und Wiederherstellung
 
-Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.db`). Die Projektliste in `data/app.db` ist nur ein Hilfsverzeichnis und wird beim Start bei Bedarf neu aufgebaut.
+Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.db`). `data/app.db` enthält die Projektliste (ein Hilfsverzeichnis, das beim Start bei Bedarf neu aufgebaut wird) und die [Einstellungen](#einstellungen-und-bearbeitername). Geht `app.db` verloren, sind keine Projektdaten betroffen; Sie tragen dann nur Ihren Namen erneut ein, und die Installation erhält eine neue Kennung.
 
 **Sichern:**
 

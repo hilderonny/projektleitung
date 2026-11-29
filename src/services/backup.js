@@ -1,6 +1,7 @@
 // Datensicherung je Projekt: konsistente Kopie der Projektdatenbank per VACUUM INTO (auch bei
 // laufender App und WAL-Modus sicher) in <backupDir>/<uid>/ mit Zeitstempel im Dateinamen.
-// Die Registry (app.db) wird nicht gesichert, sie lässt sich aus den Projekten neu aufbauen.
+// app.db wird nicht gesichert: Die Registry lässt sich aus den Projekten neu aufbauen, die
+// Einstellungen (Bearbeitername, Instanz-ID) sind keine Projektdaten.
 const fs = require('node:fs');
 const path = require('node:path');
 

@@ -70,13 +70,13 @@ Die Anwendung bindet immer nur an `127.0.0.1`; das ist bewusst nicht einstellbar
 Jedes Projekt hat eine **eigene Datenbank**. Alles liegt im Ordner `data/` (nicht im Git):
 
 ```
-data/app.db                          Projektliste (Registry, nur ein Cache)
+data/app.db                          Projektliste (Registry, Cache) und Einstellungen (Bearbeitername)
 data/projects/<Projekt-ID>/project.db   alle Daten eines Projekts (SQLite)
 data/backups/<Projekt-ID>/           Sicherungen project-JJJJMMTT-HHMMSS.db
 data/logs/app.log                    Protokoll (Fehler mit Fehler-ID)
 ```
 
-Die Projekt-ID ist eine zufällige, 16-stellige Kennung (Kleinbuchstaben und Ziffern); der Projektname steht nicht im Pfad. Die `app.db` lässt sich jederzeit löschen: Beim Start wird sie aus den Projektordnern neu aufgebaut.
+Die Projekt-ID ist eine zufällige, 16-stellige Kennung (Kleinbuchstaben und Ziffern); der Projektname steht nicht im Pfad. Die `app.db` lässt sich löschen, ohne Projektdaten zu verlieren: Beim Start wird die Projektliste aus den Projektordnern neu aufgebaut. Verloren gehen nur der Bearbeitername (unter „Einstellungen“ neu eintragen) und die Kennung der Installation.
 
 ## Ein Projekt exportieren und importieren
 

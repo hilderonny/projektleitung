@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const projects = require('../services/projects');
+const appsettings = require('../services/appsettings');
 
 function parseCookies(header) {
   const out = {};
@@ -65,7 +66,14 @@ function csrf(req, res, next) {
 // Aktives Projekt bestimmen (Cookie 'pid' = UID), Projektliste für den Umschalter bereitstellen.
 // req.db ist die Datenbank des aktiven Projekts; req.project hat dort immer die id 1 und zusätzlich die uid.
 function projectContext(manager) {
-  const open = ['/projekte/neu', '/projekte', '/hilfe', '/hilfe/handbuch', '/health'];
+  const open = [
+    '/projekte/neu',
+    '/projekte',
+    '/hilfe',
+    '/hilfe/handbuch',
+    '/health',
+    '/einstellungen',
+  ];
   return (req, res, next) => {
     req.projects = manager;
     const list = manager.list();
@@ -98,4 +106,13 @@ function projectContext(manager) {
   };
 }
 
-module.exports = { cookiesAndFlash, csrf, projectContext, setCookie, parseCookies };
+// Bearbeiter dieser Instanz (app.db) für Verlauf und Ausdrucke: req.user = { name, instanceId }
+function userContext(manager) {
+  return (req, res, next) => {
+    req.user = appsettings.currentUser(manager.registry);
+    res.locals.user = req.user;
+    next();
+  };
+}
+
+module.exports = { cookiesAndFlash, csrf, projectContext, userContext, setCookie, parseCookies };

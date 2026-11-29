@@ -29,6 +29,10 @@
         {% endfor %}
       </nav>
       <div class="sidebar-foot muted">
+        <a class="sidebar-user{% if not user.name %} sidebar-user-missing{% endif %}" href="/einstellungen"{% if path == '/einstellungen' %} aria-current="page"{% endif %}>
+          {% if user.name %}{{ ui.icon('users') }}<span>Bearbeiter: {{ user.name }}</span>
+          {% else %}{{ ui.icon('alert') }}<span>Bearbeitername festlegen</span>{% endif %}
+        </a>
         <button class="btn btn-quiet btn-sm" type="button" data-action="toggle-theme" title="Darstellung wechseln">
           {{ ui.icon('sun') }}<span>Darstellung: <span data-theme-label>System</span></span>
         </button>
