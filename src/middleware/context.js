@@ -121,4 +121,28 @@ function userContext(manager) {
   };
 }
 
-module.exports = { cookiesAndFlash, csrf, projectContext, userContext, setCookie, parseCookies };
+// Desktop-Betrieb (desktop/main.js): nur das eigene Fenster kommt herein. Es setzt beim Start das
+// Cookie pl_access mit einem Zufallstoken; andere lokale Prozesse kennen es nicht.
+const ACCESS_COOKIE = 'pl_access';
+function accessGuard(token) {
+  const expected = Buffer.from(token);
+  return (req, res, next) => {
+    const given = Buffer.from(parseCookies(req.headers.cookie)[ACCESS_COOKIE] || '');
+    if (given.length === expected.length && crypto.timingSafeEqual(given, expected)) return next();
+    return res
+      .status(403)
+      .type('text')
+      .send('Kein Zugriff. Bitte öffnen Sie die Desktop-Anwendung.');
+  };
+}
+
+module.exports = {
+  cookiesAndFlash,
+  csrf,
+  projectContext,
+  userContext,
+  setCookie,
+  parseCookies,
+  accessGuard,
+  ACCESS_COOKIE,
+};

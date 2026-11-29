@@ -6,7 +6,7 @@ Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) 
 
 ## Einstieg in 10 Minuten
 
-**1. Anwendung starten.** Öffnen Sie ein Terminal im Projektordner und geben Sie `npm start` ein. Öffnen Sie dann im Browser `http://127.0.0.1:3000`.
+**1. Anwendung starten.** Haben Sie die [Desktop-Anwendung](#desktop-anwendung) installiert, starten Sie „Projektleitung“ wie jedes andere Programm. Sonst öffnen Sie ein Terminal im Projektordner, geben `npm start` ein und öffnen dann im Browser `http://127.0.0.1:3000`.
 
 **2. Ihren Namen eintragen.** Unten links in der Seitenleiste steht „Bearbeitername festlegen“. Tragen Sie dort unter „Einstellungen“ Ihren Namen ein (siehe [Einstellungen und Bearbeitername](#einstellungen-und-bearbeitername)).
 
@@ -267,6 +267,29 @@ Jede Änderung an einem Projekt wird mit Zeitpunkt, Ihrem Namen und dem Stand vo
 
 Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
 
+## Desktop-Anwendung
+
+Die Anwendung gibt es auch als eigenständiges Programm für Windows, macOS und Linux. Es sieht genauso aus und kann dasselbe wie die Browser-Version, braucht aber weder Terminal noch Browser. Wie Sie es bauen und installieren, beschreibt `docs/desktop.md` im Projektordner.
+
+**Starten und beenden:** Starten Sie „Projektleitung“ über das Startmenü, das Dock oder das Anwendungsmenü. Schließen Sie das Fenster, ist die Anwendung beendet und alle Daten sind sauber gespeichert. Ein zweiter Start öffnet kein zweites Fenster, sondern holt das vorhandene nach vorn.
+
+**Wo liegen meine Daten?** Im Benutzerordner, nicht im Programmordner: unter Windows `%APPDATA%Projektleitungdata`, unter macOS `~/Library/Application Support/Projektleitung/data`, unter Linux `~/.config/Projektleitung/data`. **Hilfe → Über Projektleitung** zeigt die genauen Pfade, **Datei → Datenordner öffnen** öffnet den Ordner. Deinstallieren löscht die Daten nicht.
+
+**Menü:**
+
+- **Datei:** Startseite, Einstellungen, **Sicherung aller Projekte erstellen**, Daten- und Sicherungsordner öffnen, Drucken, Beenden.
+- **Bearbeiten:** Rückgängig, Ausschneiden, Kopieren, Einfügen. Dasselbe bietet die rechte Maustaste, in Textfeldern mit Rechtschreibvorschlägen.
+- **Ansicht:** Zurück und Vorwärts (auch <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> oder die Maustasten), Neu laden, Vergrößern und Verkleinern.
+- **Hilfe:** dieses Handbuch (<kbd>F1</kbd>), Protokollordner, Versionsinfo.
+
+**Drucken und PDF:** <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnet den Druckdialog Ihres Systems. Für ein PDF wählen Sie dort unter Windows den Drucker „Microsoft Print to PDF“, unter macOS die Schaltfläche „PDF“, unter Linux „In Datei drucken“.
+
+**Exportieren:** Beim Export fragt die Anwendung, wohin die Datei `*.plprojekt` gespeichert werden soll.
+
+**Projekte aus der Browser-Version übernehmen:** Exportieren Sie jedes Projekt in der Browser-Version und importieren Sie es in der Desktop-Anwendung (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
+
+Links auf fremde Internetseiten öffnen sich in Ihrem normalen Browser.
+
 ## Datensicherung und Wiederherstellung
 
 Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.db`). `data/app.db` enthält die Projektliste (ein Hilfsverzeichnis, das beim Start bei Bedarf neu aufgebaut wird) und die [Einstellungen](#einstellungen-und-bearbeitername). Geht `app.db` verloren, sind keine Projektdaten betroffen; Sie tragen dann nur Ihren Namen erneut ein, und die Installation erhält eine neue Kennung.
@@ -277,11 +300,11 @@ Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.
 npm run backup
 ```
 
-Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopieren Sie Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
+In der [Desktop-Anwendung](#desktop-anwendung) wählen Sie stattdessen **Datei → Sicherung aller Projekte erstellen**. Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopieren Sie Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
 
 **Wiederherstellen (eine Datei zurückkopieren):**
 
-1. Anwendung beenden (<kbd>Strg</kbd>+<kbd>C</kbd> im Terminal).
+1. Anwendung beenden (<kbd>Strg</kbd>+<kbd>C</kbd> im Terminal bzw. Fenster der Desktop-Anwendung schließen).
 2. Die aktuelle `data/projects/<Projekt-ID>/project.db` zur Sicherheit umbenennen. Vorhandene Dateien `project.db-wal` und `project.db-shm` im selben Ordner löschen.
 3. Die gewünschte Sicherung nach `data/projects/<Projekt-ID>/project.db` kopieren.
 4. Anwendung wieder starten.

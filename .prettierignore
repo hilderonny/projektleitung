@@ -6,3 +6,5 @@ public/vendor/
 *.njk
 *.sql
 package-lock.json
+dist/
+build/icon.png

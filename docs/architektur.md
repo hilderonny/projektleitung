@@ -13,6 +13,7 @@ Aufbau: **Fortschritt** → **Module im Überblick** (was kann die Anwendung heu
 | M7 Datenbank je Projekt | fertig (Etappen: Manager und Migrationslinien · Anwendung auf `req.db` umgestellt, Demo-Projekt · Backup je Projekt · Portabilitätstest, Doku · Export/Import einzelner Projekte) |
 | M6 Feinschliff | fertig (Etappen: Suche, Fehlerseiten · Zeitleiste, Demo-Seed · Hilfetexte, Benutzerhandbuch, README, Aufräumen) |
 | M8 Nachvollziehbarkeit | fertig (Etappen: Bearbeitername und Einstellungen · Prüfprotokoll per Trigger mit Abdeckungstest · Verlauf je Seite aus dem Prüfprotokoll · Kopfzeile und Verfasser auf Ausdrucken) |
+| M9 Desktop-Anwendung | fertig (Electron-Hülle mit Server im selben Prozess, Zugangstoken, Installer für Windows/macOS/Linux; Windows-Build geprüft, Anleitung `docs/desktop.md`) |
 
 ## Module im Überblick
 Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (FK), sonst Freitext. Felder `id`, `project_id`, `created_at`, `updated_at`, `archived_at` sind weggelassen. Bedienung aus Anwendersicht: `docs/benutzerhandbuch.md`.
@@ -84,7 +85,8 @@ Stand des Codes, je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakehol
 ```
 projekt-handbuch/        Fachliche Spezifikation (read-only)
 src/
-  server.js              Einstieg: Config, DB-Manager (Scan), listen auf 127.0.0.1; beim Beenden Checkpoint
+  server.js              Einstieg für npm start: Node-Version prüfen, start.js aufrufen, SIGINT/SIGTERM
+  start.js               start(config) → { port, url, manager, close }: DB-Manager (Scan), listen auf 127.0.0.1 (Port 0 = frei), close mit Checkpoint
   app.js                 createApp({db, config}) – Middleware, Routen, Fehlerseiten
   config.js              Umgebungsvariablen (PORT, DATA_DIR, BACKUP_DIR, LOG_DIR)
   logger.js              Konsole + Datei mit Zeitstempel
@@ -98,9 +100,11 @@ src/
   nav.js                 Navigationsgruppen
 migrations/              app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
 public/                  css/app.css, js/app.js, vendor/htmx.min.js, icons.svg
-scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt)
+scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt), desktop.js (Electron ohne ELECTRON_RUN_AS_NODE), make-icon.js
+desktop/main.js          Electron-Hülle (M9): Datenordner im Benutzerordner, freier Port, Zugangstoken, Menü, Beenden
+build/                   icon.svg + icon.png (Quelle der Installer-Icons); dist/ = Build-Ergebnis (nicht im Git)
 test/                    node:test
-docs/                    architektur, annahmen, benutzerhandbuch
+docs/                    architektur, annahmen, benutzerhandbuch, desktop (Build-Anleitung)
 data/                    app.db (Registry, Einstellungen), projects/<uid>/project.db, backups/<uid>/, logs/ (nicht im Git)
 ```
 
@@ -170,10 +174,27 @@ erDiagram
 | Navigation zeigt nur gebaute Module | Kein Prototyp-Eindruck mit toten Links |
 
 ## Teststrategie
-`node:test` + `supertest` gegen `createApp` mit einem Manager im Speichermodus (`createClient`, `appForDb`; Migrationen laufen real, je Projekt eine In-Memory-DB). `test/manager.test.js` und `test/portability.test.js` prüfen Registry, Scan, `SCHEMA_NEWER` und das Kopieren des Datenordners auf echten Dateien. Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx). `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
+`node:test` + `supertest` gegen `createApp` mit einem Manager im Speichermodus (`createClient`, `appForDb`; Migrationen laufen real, je Projekt eine In-Memory-DB). `test/manager.test.js` und `test/portability.test.js` prüfen Registry, Scan, `SCHEMA_NEWER` und das Kopieren des Datenordners auf echten Dateien. Schwerpunkte: reine Fachlogik (Ampeln, Fristen, Risikowert, RACI-Prüfung, IDs, Terminhistorie), Migrationen (vorwärts, idempotent, Constraints), Routen (Anlegen/Bearbeiten/Archivieren inkl. CSRF), Berichtsgenerator, Suche (Typen, Archiv, Projekttrennung, gefährliche Eingaben, Umlaute, Indexpflege), Zeitleiste, Seed (Mindestmengen, `--force`, produktive DB unberührt), Fehlerseiten (404/403/500, htmx), Desktop (`start()` mit freiem Port und Checkpoint, Zugangssperre). Die Electron-Hülle selbst ist nicht automatisch getestet; nach Änderungen an `desktop/main.js` `npm run desktop` und einen Build (`npm run dist`) von Hand prüfen. `npm test` und `npm run lint` müssen grün sein, bevor ein Meilenstein committet wird.
 
 ## Anhang: Routen und Entscheidungen je Meilenstein
 Chronologisch, neuester Meilenstein zuerst. Hier steht das *Warum*; den aktuellen Stand je Modul zeigt „Module im Überblick“.
+
+### M9-Entscheidungen (Desktop-Anwendung)
+Keine neuen Routen. Neue Middleware `accessGuard` (nur bei `config.accessToken`, also nur in der Desktop-Hülle).
+
+| Entscheidung | Begründung |
+|---|---|
+| Electron statt Tauri oder Browser-Starter | Überall dieselbe Chromium-Engine: Drucken (`<thead>`-Kopfzeile, M8), Download, Upload und `<dialog>` verhalten sich wie bisher getestet. Tauri bräuchte Rust und drei verschiedene Webviews (WebKitGTK unter Linux), ein Browser-Starter hängt an einem installierten Chromium |
+| Server im Electron-Hauptprozess, kein Kindprozess | Electron 45 bringt Node 24.22 mit `node:sqlite` (SQLite 3.54, FTS5, eigene Funktionen für das Prüfprotokoll) mit; geprüft. Ein Prozess, kein Port-Handshake, sauberes Beenden |
+| `src/start.js` als gemeinsame Startfunktion | Einzige Änderung am Bestand: `npm start` und die Hülle starten identisch; Port 0 wählt einen freien Port; `close()` ist idempotent und schreibt den Checkpoint |
+| Zufallstoken je Start als HttpOnly-Cookie `pl_access` | Ohne Login wäre der Server für jedes lokale Programm offen; das Token kennt nur das eigene Fenster. Im Browserbetrieb (`npm start`) bleibt alles wie bisher |
+| Datenordner `<userData>/data` (`%APPDATA%Projektleitung`, `~/Library/Application Support/Projektleitung`, `~/.config/Projektleitung`) | Programmordner ist nicht beschreibbar (Program Files, signierte `.app`, AppImage). `DATA_DIR` überschreibt weiter. Übernahme aus `./data` über Export/Import, kein Automatismus |
+| Eine Instanz (`requestSingleInstanceLock`), Beenden beim Schließen des letzten Fensters (auch macOS) | Zwei Prozesse auf demselben Datenordner wären unsicher; ohne Fenster soll kein Server weiterlaufen |
+| Fenster mit Sandbox, ohne Node, ohne Preload; fremde Adressen im Systembrowser, Berechtigungen abgelehnt | Die Seite ist eine normale Web-App und braucht keinen Zugriff auf Electron |
+| Eigenes Kontextmenü (Ausschneiden/Kopieren/Einfügen, Rechtschreibung Deutsch) | Electron hat keines; die App besteht überwiegend aus Formularen |
+| electron-builder, Ziele NSIS (pro Benutzer), DMG, AppImage + deb; `npmRebuild: false`; unsigniert | Keine nativen Module; Einzelnutzer, daher vorerst keine Zertifikate. Gebaut wird auf dem jeweiligen System (später GitHub Actions) |
+| Keine automatischen Updates | Bräuchten einen Update-Server (Cloud ausgeschlossen); Update = neuen Installer ausführen, Daten bleiben im Benutzerordner |
+| Icon aus dem „layers“-Zeichen der Kopfzeile, per Electron aus SVG gerendert | Kein zusätzliches Grafikpaket; `build/icon.png` eingecheckt, damit Builds nicht vom Rendern abhängen |
 
 ### Routen (M8)
 `GET/POST /einstellungen` (Bearbeitername; ohne aktives Projekt erreichbar). `GET /verlauf/:type/:id` (Änderungsverlauf eines Objekts; mit `HX-Request` nur der Inhalt der Sektion, sonst eigene Seite; unbekannter Typ oder fehlendes Objekt → 404).

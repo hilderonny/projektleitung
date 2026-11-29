@@ -6,7 +6,13 @@ const fmt = require('./lib/format');
 const { markHtml } = require('./lib/highlight');
 const { buildNav, quickCreate } = require('./nav');
 const { notFoundHandler, errorHandler } = require('./middleware/errors');
-const { cookiesAndFlash, csrf, projectContext, userContext } = require('./middleware/context');
+const {
+  cookiesAndFlash,
+  csrf,
+  projectContext,
+  userContext,
+  accessGuard,
+} = require('./middleware/context');
 
 function createApp({ manager, config, logger }) {
   const app = express();
@@ -63,6 +69,7 @@ function createApp({ manager, config, logger }) {
     if (['localhost', '127.0.0.1', '[::1]'].includes(host)) return next();
     return res.status(400).type('text').send('Ungültiger Host.');
   });
+  if (config.accessToken) app.use(accessGuard(config.accessToken));
 
   app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: 0 }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));

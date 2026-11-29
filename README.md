@@ -2,6 +2,7 @@
 
 Lokale Webanwendung für einen Projektleiter (Client-Server-Implementierungsprojekt). Sie ersetzt die Markdown-Sammlung in `projekt-handbuch/` durch eine Anwendung mit Listen, Ampeln, Verknüpfungen, Wochenreview, Statusberichten, Suche und Zeitleiste. Alles läuft auf dem eigenen Rechner, ohne Anmeldung, Cloud oder E-Mail-Versand.
 
+- **Desktop-Anwendung (Windows, macOS, Linux) bauen:** [docs/desktop.md](docs/desktop.md)
 - **Benutzerhandbuch:** [docs/benutzerhandbuch.md](docs/benutzerhandbuch.md) (in der Anwendung unter „Hilfe“)
 - **Architektur und Entscheidungen:** [docs/architektur.md](docs/architektur.md)
 - **Annahmen:** [docs/annahmen.md](docs/annahmen.md)
@@ -22,7 +23,11 @@ npm start
 
 Danach im Browser `http://127.0.0.1:3000` öffnen. Beim ersten Start legen Sie Ihr Projekt an. Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
 
-### Start per Doppelklick (Windows)
+### Als Desktop-Anwendung
+
+`npm run desktop` startet die Anwendung in einem eigenen Fenster (Electron), `npm run dist` baut daraus einen Installer für das aktuelle System. Die Desktop-Version speichert ihre Daten im Benutzerordner statt in `./data`. Anleitung: [docs/desktop.md](docs/desktop.md).
+
+### Start per Doppelklick (Windows, ohne Installer)
 
 Alternativ startet `start.vbs` die Anwendung wie eine Desktop-App, ohne Konsolenfenster (nach `npm install`):
 
@@ -51,6 +56,9 @@ Das legt ein **Demo-Projekt** als ganz normales Projekt neben Ihren eigenen an. 
 | `npm run format` | Code mit Prettier formatieren |
 | `npm run backup` | konsistente Sicherung **aller** Projekte nach `BACKUP_DIR/<Projekt-ID>/` (`-- <Projekt-ID>` sichert nur eines) |
 | `npm run seed:demo` | Demo-Projekt anlegen (`-- --force` ersetzt ein vorhandenes Demo-Projekt) |
+| `npm run desktop` | Desktop-Version (Electron) aus dem Quellcode starten |
+| `npm run dist` | Installer für das aktuelle System nach `dist/` bauen (`dist:win`, `dist:mac`, `dist:linux`), siehe [docs/desktop.md](docs/desktop.md) |
+| `npm run desktop:icon` | `build/icon.png` aus `build/icon.svg` erzeugen |
 
 ## Konfiguration
 
@@ -119,6 +127,7 @@ Die Anwendung ist für **eine Person auf einem Rechner** gedacht.
 - Alle SQL-Abfragen sind parametrisiert; Ausgaben werden von Nunjucks escaped; Suchtreffer werden erst escaped, dann markiert.
 - Fehlerseiten zeigen keinen Stacktrace; Details stehen mit Fehler-ID im Protokoll.
 - **Keine Passwörter speichern:** Die Anwendung kennt nur Fundorte von Zugängen und warnt bei passwortähnlichen Eingaben.
+- Desktop-Version: freier Port und ein Zufallstoken je Start (Cookie); andere Programme auf dem Rechner erhalten `403`.
 - Keine Anmeldung, kein Mehrbenutzerbetrieb. Wer Zugriff auf den Rechner hat, hat Zugriff auf die Daten.
 
 ## Verzeichnisstruktur
@@ -126,7 +135,8 @@ Die Anwendung ist für **eine Person auf einem Rechner** gedacht.
 ```
 projekt-handbuch/   fachliche Spezifikation (read-only)
 src/
-  server.js         Einstieg: Konfiguration, Datenbank-Manager, Start
+  server.js         Einstieg für npm start (ruft start.js)
+  start.js          Server starten und sauber beenden (auch für die Desktop-Hülle)
   app.js            Express-App: Middleware, Routen, Fehlerseiten
   routes/           HTTP-Handler je Modul (Validierung, Rendern)
   services/         Fachlogik (Ampeln in status.js, Suche, Zeitleiste, Verlauf, IDs …)
@@ -136,9 +146,12 @@ src/
   lib/              Hilfsfunktionen (Validierung, Formatierung, Markdown, Secrets)
 migrations/         app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
 public/             css/, js/, vendor/htmx.min.js, icons.svg
-scripts/            backup.js, seed-demo.js
+scripts/            backup.js, seed-demo.js, desktop.js (Electron starten), make-icon.js
+desktop/            main.js: Electron-Hülle (Fenster, Menü, Zugangstoken, Beenden)
+build/              icon.svg/icon.png für die Installer
+dist/               gebaute Installer (nicht im Git)
 test/               Tests
-docs/               benutzerhandbuch.md, architektur.md, annahmen.md
+docs/               benutzerhandbuch.md, architektur.md, annahmen.md, desktop.md
 data/               Projektdatenbanken, Sicherungen, Protokolle (nicht im Git)
 ```
 
