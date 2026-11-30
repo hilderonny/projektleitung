@@ -5,7 +5,7 @@
   "private": true,
   "description": "Lokale Webanwendung zur Unterstützung der Projektleitung",
   "author": "hilderonny",
-  "license": "UNLICENSED",
+  "license": "0BSD",
   "type": "commonjs",
   "main": "desktop/main.js",
   "engines": {
@@ -21,6 +21,7 @@
     "seed:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js",
     "desktop": "node scripts/desktop.js",
     "desktop:icon": "node scripts/desktop.js scripts/make-icon.js",
+    "screenshots": "node scripts/desktop.js scripts/screenshots.js",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
     "dist:mac": "electron-builder --mac",

@@ -16,6 +16,7 @@ npm run format
 npm run backup       # konsistente Sicherung aller Projekte nach BACKUP_DIR/<uid>/ (-- <uid> = nur eines)
 npm run seed:demo    # Demo-Projekt als normales Projekt im Datenordner (-- --force ersetzt das vorhandene Demo-Projekt)
 npm run desktop      # Electron-Fenster aus dem Quellcode (Daten im Benutzerordner, nicht ./data)
+npm run screenshots  # README-Bilder nach docs/screenshots/ (Electron offscreen, Demo-Projekt in Temp-Ordner); nach sichtbaren UI-Änderungen neu erzeugen
 npm run dist         # Installer für das aktuelle System nach dist/ (dist:win|dist:mac|dist:linux), Anleitung docs/desktop.md
 ```
 Konfiguration per Umgebungsvariablen: `PORT` (3000), `DATA_DIR` (`./data`), `BACKUP_DIR` (`<DATA_DIR>/backups`), `LOG_DIR` (`<DATA_DIR>/logs`).

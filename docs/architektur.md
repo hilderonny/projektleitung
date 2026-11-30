@@ -100,7 +100,7 @@ src/
   nav.js                 Navigationsgruppen
 migrations/              app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
 public/                  css/app.css, js/app.js, vendor/htmx.min.js, icons.svg
-scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt), desktop.js (Electron ohne ELECTRON_RUN_AS_NODE), make-icon.js
+scripts/                 backup.js (alle Projekte), seed-demo.js (Demo-Projekt), screenshots.js (README-Bilder), desktop.js (Electron ohne ELECTRON_RUN_AS_NODE), make-icon.js
 desktop/main.js          Electron-Hülle (M9): Datenordner im Benutzerordner, freier Port, Zugangstoken, Menü, Beenden
 build/                   icon.svg + icon.png (Quelle der Installer-Icons); dist/ = Build-Ergebnis (nicht im Git)
 test/                    node:test

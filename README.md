@@ -1,43 +1,95 @@
+<div align="center">
+
+<img src="build/icon.png" alt="" width="96" height="96">
+
 # Projektleitungs-Cockpit
 
-Lokale Webanwendung für einen Projektleiter (Client-Server-Implementierungsprojekt). Sie ersetzt die Markdown-Sammlung in `projekt-handbuch/` durch eine Anwendung mit Listen, Ampeln, Verknüpfungen, Wochenreview, Statusberichten, Suche und Zeitleiste. Alles läuft auf dem eigenen Rechner, ohne Anmeldung, Cloud oder E-Mail-Versand.
+**Ein lokales Werkzeug für Projektleiterinnen und Projektleiter, die noch nicht jeden Kniff kennen.**<br>
+Aufgaben, Risiken, Meilensteine, Entscheidungen, Lieferanten und Statusberichte an einem Ort,<br>
+mit Ampeln, die erklären, warum sie rot sind, und Hilfetexten, die sagen, was als Nächstes zu tun ist.
 
-- **Desktop-Anwendung (Windows, macOS, Linux) bauen:** [docs/desktop.md](docs/desktop.md)
-- **Benutzerhandbuch:** [docs/benutzerhandbuch.md](docs/benutzerhandbuch.md) (in der Anwendung unter „Hilfe“)
-- **Architektur und Entscheidungen:** [docs/architektur.md](docs/architektur.md)
-- **Annahmen:** [docs/annahmen.md](docs/annahmen.md)
-- **Fachliche Vorlage:** `projekt-handbuch/` (wird nie verändert)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A5%2022.13-5FA04E?logo=nodedotjs&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite%20%2B%20FTS5-003B57?logo=sqlite&logoColor=white)
+![htmx](https://img.shields.io/badge/htmx-2-3366CC)
+![Electron](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-47848F?logo=electron&logoColor=white)
+![Offline](https://img.shields.io/badge/Cloud-keine-success)
+[![Lizenz: 0BSD](https://img.shields.io/badge/Lizenz-0BSD-blue)](LICENSE)
 
-## Voraussetzungen
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cockpit-dunkel.png">
+  <img src="docs/screenshots/cockpit.png" alt="Startseite mit Projektampel: Gesamtstatus und die Dimensionen Termine, Budget, Umfang, Ressourcen und Zulieferer, jeweils mit Begründung" width="900">
+</picture>
 
-Für den Start aus dem Quellcode (`npm start`) und zum Bauen der Desktop-Pakete. Die fertigen Desktop-Pakete (Installer, ZIP, DMG, AppImage, deb) brauchen nichts davon, siehe [docs/desktop.md](docs/desktop.md).
+</div>
 
-- **Node.js ≥ 22.13** (getestet mit Node 24). Die Datenbank ist das in Node eingebaute `node:sqlite`; es wird keine native Zusatzbibliothek gebaut.
-- Windows, macOS oder Linux. Unter Windows funktionieren Git Bash und PowerShell.
-- Ein aktueller Browser (Edge, Chrome, Firefox).
+## Worum es geht
 
-## Installation und Start
+Die Anwendung begleitet die Leitung eines **Client-Server-Implementierungsprojekts** vom Projektauftrag bis zur Abnahme. Sie ist aus einer Sammlung von Markdown-Vorlagen ([`projekt-handbuch/`](projekt-handbuch/)) entstanden und macht daraus etwas, das mitdenkt: Listen, die überfällige Punkte markieren, Verknüpfungen zwischen allen Objekten und eine Wochenreview, die durch die Pflege des Projekts führt.
+
+Alles läuft **auf dem eigenen Rechner**: ohne Anmeldung, ohne Cloud, ohne E-Mail-Versand. Jedes Projekt ist eine einzelne SQLite-Datei.
+
+## Funktionen
+
+| | |
+|---|---|
+| 🚦 **Projektampel** | Fünf Dimensionen (Termine, Budget, Umfang, Ressourcen, Zulieferer) mit nachvollziehbaren Regeln, Trend und begründetem manuellen Überschreiben |
+| 📋 **Planung** | Projektauftrag, Stakeholder, Arbeitspakete (PSP), RACI-Matrix, Meilensteine mit Verschiebungshistorie |
+| 🛡️ **Steuerung** | Aufgaben, RAID-Log mit Risikobewertung, Entscheidungen, Änderungsanträge, Lieferanten mit Lieferungen und Mängeln, Schnittstellen und offene Fragen |
+| 📝 **Verlauf** | Besprechungsprotokolle (daraus direkt Aufgaben, Entscheidungen, Risiken), Projekttagebuch, Abnahmen, Lessons Learned, Kommunikationsplan, Glossar |
+| 📊 **Berichte** | Versionierte Statusberichte, Wochenreview mit Checkliste, Heads-up-Notizen auf der Startseite, Einarbeitung und Übergabe für Vertretungen |
+| 🔍 **Überblick** | Globale Volltextsuche, Zeitleiste über alle Ereignisse, „Lücken & Hinweise“ zu fehlenden Angaben |
+| 🔗 **Nachvollziehbarkeit** | Prüfprotokoll jeder Änderung mit Bearbeiter, Verlauf auf jeder Detailseite, Verknüpfungen in beide Richtungen |
+| 🖨️ **Ausdrucke** | Druckansichten mit Kopfzeile auf jeder Seite, in der Desktop-Version mit PDF-Vorschau |
+| 💾 **Ihre Daten** | Eine Datei je Projekt, Export/Import als `*.plprojekt`, Sicherung per Befehl, helles und dunkles Design |
+
+## Einblicke
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/raid.png" alt="RAID-Log mit Risiken, Risikowert und Eskalationshinweis"><br><sub><b>RAID-Log</b>: Risiken mit Wert aus Wahrscheinlichkeit × Auswirkung, Hinweis auf Eskalation</sub></td>
+    <td width="50%"><img src="docs/screenshots/raid-detail.png" alt="Detailseite eines Risikos mit Stand, Maßnahme und Verknüpfungen"><br><sub><b>Detailseite</b>: Stand, Maßnahme, Verknüpfungen und Erwähnungen in anderen Objekten</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/zeitleiste.png" alt="Zeitleiste mit Meilensteinen nach Monaten"><br><sub><b>Zeitleiste</b>: Meilensteine nach Monaten, Verschiebungen, Abnahmen und Entscheidungen</sub></td>
+    <td><img src="docs/screenshots/review.png" alt="Wochenreview mit Checkliste und aktuellen Zahlen"><br><sub><b>Wochenreview</b>: geführte Checkliste mit den aktuellen Zahlen je Punkt</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/aufgaben.png" alt="Aufgabenliste mit Fälligkeiten und Status"><br><sub><b>Aufgaben</b>: Fälligkeiten, Überfälliges auf einen Blick, Status direkt in der Liste ändern</sub></td>
+    <td><img src="docs/screenshots/suche.png" alt="Suchergebnisse mit hervorgehobenen Treffern"><br><sub><b>Suche</b>: Volltext über alle Bereiche, auch nach IDs wie <code>R-001</code> oder <code>AP-4.2</code></sub></td>
+  </tr>
+</table>
+
+Status steht nie nur in Farbe, sondern immer als Symbol und Text. Die Oberfläche ist vollständig deutsch.
+
+## Schnellstart
+
+**Als Desktop-Anwendung:** Installer bzw. portable Version für Windows, macOS und Linux selbst bauen, siehe [docs/desktop.md](docs/desktop.md). Die fertigen Pakete brauchen kein Node.js.
+
+**Aus dem Quellcode** (Node.js ≥ 22.13, getestet mit Node 24; keine nativen Zusatzbibliotheken):
 
 ```
 npm install
-npm start
+npm run seed:demo    # optional: Demo-Projekt mit realistischen Beispieldaten
+npm start            # http://127.0.0.1:3000
 ```
 
-Danach im Browser `http://127.0.0.1:3000` öffnen. Beim ersten Start legen Sie ein Projekt an oder importieren eine vorhandene Projektdatei. Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
+Beim ersten Start legen Sie ein Projekt an oder importieren eine vorhandene Projektdatei. Das Demo-Projekt erscheint als ganz normales Projekt im Projektumschalter oben links; Ihre eigenen Projekte bleiben unberührt (`npm run seed:demo -- --force` ersetzt nur ein vorhandenes Demo-Projekt). Beenden mit <kbd>Strg</kbd>+<kbd>C</kbd>.
 
-### Als Desktop-Anwendung
+Die Bedienung erklärt das **[Benutzerhandbuch](docs/benutzerhandbuch.md)** (auch in der Anwendung unter „Hilfe“).
 
-`npm run desktop` startet die Anwendung in einem eigenen Fenster (Electron), `npm run dist` baut daraus einen Installer für das aktuelle System. Die Desktop-Version speichert ihre Daten im Benutzerordner statt in `./data`. Anleitung: [docs/desktop.md](docs/desktop.md).
+## Weiterentwicklung
 
-Zum Ausprobieren mit Beispieldaten:
+Das Projekt wurde mit [Claude Code](https://claude.com/claude-code) gebaut und ist darauf ausgelegt, dass Menschen wie KI-Assistenten schnell den Einstieg finden. Lesereihenfolge:
 
-```
-npm run seed:demo
-```
+1. **[CLAUDE.md](CLAUDE.md)**: Techstack, Befehle, verbindliche Konventionen (Schichten, IDs, Prüfprotokoll, CSP, Migrationen) und was bewusst **nicht** gebaut wird.
+2. **[docs/architektur.md](docs/architektur.md)**: Module im Überblick (Felder, IDs, Beziehungen, Regeln je Objekttyp), übergreifende Mechanismen, Entscheidungen je Meilenstein, Fortschritt.
+3. **[docs/benutzerhandbuch.md](docs/benutzerhandbuch.md)**: die Bedienung aus Anwendersicht; bei Änderungen an der Oberfläche mitpflegen.
+4. **[docs/annahmen.md](docs/annahmen.md)**: getroffene Annahmen, wo die Vorlage offen war.
+5. **[prompt-claude-code.md](prompt-claude-code.md)** und `Meilenstein M*.md`: ursprüngliche Aufgabenbeschreibung und Meilenstein-Aufträge.
 
-Das legt ein **Demo-Projekt** als ganz normales Projekt neben Ihren eigenen an. Es erscheint nach einem Neustart (bzw. sofort nach einem Neuladen) im Projektumschalter oben links. Ein vorhandenes Demo-Projekt wird nur mit `npm run seed:demo -- --force` ersetzt; Ihre anderen Projekte bleiben unberührt.
+Die fachliche Vorlage [`projekt-handbuch/`](projekt-handbuch/) ist die Spezifikation und wird nie verändert.
 
-## Befehle
+### Befehle
 
 | Befehl | Wirkung |
 |---|---|
@@ -51,8 +103,41 @@ Das legt ein **Demo-Projekt** als ganz normales Projekt neben Ihren eigenen an. 
 | `npm run desktop` | Desktop-Version (Electron) aus dem Quellcode starten |
 | `npm run dist` | Installer für das aktuelle System nach `dist/` bauen (`dist:win`, `dist:mac`, `dist:linux`), siehe [docs/desktop.md](docs/desktop.md) |
 | `npm run desktop:icon` | `build/icon.png` aus `build/icon.svg` erzeugen |
+| `npm run screenshots` | Bilder dieser README nach `docs/screenshots/` neu erzeugen (Demo-Projekt in einem temporären Ordner, `./data` bleibt unberührt) |
 
-## Konfiguration
+### Technik
+
+Node.js, Express 5, Nunjucks (serverseitiges Rendern), htmx 2 (lokal eingebunden), SQLite über das eingebaute `node:sqlite` (FTS5 für die Suche), `zod` zur Validierung, `helmet`. Tests mit `node:test` und `supertest`, Qualitätssicherung mit ESLint und Prettier. Desktop-Hülle mit Electron und electron-builder. **Kein Frontend-Build, keine Single-Page-App, keine CDNs.**
+
+### Verzeichnisstruktur
+
+```
+projekt-handbuch/   fachliche Spezifikation (read-only)
+src/
+  server.js         Einstieg für npm start (ruft start.js)
+  start.js          Server starten und sauber beenden (auch für die Desktop-Hülle)
+  app.js            Express-App: Middleware, Routen, Fehlerseiten
+  nav.js            Navigation (Gruppen, Einträge, „+ Neu“-Menü)
+  routes/           HTTP-Handler je Modul (Validierung, Rendern)
+  services/         Fachlogik (Ampeln in status.js, Suche, Zeitleiste, Verlauf, IDs …)
+  db/               Hülle um node:sqlite, Manager (Registry + je Projekt eine Datenbank), Prüfprotokoll
+  middleware/       Kontext (Projekt, Flash, CSRF, Bearbeiter), Fehlerseiten
+  views/            Nunjucks-Templates, Makros, Partials
+  lib/              Hilfsfunktionen (Validierung, Formatierung, Markdown, Secrets)
+migrations/         app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
+public/             css/, js/, vendor/htmx.min.js, icons.svg
+scripts/            backup.js, seed-demo.js, screenshots.js, desktop.js (Electron starten), make-icon.js
+desktop/            Electron-Hülle (Fenster, Menü, Zugangstoken, Druckvorschau)
+build/              icon.svg/icon.png für die Installer
+test/               Tests
+docs/               benutzerhandbuch.md, architektur.md, annahmen.md, desktop.md, screenshots/
+data/               Projektdatenbanken, Sicherungen, Protokolle (nicht im Git)
+dist/               gebaute Installer (nicht im Git)
+```
+
+## Betrieb
+
+### Konfiguration
 
 Per Umgebungsvariablen (alle optional):
 
@@ -63,26 +148,26 @@ Per Umgebungsvariablen (alle optional):
 | `BACKUP_DIR` | `<DATA_DIR>/backups` | Zielordner für Sicherungen |
 | `LOG_DIR` | `<DATA_DIR>/logs` | Ordner für das Protokoll `app.log` |
 
-Die Anwendung bindet immer nur an `127.0.0.1`; das ist bewusst nicht einstellbar.
+Die Anwendung bindet immer nur an `127.0.0.1`; das ist bewusst nicht einstellbar. Die Desktop-Version speichert ihre Daten im Benutzerordner statt in `./data` (Details in [docs/desktop.md](docs/desktop.md)).
 
-## Datenablage
+### Datenablage
 
 Jedes Projekt hat eine **eigene Datenbank**. Alles liegt im Ordner `data/` (nicht im Git):
 
 ```
-data/app.db                          Projektliste (Registry, Cache) und Einstellungen (Bearbeitername)
+data/app.db                             Projektliste (Registry, Cache) und Einstellungen (Bearbeitername)
 data/projects/<Projekt-ID>/project.db   alle Daten eines Projekts (SQLite)
-data/backups/<Projekt-ID>/           Sicherungen project-JJJJMMTT-HHMMSS.db
-data/logs/app.log                    Protokoll (Fehler mit Fehler-ID)
+data/backups/<Projekt-ID>/              Sicherungen project-JJJJMMTT-HHMMSS.db
+data/logs/app.log                       Protokoll (Fehler mit Fehler-ID)
 ```
 
 Die Projekt-ID ist eine zufällige, 16-stellige Kennung (Kleinbuchstaben und Ziffern); der Projektname steht nicht im Pfad. Die `app.db` lässt sich löschen, ohne Projektdaten zu verlieren: Beim Start wird die Projektliste aus den Projektordnern neu aufgebaut. Verloren gehen nur der Bearbeitername (unter „Einstellungen“ neu eintragen) und die Kennung der Installation.
 
-## Ein Projekt exportieren und importieren
+### Ein Projekt exportieren und importieren
 
 Unter „Projekte“ exportiert **Exportieren** ein einzelnes Projekt als Datei `*.plprojekt` (eine konsistente Kopie seiner Datenbank). Auf einem anderen Rechner liest **Importieren** sie wieder ein: erst prüfen, dann bestätigen. Gibt es dort ein Projekt mit derselben Projekt-ID, warnt die Anwendung und Sie wählen: abbrechen, überschreiben (der vorhandene Stand wird vorher gesichert) oder als Kopie mit neuer ID importieren. Änderungen werden nicht zusammengeführt. Details im Benutzerhandbuch.
 
-## Daten auf einen anderen Rechner übertragen
+### Daten auf einen anderen Rechner übertragen
 
 Der Ordner `data/` ist nicht an den Rechner gebunden (keine absoluten Pfade):
 
@@ -92,7 +177,7 @@ Der Ordner `data/` ist nicht an den Rechner gebunden (keine absoluten Pfade):
 
 Der Programmstand auf dem anderen Rechner muss mindestens so neu sein wie der, mit dem die Daten zuletzt gespeichert wurden. Ein Projekt aus einer neueren Programmversion wird nicht geöffnet, sondern in der Projektliste als „Nicht lesbar“ gemeldet (dann `git pull`). Ältere Projekte werden beim ersten Öffnen automatisch auf den neuen Stand gebracht.
 
-## Backup und Wiederherstellung
+### Backup und Wiederherstellung
 
 Sichern (auch bei laufender Anwendung möglich):
 
@@ -109,7 +194,7 @@ Wiederherstellen (eine Datei zurückkopieren), hier für ein Projekt mit der Pro
 
 Die Startseite und die Wochenreview erinnern, wenn die letzte Sicherung **des aktiven Projekts** älter als 7 Tage ist.
 
-## Sicherheitsmodell
+### Sicherheitsmodell
 
 Die Anwendung ist für **eine Person auf einem Rechner** gedacht.
 
@@ -122,33 +207,6 @@ Die Anwendung ist für **eine Person auf einem Rechner** gedacht.
 - Desktop-Version: freier Port und ein Zufallstoken je Start (Cookie); andere Programme auf dem Rechner erhalten `403`.
 - Keine Anmeldung, kein Mehrbenutzerbetrieb. Wer Zugriff auf den Rechner hat, hat Zugriff auf die Daten.
 
-## Verzeichnisstruktur
+## Lizenz
 
-```
-projekt-handbuch/   fachliche Spezifikation (read-only)
-src/
-  server.js         Einstieg für npm start (ruft start.js)
-  start.js          Server starten und sauber beenden (auch für die Desktop-Hülle)
-  app.js            Express-App: Middleware, Routen, Fehlerseiten
-  routes/           HTTP-Handler je Modul (Validierung, Rendern)
-  services/         Fachlogik (Ampeln in status.js, Suche, Zeitleiste, Verlauf, IDs …)
-  db/               Hülle um node:sqlite, Manager (Registry + je Projekt eine Datenbank), Migrationen
-  middleware/       Kontext (Projekt, Flash, CSRF), Fehlerseiten
-  views/            Nunjucks-Templates, Makros, Partials
-  lib/              Hilfsfunktionen (Validierung, Formatierung, Markdown, Secrets)
-migrations/         app/ (Registry) und project/ (Projektdaten): NNN_*.sql, nur vorwärts
-public/             css/, js/, vendor/htmx.min.js, icons.svg
-scripts/            backup.js, seed-demo.js, desktop.js (Electron starten), make-icon.js
-desktop/            main.js: Electron-Hülle (Fenster, Menü, Zugangstoken, Beenden)
-build/              icon.svg/icon.png für die Installer
-dist/               gebaute Installer (nicht im Git)
-test/               Tests
-docs/               benutzerhandbuch.md, architektur.md, annahmen.md, desktop.md
-data/               Projektdatenbanken, Sicherungen, Protokolle (nicht im Git)
-```
-
-Weiteres zu Schichten, Datenmodell und Routen steht in [docs/architektur.md](docs/architektur.md).
-
-## Technik
-
-Node.js, Express 5, Nunjucks (serverseitiges Rendern), htmx 2, SQLite (`node:sqlite`, FTS5 für die Suche), `zod` zur Validierung, `helmet`. Tests mit `node:test` und `supertest`, Qualitätssicherung mit ESLint und Prettier. Kein Frontend-Build, keine Single-Page-App.
+[0BSD](LICENSE) (Zero-Clause BSD): Sie dürfen den Code ohne Bedingungen nutzen, ändern und weitergeben, auch kommerziell und ohne Namensnennung. Die Software wird ohne Gewährleistung bereitgestellt.
