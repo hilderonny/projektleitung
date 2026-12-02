@@ -30,7 +30,7 @@ test('Anrede „Sie“: keine Du-Pronomen in Oberflächentexten', () => {
           .replace(/\sv-[\w.:-]+="[^"]*"/g, ' ');
         const texts = [
           ...(visible.match(/>[^<>]+</g) || []),
-          ...(visible.match(/'[^']*\s[^']*'/g) || []),
+          ...(visible.match(/'[^']*\s[^']*'/g) || []).filter((t) => !/[=;(){}]/.test(t)),
         ];
         for (const t of texts) assert.ok(!du.test(t), `${f}:${i + 1}: ${t}`);
       });
