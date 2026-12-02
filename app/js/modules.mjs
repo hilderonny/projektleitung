@@ -9,6 +9,8 @@ import { routes as raci } from './views/raci.mjs';
 import { routes as milestones } from './views/milestones.mjs';
 import { routes as tasks } from './views/tasks.mjs';
 import { routes as raid } from './views/raid.mjs';
+import { routes as decisions } from './views/decisions.mjs';
+import { routes as changes } from './views/changes.mjs';
 
 export const moduleRoutes = [
   ...projects,
@@ -20,4 +22,6 @@ export const moduleRoutes = [
   ...milestones,
   ...tasks,
   ...raid,
+  ...decisions,
+  ...changes,
 ];

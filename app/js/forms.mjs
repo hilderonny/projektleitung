@@ -912,10 +912,10 @@ export const FORMS = {
           hint: 'Betroffene Arbeitspakete, Mehraufwand, Termine.',
         },
       ],
-      showIf: 'status=überholt',
     },
     {
       title: 'Überholt',
+      showIf: 'status=überholt',
       fields: [
         {
           name: 'superseded_by_id',
@@ -2541,10 +2541,10 @@ export const FORMS = {
           hint: 'Ein Punkt pro Zeile: Was ist passiert, was wurde vereinbart, was ist offen? IDs wie R-001 oder E-007 werden verlinkt.',
         },
       ],
-      showIf: 'kind=woche',
     },
     {
       title: 'Wochenrückblick',
+      showIf: 'kind=woche',
       fields: [
         {
           name: 'ampel',
