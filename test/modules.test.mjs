@@ -291,3 +291,16 @@ test('Statusbericht: eingefroren, Korrektur als neue Version, Trend-Basis', asyn
   assert.equal(SB.listItems(store, { aktuell: true }).length, 1);
   assert.equal(CK.baseline(store).label, 'Statusbericht SB-002');
 });
+
+test('Einarbeitung: Übersicht, Zusagen, Passwort-Warnung', async () => {
+  const store = await createProjectStore();
+  const H = await import('../app/js/logic/handover.mjs');
+  H.createHandover(store, { deputy: 'B', commitments: '- Eins\n* Zwei\n' });
+  H.createAccess(store, { system: 'Repo', location: 'token: abcdefgh1234' });
+  const o = H.overview(store, '2026-01-10');
+  assert.deepEqual(o.commitments.manual, ['Eins', 'Zwei']);
+  assert.equal(o.latest.deputy, 'B');
+  assert.deepEqual(o.access[0].secrets, ['Fundort']);
+  assert.equal(o.totalMinutes, 80);
+  assert.ok(H.validateHandover({ period_from: '2026-02-01', period_to: '2026-01-01' }).period_to);
+});

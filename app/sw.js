@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-c06c2f45a775';
+const CACHE = 'projektleitung-f10a8db16914';
 const FILES = [
   "./",
   "./css/app.css",
@@ -33,6 +33,7 @@ const FILES = [
   "./js/logic/diary.mjs",
   "./js/logic/gaps.mjs",
   "./js/logic/glossary.mjs",
+  "./js/logic/handover.mjs",
   "./js/logic/headsup.mjs",
   "./js/logic/interfaces.mjs",
   "./js/logic/lessons.mjs",
@@ -44,6 +45,7 @@ const FILES = [
   "./js/logic/raid.mjs",
   "./js/logic/references.mjs",
   "./js/logic/register.mjs",
+  "./js/logic/review.mjs",
   "./js/logic/reviewlog.mjs",
   "./js/logic/stakeholders.mjs",
   "./js/logic/status.mjs",
@@ -70,6 +72,7 @@ const FILES = [
   "./js/views/decisions.mjs",
   "./js/views/diary.mjs",
   "./js/views/glossary.mjs",
+  "./js/views/handover.mjs",
   "./js/views/headsup.mjs",
   "./js/views/interfaces.mjs",
   "./js/views/lessons.mjs",
@@ -78,6 +81,7 @@ const FILES = [
   "./js/views/projects.mjs",
   "./js/views/raci.mjs",
   "./js/views/raid.mjs",
+  "./js/views/review.mjs",
   "./js/views/settings.mjs",
   "./js/views/stakeholders.mjs",
   "./js/views/statusreports.mjs",
