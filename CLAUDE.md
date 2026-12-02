@@ -38,4 +38,4 @@ Veröffentlichung: `.github/workflows/pages.yml` lädt `app/` auf GitHub Pages (
 
 ## Orientierung
 Fachlicher Stand und Regeln je Modul: `docs/architektur.md`, Bedienung: `docs/benutzerhandbuch.md`, Annahmen: `docs/annahmen.md` (werden im Neubau umgeschrieben; Abschnitte zur alten Node-Technik sind überholt).
-Nicht bauen: Login, Server, Cloud-Sync, Mail, Mehrbenutzer.
+Nicht bauen: Login, Server, Cloud-Sync, Mail, Mehrbenutzer. Nicht pushen.

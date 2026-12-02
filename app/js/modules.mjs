@@ -11,6 +11,8 @@ import { routes as tasks } from './views/tasks.mjs';
 import { routes as raid } from './views/raid.mjs';
 import { routes as decisions } from './views/decisions.mjs';
 import { routes as changes } from './views/changes.mjs';
+import { routes as suppliers } from './views/suppliers.mjs';
+import { routes as interfaces } from './views/interfaces.mjs';
 
 export const moduleRoutes = [
   ...projects,
@@ -24,4 +26,6 @@ export const moduleRoutes = [
   ...raid,
   ...decisions,
   ...changes,
+  ...suppliers,
+  ...interfaces,
 ];

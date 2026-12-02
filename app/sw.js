@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-39ecf8d01461';
+const CACHE = 'projektleitung-aefc13282fdb';
 const FILES = [
   "./",
   "./css/app.css",
@@ -25,6 +25,8 @@ const FILES = [
   "./js/logic/auditview.mjs",
   "./js/logic/changes.mjs",
   "./js/logic/decisions.mjs",
+  "./js/logic/deliveries.mjs",
+  "./js/logic/interfaces.mjs",
   "./js/logic/milestones.mjs",
   "./js/logic/projects.mjs",
   "./js/logic/raci.mjs",
@@ -33,6 +35,7 @@ const FILES = [
   "./js/logic/register.mjs",
   "./js/logic/stakeholders.mjs",
   "./js/logic/status.mjs",
+  "./js/logic/suppliers.mjs",
   "./js/logic/tasks.mjs",
   "./js/logic/workpackages.mjs",
   "./js/logic/wptree.mjs",
@@ -48,12 +51,14 @@ const FILES = [
   "./js/views/changes.mjs",
   "./js/views/charter.mjs",
   "./js/views/decisions.mjs",
+  "./js/views/interfaces.mjs",
   "./js/views/milestones.mjs",
   "./js/views/projects.mjs",
   "./js/views/raci.mjs",
   "./js/views/raid.mjs",
   "./js/views/settings.mjs",
   "./js/views/stakeholders.mjs",
+  "./js/views/suppliers.mjs",
   "./js/views/tasks.mjs",
   "./js/views/workpackages.mjs",
   "./manifest.webmanifest",
