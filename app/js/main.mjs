@@ -2,12 +2,11 @@
 import { store, openInitialProject } from './context.mjs';
 import { registerComponents, toast } from './ui/components.mjs';
 import { AppShell } from './shell.mjs';
-import { Home, NotFound } from './views/basic.mjs';
+import { NotFound } from './views/basic.mjs';
 import { registerRegisterComponents } from './ui/register.mjs';
 import { moduleRoutes } from './modules.mjs';
 
 const routes = [
-  { path: '/', component: Home, meta: { title: 'Startseite' } },
   ...moduleRoutes,
   {
     path: '/:pathMatch(.*)*',

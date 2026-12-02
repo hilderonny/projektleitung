@@ -19,8 +19,12 @@ import { routes as diary } from './views/diary.mjs';
 import { routes as comm } from './views/comm.mjs';
 import { routes as meetings } from './views/meetings.mjs';
 import { routes as acceptances } from './views/acceptances.mjs';
+import { routes as cockpit } from './views/cockpit.mjs';
+import { routes as headsup } from './views/headsup.mjs';
 
 export const moduleRoutes = [
+  ...cockpit,
+  ...headsup,
   ...projects,
   ...settings,
   ...charter,
