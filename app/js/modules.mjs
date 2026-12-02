@@ -4,5 +4,16 @@ import { routes as projects } from './views/projects.mjs';
 import { routes as settings } from './views/settings.mjs';
 import { routes as charter } from './views/charter.mjs';
 import { routes as stakeholders } from './views/stakeholders.mjs';
+import { routes as workpackages } from './views/workpackages.mjs';
+import { routes as raci } from './views/raci.mjs';
+import { routes as milestones } from './views/milestones.mjs';
 
-export const moduleRoutes = [...projects, ...settings, ...charter, ...stakeholders];
+export const moduleRoutes = [
+  ...projects,
+  ...settings,
+  ...charter,
+  ...stakeholders,
+  ...workpackages,
+  ...raci,
+  ...milestones,
+];

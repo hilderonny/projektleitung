@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-ad69fc1cfb01';
+const CACHE = 'projektleitung-1cc91b3cccee';
 const FILES = [
   "./",
   "./css/app.css",
@@ -19,13 +19,18 @@ const FILES = [
   "./js/lib/download.mjs",
   "./js/lib/format.mjs",
   "./js/lib/list.mjs",
+  "./js/lib/options.mjs",
   "./js/lib/secrets.mjs",
   "./js/lib/validate.mjs",
   "./js/logic/auditview.mjs",
+  "./js/logic/milestones.mjs",
   "./js/logic/projects.mjs",
+  "./js/logic/raci.mjs",
   "./js/logic/references.mjs",
   "./js/logic/stakeholders.mjs",
   "./js/logic/status.mjs",
+  "./js/logic/workpackages.mjs",
+  "./js/logic/wptree.mjs",
   "./js/main.mjs",
   "./js/modules.mjs",
   "./js/nav.mjs",
@@ -35,9 +40,12 @@ const FILES = [
   "./js/ui/register.mjs",
   "./js/views/basic.mjs",
   "./js/views/charter.mjs",
+  "./js/views/milestones.mjs",
   "./js/views/projects.mjs",
+  "./js/views/raci.mjs",
   "./js/views/settings.mjs",
   "./js/views/stakeholders.mjs",
+  "./js/views/workpackages.mjs",
   "./manifest.webmanifest",
   "./vendor/dexie.mjs",
   "./vendor/vue-router.global.prod.js",

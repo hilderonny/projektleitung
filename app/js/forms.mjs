@@ -1690,6 +1690,9 @@ export const FORMS = {
     },
     {
       title: 'Terminänderung begründen',
+      id: 'termin',
+      intro:
+        'Nur ausfüllen, wenn Sie Plantermin oder Prognose eines bereits terminierten Meilensteins ändern. Die Verschiebung wird mit diesem Grund in der Terminhistorie festgehalten.',
       fields: [
         {
           name: 'shift_reason',

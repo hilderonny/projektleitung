@@ -270,8 +270,9 @@ export const FormCards = {
   },
   template: /*html*/ `
     <template v-for="(g, gi) in groups" :key="gi">
-      <div v-if="(!only || only.includes(gi)) && visible(g.showIf)" class="card">
+      <div v-if="(!only || only.includes(gi)) && visible(g.showIf)" class="card" :id="g.id">
         <h2 v-if="g.title">{{ g.title }}</h2>
+        <p v-if="g.intro" class="muted small">{{ g.intro }}</p>
         <div class="form-grid">
           <template v-for="f in g.fields" :key="f.name">
             <ui-field v-if="visible(f.showIf)" :name="f.name" :label="f.label" v-model="values[f.name]" :type="f.type || 'text'" :cls="f.cls ?? 'col-6'" :rows="f.rows || 4" :required="Boolean(f.required)" :recommended="Boolean(f.rec) && isRec(f.name)" :placeholder="f.placeholder" :hint="f.hint" :options="f.options ? opts(f.options) : undefined" :error="errors && errors[f.name]" />
