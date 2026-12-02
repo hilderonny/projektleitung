@@ -1,8 +1,9 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-3f87e6318fc7';
+const CACHE = 'projektleitung-a69168550495';
 const FILES = [
   "./",
+  "./benutzerhandbuch.md",
   "./css/app.css",
   "./icons.svg",
   "./icons/icon-192.png",
@@ -15,10 +16,12 @@ const FILES = [
   "./js/core/store.mjs",
   "./js/core/transfer.mjs",
   "./js/forms.mjs",
+  "./js/help/overview.mjs",
   "./js/help/texts.mjs",
   "./js/lib/download.mjs",
   "./js/lib/format.mjs",
   "./js/lib/list.mjs",
+  "./js/lib/markdown.mjs",
   "./js/lib/options.mjs",
   "./js/lib/secrets.mjs",
   "./js/lib/validate.mjs",
@@ -76,6 +79,7 @@ const FILES = [
   "./js/views/glossary.mjs",
   "./js/views/handover.mjs",
   "./js/views/headsup.mjs",
+  "./js/views/help.mjs",
   "./js/views/interfaces.mjs",
   "./js/views/lessons.mjs",
   "./js/views/meetings.mjs",
