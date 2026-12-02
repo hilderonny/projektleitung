@@ -2060,3 +2060,11 @@ del.history-old {
     margin-bottom: 4mm;
   }
 }
+
+/* PWA: Meldungen nie mitdrucken */
+@media print {
+  .toasts,
+  dialog {
+    display: none !important;
+  }
+}

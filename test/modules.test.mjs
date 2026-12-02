@@ -212,3 +212,65 @@ test('Verknüpfungen per ID und Textverweise', async () => {
     ['R-001'],
   );
 });
+
+test('Abnahme: Kriterien aus dem Meilenstein, Ergebnis setzt Meilensteinstatus', async () => {
+  const { default: _ } = { default: null };
+  const AB = await import('../app/js/logic/acceptances.mjs');
+  const store = await createProjectStore();
+  const m = M.create(store, {
+    title: 'Server',
+    acceptance_criteria: '- erreichbar\n2) Backup getestet',
+  });
+  const { id } = AB.create(store, { milestone_id: m, result: 'offen' });
+  assert.deepEqual(
+    AB.getItems(store, id).criteria.map((c) => c.text),
+    ['erreichbar', 'Backup getestet'],
+  );
+  assert.equal(store.get('milestones', m).status, 'in Abnahme');
+  const res = AB.update(store, id, { result: 'mit Mängeln' });
+  assert.deepEqual(res.milestoneChange, { code: 'M-01', from: 'in Abnahme', to: 'abgenommen' });
+  assert.ok(
+    AB.getDetail(store, id, TODAY).hints.includes(
+      '„Mit Mängeln“ gewählt, aber keine Mängel erfasst.',
+    ),
+  );
+});
+
+test('Besprechung: Übernahme ist alles oder nichts und verknüpft mit dem Protokoll', async () => {
+  const BP = await import('../app/js/logic/meetings.mjs');
+  const store = await createProjectStore();
+  const s = SH.create(store, { name: 'Anna' });
+  const id = BP.create(
+    store,
+    { title: 'Jour fixe', meeting_date: TODAY, status: 'Entwurf' },
+    { attendee: [s] },
+    TODAY,
+  );
+  const meeting = store.get('meetings', id);
+  const bad = BP.createFromProtocol(
+    store,
+    meeting,
+    { tasks: [{ title: 'A' }], raid: [{ type: 'x', title: 'R' }] },
+    TODAY,
+  );
+  assert.equal(bad.ok, false);
+  assert.equal(store.all('tasks').length, 0);
+  const ok = BP.createFromProtocol(
+    store,
+    meeting,
+    {
+      tasks: [{ title: 'Mock bauen', responsible_id: String(s) }],
+      decisions: [{ title: 'SSO?', decision: 'Ja' }],
+      raid: [{ type: 'risk', title: 'Verzug' }],
+    },
+    TODAY,
+  );
+  assert.equal(ok.ok, true);
+  assert.equal(
+    BP.createdSummary(ok.created),
+    '1 Aufgabe, 1 Entscheidung, 1 RAID-Eintrag angelegt und mit dem Protokoll verknüpft.',
+  );
+  assert.equal(store.get('decisions', 1).status, 'beschlossen');
+  assert.equal(BP.producedObjects(store, id).total, 3);
+  assert.equal(BP.getDetail(store, id, TODAY).attendees.length, 1);
+});

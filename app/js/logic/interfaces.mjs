@@ -110,9 +110,10 @@ export function update(store, id, data) {
   const before = register.get(store, id);
   if (!before) return false;
   if (checkFrozen(store, before, data)) return false;
+  const wasFrozen = before.spec_status === 'eingefroren';
   store.action('Schnittstelle bearbeiten', () => {
     store.update('interfaces', id, Object.fromEntries(FIELDS.map((f) => [f, data[f] ?? null])));
-    if (before.spec_status === 'eingefroren' && data.change_ref) {
+    if (wasFrozen && data.change_ref) {
       const ref = resolveCode(store, data.change_ref);
       if (ref) {
         addLink(store, 'interface', id, ref.type, ref.id);

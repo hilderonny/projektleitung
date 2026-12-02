@@ -17,6 +17,8 @@ import { routes as glossary } from './views/glossary.mjs';
 import { routes as lessons } from './views/lessons.mjs';
 import { routes as diary } from './views/diary.mjs';
 import { routes as comm } from './views/comm.mjs';
+import { routes as meetings } from './views/meetings.mjs';
+import { routes as acceptances } from './views/acceptances.mjs';
 
 export const moduleRoutes = [
   ...projects,
@@ -36,4 +38,6 @@ export const moduleRoutes = [
   ...lessons,
   ...diary,
   ...comm,
+  ...meetings,
+  ...acceptances,
 ];
