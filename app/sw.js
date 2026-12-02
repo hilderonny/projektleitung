@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-f10a8db16914';
+const CACHE = 'projektleitung-fe9fba64f33c';
 const FILES = [
   "./",
   "./css/app.css",
@@ -52,6 +52,7 @@ const FILES = [
   "./js/logic/statusreports.mjs",
   "./js/logic/suppliers.mjs",
   "./js/logic/tasks.mjs",
+  "./js/logic/timeline.mjs",
   "./js/logic/workpackages.mjs",
   "./js/logic/wptree.mjs",
   "./js/main.mjs",
@@ -87,6 +88,7 @@ const FILES = [
   "./js/views/statusreports.mjs",
   "./js/views/suppliers.mjs",
   "./js/views/tasks.mjs",
+  "./js/views/timeline.mjs",
   "./js/views/workpackages.mjs",
   "./manifest.webmanifest",
   "./vendor/dexie.mjs",

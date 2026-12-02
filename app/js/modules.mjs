@@ -24,6 +24,7 @@ import { routes as headsup } from './views/headsup.mjs';
 import { routes as statusreports } from './views/statusreports.mjs';
 import { routes as review } from './views/review.mjs';
 import { routes as handover } from './views/handover.mjs';
+import { routes as timeline } from './views/timeline.mjs';
 
 export const moduleRoutes = [
   ...cockpit,
@@ -31,6 +32,7 @@ export const moduleRoutes = [
   ...statusreports,
   ...review,
   ...handover,
+  ...timeline,
   ...projects,
   ...settings,
   ...charter,
