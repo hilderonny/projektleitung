@@ -2,15 +2,15 @@
 
 Dieses Handbuch erklärt Ihnen, wie Sie die Anwendung im Projektalltag nutzen. Es ist für Projektleiterinnen und Projektleiter geschrieben, die nicht jeden Fachbegriff kennen müssen. Wenn Ihnen ein Wort unklar ist, schauen Sie ins [Glossar](/glossar) oder in die [Hilfe](/hilfe).
 
-Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige, lokale Anwendung. Alles bleibt auf Ihrem Rechner. Es gibt keine Anmeldung, keinen Versand von E-Mails und keine Cloud.
+Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige Web-Anwendung, die vollständig in Ihrem Browser läuft. Alle Daten bleiben **in diesem Browser auf diesem Gerät**; nichts wird an einen Server geschickt. Es gibt keine Anmeldung, keinen Versand von E-Mails und keine Cloud.
 
 ## Einstieg in 10 Minuten
 
-**1. Anwendung starten.** Haben Sie die [Desktop-Anwendung](#desktop-anwendung) installiert, starten Sie „Projektleitung“ wie jedes andere Programm. Sonst öffnen Sie ein Terminal im Projektordner, geben `npm start` ein und öffnen dann im Browser `http://127.0.0.1:3000`.
+**1. Anwendung öffnen.** Öffnen Sie die Adresse der Anwendung im Browser (Chrome, Edge, Firefox oder Safari in aktueller Version). Wenn Sie möchten, installieren Sie sie als App (siehe [Installation und Offline-Nutzung](#installation-und-offline-nutzung)).
 
 **2. Ihren Namen eintragen.** Unten links in der Seitenleiste steht „Bearbeitername festlegen“. Tragen Sie dort unter „Einstellungen“ Ihren Namen ein (siehe [Einstellungen und Bearbeitername](#einstellungen-und-bearbeitername)).
 
-**3. Projekt anlegen oder übernehmen.** Beim ersten Start fragt Sie die Anwendung, wie Sie beginnen möchten: **Neues Projekt anlegen** (Projektname genügt, Auftraggeber und Projektleitung können Sie gleich mit eintragen) oder **Bestehendes Projekt importieren**, wenn Sie schon eine Projektdatei (`*.plprojekt`) haben, etwa von einem anderen Rechner (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
+**3. Projekt anlegen oder übernehmen.** Beim ersten Start fragt Sie die Anwendung, wie Sie beginnen möchten: **Neues Projekt anlegen** (Projektname genügt, Auftraggeber und Projektleitung können Sie gleich mit eintragen) oder **Bestehendes Projekt importieren**, wenn Sie schon eine Projektdatei (`*.plprojekt.json`) haben, etwa von einem anderen Rechner (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
 
 **4. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
 
@@ -29,7 +29,7 @@ Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) 
 
 > Tipp: Sie müssen nicht alles sofort ausfüllen. Die Anwendung weist Sie unter „Lücken & Hinweise“ darauf hin, was fehlt, ohne Sie zu blockieren.
 
-Wenn Sie erst einmal alles ausprobieren möchten, legen Sie das Demo-Projekt an (siehe [Demo-Daten](#demo-daten)).
+Wenn Sie erst einmal alles ausprobieren möchten, wählen Sie beim ersten Start **Erst einmal ausprobieren** oder legen Sie das Demo-Projekt später unter „Projekte“ an (siehe [Demo-Daten](#demo-daten)).
 
 ## Aufbau der Navigation
 
@@ -168,7 +168,7 @@ Am Ende jeder Detailseite (Aufgabe, Risiko, Besprechung, Meilenstein, Projektauf
 
 Jeder Block zeigt **wann** (Datum und Uhrzeit auf die Sekunde), **wer** (der Bearbeitername aus den [Einstellungen](#einstellungen-und-bearbeitername)) und **was**: angelegt, geändert, archiviert oder wiederhergestellt, jeweils mit dem bisherigen Wert (durchgestrichen) und dem neuen. Was zu einer Aktion gehört, steht zusammen, zum Beispiel alle Felder, die Sie mit einem Klick auf „Speichern“ geändert haben. Auch Teile eines Eintrags erscheinen hier, etwa „Teilnehmer … entfernt“ bei einer Besprechung oder „Checklistenpunkt … hinzugefügt“ bei einem Arbeitspaket. Hat eine Aktion andere Einträge mitgeändert, wird das genannt, zum Beispiel „Meilenstein M-02 … geändert“ bei einer Abnahme.
 
-Lange Texte sind eingeklappt; ein Klick zeigt sie vollständig. Einträge aus der Zeit vor Einführung dieser Funktion zeigen „Unbekannt“ als Bearbeiter. Ein Zurücksetzen auf einen früheren Stand gibt es nicht; der Verlauf dient der Nachvollziehbarkeit.
+Lange Texte sind eingeklappt; ein Klick zeigt sie vollständig. Ein Zurücksetzen auf einen früheren Stand gibt es nicht; der Verlauf dient der Nachvollziehbarkeit.
 
 ## Verlauf
 
@@ -261,94 +261,58 @@ Unten links in der Seitenleiste steht Ihr Name („Bearbeiter: …“). Ein Klic
 
 **Wozu?** Die Anwendung hat keine Anmeldung. Damit trotzdem nachvollziehbar bleibt, wer etwas geändert hat, tragen Sie hier einmal Ihren Namen ein. Er wird bei Änderungen im Verlauf vermerkt und erscheint auf Ausdrucken als erstellende Person. Das ist besonders wichtig, wenn ein Projekt exportiert und auf einem anderen Rechner von jemand anderem weiterbearbeitet wird.
 
-Der Name gilt für diese Installation (alle Projekte auf diesem Rechner), nicht für ein einzelnes Projekt. Daneben zeigt die Seite eine automatisch vergebene **Kennung dieser Installation**. Sie unterscheidet zwei Personen mit gleichem Namen auf verschiedenen Rechnern.
+Der Name gilt für diesen Browser (alle Projekte darin), nicht für ein einzelnes Projekt. Daneben zeigt die Seite eine automatisch vergebene **Kennung dieser Installation**. Sie unterscheidet zwei Personen mit gleichem Namen auf verschiedenen Rechnern.
+
+Unter **Datenspeicherung** sehen Sie, ob der Browser Ihre Daten dauerhaft aufbewahrt. Steht dort „nicht dauerhaft“, fordern Sie mit **Dauerhafte Speicherung anfordern** an, dass der Browser die Daten nicht bei Speicherknappheit von sich aus entfernt.
 
 Jede Änderung an einem Projekt wird mit Zeitpunkt, Ihrem Namen und dem Stand vorher und nachher in einem **Prüfprotokoll** festgehalten, auch Änderungen, die im Änderungsverlauf einer Seite bisher nicht auftauchen (zum Beispiel Teilnehmer einer Besprechung oder Verknüpfungen). Das Protokoll lässt sich nicht bearbeiten oder löschen und wandert beim Export mit dem Projekt mit.
 
-Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
+Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner im selben Browser arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
 
-## Desktop-Anwendung
+## Installation und Offline-Nutzung
 
-Die Anwendung gibt es auch als eigenständiges Programm für Windows, macOS und Linux. Es sieht genauso aus und kann dasselbe wie die Browser-Version, braucht aber weder Terminal noch Browser. Wie Sie es bauen und installieren, beschreibt `docs/desktop.md` im Projektordner.
+Die Anwendung ist eine **Progressive Web App**: Sie läuft im Browser, lässt sich aber auch wie ein Programm installieren.
 
-**Starten und beenden:** Starten Sie „Projektleitung“ über das Startmenü, das Dock oder das Anwendungsmenü. Schließen Sie das Fenster, ist die Anwendung beendet und alle Daten sind sauber gespeichert. Ein zweiter Start öffnet kein zweites Fenster, sondern holt das vorhandene nach vorn.
+- **Installieren:** In Chrome oder Edge erscheint in der Adresszeile ein Symbol „App installieren“ (oder im Menü „Installieren …“). Auf dem Smartphone wählen Sie „Zum Startbildschirm hinzufügen“. Die App öffnet sich dann in einem eigenen Fenster ohne Adresszeile.
+- **Offline:** Nach dem ersten Aufruf funktioniert die Anwendung auch ohne Internetverbindung. Eine neue Version wird beim nächsten Öffnen mit Verbindung geladen.
+- **Wo liegen meine Daten?** Im Speicher des Browsers (IndexedDB), getrennt je Browser und je Gerät. Die installierte App und der Browser-Tab teilen sich dieselben Daten. Ein anderer Browser oder ein privates Fenster sieht sie nicht.
+- **Mehrere Tabs:** Sie können die Anwendung in mehreren Tabs öffnen. Eine Änderung in einem Tab erscheint in den anderen automatisch.
 
-**Wo liegen meine Daten?** Im Benutzerordner, nicht im Programmordner: unter Windows `%APPDATA%\Projektleitung\data` (portable Version aus dem ZIP: Ordner `Projektleitung-Daten` im selben Ordner wie `Projektleitung.exe`), unter macOS `~/Library/Application Support/Projektleitung/data`, unter Linux `~/.config/Projektleitung/data`. **Hilfe → Über Projektleitung** zeigt die genauen Pfade, **Datei → Datenordner öffnen** öffnet den Ordner. Deinstallieren löscht die Daten nicht.
-
-**Menü:**
-
-- **Datei:** Startseite, Einstellungen, **Sicherung aller Projekte erstellen**, Daten- und Sicherungsordner öffnen, Drucken, Beenden.
-- **Bearbeiten:** Rückgängig, Ausschneiden, Kopieren, Einfügen. Dasselbe bietet die rechte Maustaste, in Textfeldern mit Rechtschreibvorschlägen.
-- **Ansicht:** Zurück und Vorwärts (auch <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> oder die Maustasten), Neu laden, Vergrößern und Verkleinern.
-- **Hilfe:** dieses Handbuch (<kbd>F1</kbd>), Protokollordner, Versionsinfo.
-
-**Drucken und PDF:** Die Schaltfläche **Drucken** auf einer Seite, **Datei → Drucken …** oder <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnen eine **Druckvorschau** in einem eigenen Fenster. Dort sehen Sie alle Seiten so, wie sie gedruckt werden (A4, mit Kopfzeile auf jeder Seite). Im Menü der Vorschau (unter macOS im Menü „Datei“):
-
-- **Drucken …** (<kbd>Strg</kbd>+<kbd>P</kbd>) öffnet den Druckdialog Ihres Systems mit Druckerauswahl.
-- **Als PDF speichern …** (<kbd>Strg</kbd>+<kbd>S</kbd>) speichert genau diese Vorschau als PDF-Datei. Einen PDF-Drucker brauchen Sie dafür nicht.
-- **Schließen** (<kbd>Esc</kbd>).
-
-Oben rechts zeigt die Vorschau zusätzlich eigene Symbole zum Herunterladen und Drucken. Verwenden Sie bevorzugt die Menüeinträge.
-
-**Exportieren:** Beim Export fragt die Anwendung, wohin die Datei `*.plprojekt` gespeichert werden soll.
-
-**Projekte aus der Browser-Version übernehmen:** Exportieren Sie jedes Projekt in der Browser-Version und importieren Sie es in der Desktop-Anwendung (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
-
-Links auf fremde Internetseiten öffnen sich in Ihrem normalen Browser.
+**Drucken und PDF:** Die Schaltfläche **Drucken** auf einer Seite (Statusbericht, Protokoll, Startseite, Einarbeitung …) oder <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnen den Druckdialog des Browsers. Menü und Schaltflächen werden dabei ausgeblendet. Als Ziel wählen Sie einen Drucker oder **Als PDF speichern**.
 
 ## Datensicherung und Wiederherstellung
 
-Jedes Projekt liegt in einer eigenen Datei (`data/projects/<Projekt-ID>/project.db`). `data/app.db` enthält die Projektliste (ein Hilfsverzeichnis, das beim Start bei Bedarf neu aufgebaut wird) und die [Einstellungen](#einstellungen-und-bearbeitername). Geht `app.db` verloren, sind keine Projektdaten betroffen; Sie tragen dann nur Ihren Namen erneut ein, und die Installation erhält eine neue Kennung.
+Weil alle Daten nur im Browser liegen, ist der **Export die Datensicherung**. Löschen Sie die Browserdaten („Website-Daten“, „Cookies und Websitedaten“) oder geht das Gerät verloren, sind auch die Projekte weg, sofern Sie sie nicht exportiert haben.
 
-**Sichern:**
-
-```
-npm run backup
-```
-
-In der [Desktop-Anwendung](#desktop-anwendung) wählen Sie stattdessen **Datei → Sicherung aller Projekte erstellen**. Das sichert alle Projekte (auch archivierte). Die Sicherungen landen im Ordner `data/backups/<Projekt-ID>/` (oder `BACKUP_DIR`) als `project-JJJJMMTT-HHMMSS.db`. Sie sind auch bei laufender Anwendung konsistent. Die Startseite und die Wochenreview weisen darauf hin, wenn die letzte Sicherung des aktiven Projekts mehr als sieben Tage alt ist. Kopieren Sie Sicherungen zusätzlich auf ein anderes Laufwerk oder in die Unternehmensablage.
-
-**Wiederherstellen (eine Datei zurückkopieren):**
-
-1. Anwendung beenden (<kbd>Strg</kbd>+<kbd>C</kbd> im Terminal bzw. Fenster der Desktop-Anwendung schließen).
-2. Die aktuelle `data/projects/<Projekt-ID>/project.db` zur Sicherheit umbenennen. Vorhandene Dateien `project.db-wal` und `project.db-shm` im selben Ordner löschen.
-3. Die gewünschte Sicherung nach `data/projects/<Projekt-ID>/project.db` kopieren.
-4. Anwendung wieder starten.
-
-Eine Wiederherstellung innerhalb der Anwendung gibt es nicht.
-
-**Hinweis für Fachleute:** Projektdaten lassen sich nur über die Anwendung ändern. Ein SQLite-Werkzeug (zum Beispiel DB Browser) kann die Dateien lesen; Änderungen scheitern dort mit „no such function: audit_actor“, weil jede Änderung ins Prüfprotokoll geschrieben wird.
+- Exportieren Sie jedes Projekt **mindestens einmal pro Woche** (unter „Projekte“ → **Exportieren**). Die Startseite, „Lücken & Hinweise“ und das Wochenreview erinnern Sie, wenn der letzte Export älter als 7 Tage ist.
+- Legen Sie die Exportdateien an einem gesicherten Ort ab (Netzlaufwerk, Dokumentenablage des Projekts).
+- **Wiederherstellen:** Importieren Sie die letzte Exportdatei (siehe unten). Gibt es das Projekt noch, wählen Sie „Vorhandenes überschreiben“ oder „Als Kopie importieren“.
+- Fordern Sie in den [Einstellungen](#einstellungen-und-bearbeitername) die **dauerhafte Speicherung** an, damit der Browser die Daten nicht von sich aus entfernt.
 
 ## Projekte exportieren und importieren
 
-So nehmen Sie **ein einzelnes Projekt** auf einen anderen Rechner mit, auf dem die Anwendung ebenfalls läuft:
+So sichern Sie ein Projekt oder nehmen es auf einen anderen Rechner oder in einen anderen Browser mit:
 
-1. **Exportieren:** Unter „Projekte“ in der Zeile des Projekts auf **Exportieren** klicken. Ihr Browser speichert eine Datei wie `Projektname-2026-11-29.plprojekt`. Sie enthält das Projekt mit allen Daten und ist auch bei laufender Anwendung vollständig.
-2. Die Datei auf den anderen Rechner übertragen (USB-Stick, Netzlaufwerk). Behandeln Sie sie wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
-3. **Importieren:** Dort unter „Projekte“ oben auf **Importieren** klicken, die Datei auswählen und **Datei prüfen**. Die Anwendung zeigt, was die Datei enthält (Projekt, Auftraggeber, Exportzeitpunkt, letzte Änderung). Bis hierhin wurde nichts verändert.
-4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt. Im Prüfprotokoll steht, wer es wann importiert hat und von wem die Datei exportiert wurde; Änderungen vom anderen Rechner behalten den Namen ihres Bearbeiters.
+1. **Exportieren:** Unter „Projekte“ in der Zeile des Projekts auf **Exportieren** klicken. Ihr Browser speichert eine Datei wie `Projektname-2026-11-29.plprojekt.json`. Sie enthält das Projekt mit allen Bereichen, den ID-Zählern und dem vollständigen Prüfprotokoll.
+2. Die Datei bei Bedarf auf den anderen Rechner übertragen (USB-Stick, Netzlaufwerk). Behandeln Sie sie wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
+3. **Importieren:** Unter „Projekte“ oben auf **Importieren** klicken (beim ersten Start: **Bestehendes Projekt importieren**), die Datei auswählen und **Datei prüfen**. Die Anwendung zeigt, was die Datei enthält (Projekt, Auftraggeber, Exportzeitpunkt, wer exportiert hat, Mengen je Bereich). Bis hierhin wurde nichts verändert.
+4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt. Im Prüfprotokoll steht, wer es wann importiert hat und von wem die Datei exportiert wurde.
 
-**Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Hat der Zielrechner ein Projekt mit derselben ID (zum Beispiel weil Sie es früher schon einmal übertragen haben), erscheint eine Warnung mit der letzten Änderung beider Stände. Ist der vorhandene Stand neuer als die Datei, wird das deutlich hervorgehoben. Sie wählen:
+**Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Gibt es im Browser bereits ein Projekt mit derselben ID, fragt die Anwendung nach:
 
-- **Abbrechen:** Es bleibt alles, wie es ist.
-- **Vorhandenes überschreiben:** Das vorhandene Projekt wird vollständig durch den Inhalt der Datei ersetzt. Vorher legt die Anwendung automatisch eine Sicherung des bisherigen Stands an (siehe Datensicherung); die Meldung nennt ihren Dateinamen.
+- **Abbrechen:** Nichts wird verändert.
+- **Vorhandenes überschreiben:** Das vorhandene Projekt wird vollständig durch den Inhalt der Datei ersetzt. Exportieren Sie den bisherigen Stand vorher, wenn Sie ihn noch brauchen könnten.
 - **Als Kopie importieren:** Die Datei wird als zusätzliches Projekt „Name (Kopie)“ mit neuer Projekt-ID angelegt, das vorhandene bleibt unverändert. Praktisch, um zwei Stände zu vergleichen.
 
-Änderungen werden **nicht zusammengeführt**. Arbeiten Sie deshalb nicht auf zwei Rechnern gleichzeitig am selben Projekt, sondern übergeben Sie es bewusst: exportieren, auf dem anderen Rechner überschreiben, dort weiterarbeiten.
+Änderungen werden **nicht zusammengeführt**. Arbeiten Sie deshalb nicht auf zwei Rechnern gleichzeitig am selben Projekt, sondern übergeben Sie es bewusst: exportieren, auf dem anderen Rechner importieren, dort weiterarbeiten.
 
-Die Anwendung nimmt nur unveränderte Projektdateien an. Stammt die Datei aus einer älteren Programmversion, wird sie beim Import auf den aktuellen Stand gebracht. Stammt sie aus einer **neueren**, lehnt die Anwendung sie ab; aktualisieren Sie dann zuerst die Anwendung auf dem Zielrechner.
-
-**Alle Daten auf einen anderen Rechner mitnehmen:** Anwendung beenden und den ganzen Ordner `data/` kopieren. Auf dem anderen Rechner das Repository klonen, `npm install` ausführen, den Ordner `data/` hineinkopieren und starten. Die Anwendung muss dort mindestens denselben Stand haben; ein Projekt aus einer neueren Version erscheint in der Projektliste als „Nicht lesbar“ (dann das Repository aktualisieren).
+Die Anwendung nimmt nur vollständige, unveränderte Projektdateien an. Stammt die Datei aus einer älteren Version der Anwendung, wird sie beim Import auf den aktuellen Stand gebracht. Stammt sie aus einer **neueren** Version, lehnt die Anwendung sie ab; laden Sie dann die Seite neu, damit die aktuelle Version geladen wird.
 
 ## Demo-Daten
 
-Zum Ausprobieren gibt es ein fertiges Demo-Projekt:
+Zum Ausprobieren gibt es ein fertiges Demo-Projekt („Einführung Auftragsverwaltung (Client-Server)“). Sie legen es beim ersten Start mit **Erst einmal ausprobieren** an oder jederzeit unter „Projekte“ mit **Demo-Projekt**.
 
-```
-npm run seed:demo
-```
-
-Es wird als normales Projekt neben Ihren eigenen angelegt und erscheint im Projektumschalter oben links (nach dem Neuladen der Seite). Alle Termine der Demo liegen relativ zu **heute**; wenn Sie die Demo später neu erzeugen (`npm run seed:demo -- --force`), stimmen Ampeln und „überfällig“ wieder. Ihre eigenen Projekte werden dabei nie verändert. Wenn Sie die Demo nicht mehr brauchen, archivieren Sie sie unter „Projekte“.
+Es wird als normales Projekt neben Ihren eigenen angelegt und ist in der Projektliste als „Demo“ gekennzeichnet. Alle Termine liegen relativ zu **heute**. Legen Sie die Demo später erneut an, ersetzt die Anwendung das vorhandene Demo-Projekt nach Rückfrage; Ampeln und „überfällig“ stimmen dann wieder. Ihre eigenen Projekte werden dabei nie verändert. Im Prüfprotokoll erscheinen die Demo-Einträge mit dem Bearbeiter „Demo-Daten“. Wenn Sie die Demo nicht mehr brauchen, löschen oder archivieren Sie sie unter „Projekte“.
 
 ## Häufige Fragen
 
@@ -362,18 +326,20 @@ Es wird als normales Projekt neben Ihren eigenen angelegt und erscheint im Proje
 
 **Die Suche findet etwas nicht.** Prüfen Sie, ob es archiviert ist („Archiv einbeziehen“). Suchen Sie nach Wortanfängen und mit weniger Wörtern. Ein Eintrag aus einem anderen Projekt erscheint nur nach dem Projektwechsel.
 
-**Es erscheint eine Fehlerseite mit einer Fehler-ID.** Laden Sie die Seite neu. Hilft das nicht, notieren Sie die Fehler-ID und den Zeitpunkt; die technischen Details stehen in `data/logs/app.log`. Ihre gespeicherten Daten sind nicht betroffen.
+**Oben erscheint „Speichern fehlgeschlagen“.** Der Browser hat die Änderung nicht gespeichert, meist weil der Speicher voll ist oder die Seite in einem privaten Fenster läuft. Exportieren Sie das Projekt sofort, laden Sie die Seite neu und prüfen Sie den freien Speicher.
 
-**Meldung „Die Anfrage konnte nicht bestätigt werden.“** Das Sicherheitstoken der Seite ist abgelaufen, zum Beispiel weil die Seite sehr lange offen war. Laden Sie die Seite neu und versuchen Sie es erneut.
+**Sind meine Daten weg, wenn ich den Browser schließe?** Nein. Die Daten bleiben im Browser, bis Sie die Browserdaten löschen. Ein privates Fenster (Inkognito) vergisst sie dagegen beim Schließen.
+
+**Wie bekomme ich meine Projekte auf einen neuen Rechner?** Jedes Projekt exportieren und auf dem neuen Rechner importieren (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
 
 **Kann ich mehrere Projekte führen?** Ja. Oben links wechseln Sie das Projekt. Die Daten sind strikt getrennt.
 
 ## Grenzen
 
 - **Keine Passwörter speichern.** Nur Fundorte.
-- **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person auf einem Rechner gedacht und nur über `127.0.0.1` erreichbar.
+- **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person in einem Browser gedacht.
+- **Keine Synchronisation.** Daten werden nicht zwischen Geräten oder Browsern abgeglichen; übertragen Sie Projekte per Export und Import.
 - **Kein Versand von E-Mails.** Sie verschicken Berichte und Protokolle selbst und vermerken es.
 - **Keine Ist-Kosten.** Die Anwendung kennt Budget, Toleranz und Zusatzkosten aus Änderungsanträgen, aber keine gebuchten Kosten.
-- **Kein Import und Export** von Projektdaten aus Markdown-Dateien; die Datensicherung läuft über die Projektdatenbank. Ganze Projekte übertragen Sie als Datei (siehe „Projekte exportieren und importieren“).
 - **Kein Zusammenführen** von Ständen: Ein Import ersetzt ein vorhandenes Projekt vollständig oder legt eine Kopie an.
-- **Keine automatische Wiederherstellung** aus der Anwendung heraus (siehe Datensicherung).
+- **Keine automatische Sicherung.** Die Sicherung ist der Export; die Anwendung erinnert Sie daran.

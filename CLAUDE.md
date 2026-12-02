@@ -1,7 +1,7 @@
 # CLAUDE.md – Projektleitungs-Cockpit (PWA)
 
 ## Ziel
-Einzelnutzer-Anwendung für einen Projektleiter (Client-Server-Implementierungsprojekt, wenig PL-Erfahrung), als **PWA auf GitHub Pages**. Alle Daten bleiben lokal im Browser (IndexedDB). `projekt-handbuch/` ist die **fachliche Spezifikation, nie verändern**. Ursprüngliche Aufgabenbeschreibung: `prompt-claude-code.md` (Technikteil überholt).
+Einzelnutzer-Anwendung für einen Projektleiter (Client-Server-Implementierungsprojekt, wenig PL-Erfahrung), als **PWA auf GitHub Pages**. Alle Daten bleiben lokal im Browser (IndexedDB). `projekt-handbuch/` ist die **fachliche Spezifikation, nie verändern**. Ursprüngliche Aufgabenbeschreibung: `prompt-claude-code.md` (Technikteil überholt; es gilt diese Datei).
 
 ## Techstack
 Vue 3 (Global-Build mit Template-Compiler) + Vue Router (Hash-Modus) aus `app/vendor/`, **kein Build-Schritt**: Komponenten sind `.mjs`-Module mit `template`-Strings (`/*html*/`). Dexie 4 (`app/vendor/dexie.mjs`) über IndexedDB. Tests: `node:test` + `fake-indexeddb` (Logik), Playwright (E2E, vorinstalliert). ESLint + Prettier. Keine CDNs, keine Server.
@@ -37,5 +37,5 @@ Veröffentlichung: `.github/workflows/pages.yml` lädt `app/` auf GitHub Pages (
 - Export/Import: `*.plprojekt.json` mit allen Tabellen, Zählern und Prüfprotokoll; Import prüft streng (`parseImport`), Konflikt gleiche UID → abbrechen / überschreiben / Kopie. Kein Merge.
 
 ## Orientierung
-Fachlicher Stand und Regeln je Modul: `docs/architektur.md`, Bedienung: `docs/benutzerhandbuch.md`, Annahmen: `docs/annahmen.md` (werden im Neubau umgeschrieben; Abschnitte zur alten Node-Technik sind überholt).
+Architektur, Datenmodell und Regeln je Modul: `docs/architektur.md` (bei neuen Tabellen/Regeln mitpflegen). Annahmen: `docs/annahmen.md`. Bedienung: `app/benutzerhandbuch.md` (wird in der App unter Hilfe angezeigt; bei UI-Änderungen mitpflegen). Demo-Projekt: `app/js/logic/demo.mjs` (neue Module dort mit Beispieldaten versorgen; `test/demo.test.mjs`). Vor jedem Commit `npm run check` – nur committen, wenn es grün ist.
 Nicht bauen: Login, Server, Cloud-Sync, Mail, Mehrbenutzer. Nicht pushen.
