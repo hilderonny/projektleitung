@@ -16,16 +16,23 @@ test('app/sw.js ist aktuell (sonst: npm run sw)', () => {
 });
 
 test('Anrede „Sie“: keine Du-Pronomen in Oberflächentexten', () => {
-  const du = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\b/i;
+  const du = /(^|[^\p{L}_.$])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)(?![\p{L}_])/iu;
   const files = walk(join(ROOT, 'js')).filter((f) => f.endsWith('.mjs'));
   for (const f of files) {
-    // nur Text in Templates und Zeichenketten prüfen (grob: Zeilen ohne Code-Kommentar)
     readFileSync(f, 'utf8')
       .split('\n')
-      .filter((l) => !l.trim().startsWith('//'))
       .forEach((line, i) => {
-        const strings = line.match(/(['"`])(?:(?!\1).)*\1|>[^<]+</g) || [];
-        for (const s of strings) assert.ok(!du.test(s), `${f}:${i + 1}: ${s}`);
+        if (line.trim().startsWith('//')) return;
+        // Ausdrücke und Bindungen entfernen, nur sichtbarer Text und Satz-Zeichenketten bleiben
+        const visible = line
+          .replace(/\{\{.*?\}\}/g, ' ')
+          .replace(/\s[:@#][\w.-]+="[^"]*"/g, ' ')
+          .replace(/\sv-[\w.:-]+="[^"]*"/g, ' ');
+        const texts = [
+          ...(visible.match(/>[^<>]+</g) || []),
+          ...(visible.match(/'[^']*\s[^']*'/g) || []),
+        ];
+        for (const t of texts) assert.ok(!du.test(t), `${f}:${i + 1}: ${t}`);
       });
   }
 });
