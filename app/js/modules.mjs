@@ -7,6 +7,8 @@ import { routes as stakeholders } from './views/stakeholders.mjs';
 import { routes as workpackages } from './views/workpackages.mjs';
 import { routes as raci } from './views/raci.mjs';
 import { routes as milestones } from './views/milestones.mjs';
+import { routes as tasks } from './views/tasks.mjs';
+import { routes as raid } from './views/raid.mjs';
 
 export const moduleRoutes = [
   ...projects,
@@ -16,4 +18,6 @@ export const moduleRoutes = [
   ...workpackages,
   ...raci,
   ...milestones,
+  ...tasks,
+  ...raid,
 ];

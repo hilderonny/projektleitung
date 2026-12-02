@@ -275,7 +275,7 @@ export const FormCards = {
         <p v-if="g.intro" class="muted small">{{ g.intro }}</p>
         <div class="form-grid">
           <template v-for="f in g.fields" :key="f.name">
-            <ui-field v-if="visible(f.showIf)" :name="f.name" :label="f.label" v-model="values[f.name]" :type="f.type || 'text'" :cls="f.cls ?? 'col-6'" :rows="f.rows || 4" :required="Boolean(f.required)" :recommended="Boolean(f.rec) && isRec(f.name)" :placeholder="f.placeholder" :hint="f.hint" :options="f.options ? opts(f.options) : undefined" :error="errors && errors[f.name]" />
+            <ui-field v-if="visible(f.showIf)" :name="f.name" :label="f.label" v-model="values[f.name]" :type="f.type || 'text'" :cls="f.cls ?? 'col-6'" :rows="f.rows || 4" :required="Boolean(f.required)" :recommended="Boolean(f.rec) && isRec(f.name)" :placeholder="f.placeholder" :hint="f.hint" :options="f.options ? opts(f.options) : undefined" :error="errors && errors[f.name]" :check-label="f.checkLabel" />
           </template>
         </div>
       </div>

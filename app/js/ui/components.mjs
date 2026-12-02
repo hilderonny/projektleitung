@@ -58,6 +58,7 @@ let toastId = 0;
 export function toast(message, type = 'ok') {
   const id = ++toastId;
   ui.toasts.push({ id, message, type });
+  if (ui.toasts.length > 3) ui.toasts.splice(0, ui.toasts.length - 3);
   setTimeout(() => {
     const i = ui.toasts.findIndex((t) => t.id === id);
     if (i >= 0) ui.toasts.splice(i, 1);
@@ -167,6 +168,7 @@ export const UiField = {
     cls: { type: String, default: 'col-6' },
     rows: { type: Number, default: 4 },
     error: String,
+    checkLabel: String, // nur type="checkbox": Text neben dem Kästchen
   },
   emits: ['update:modelValue'],
   computed: {
@@ -191,6 +193,7 @@ export const UiField = {
     <div class="field" :class="[cls, { 'has-error': error }]" :data-recommended="recommended ? '' : null">
       <label :for="id">{{ label }}<template v-if="required"> <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span></template><template v-else-if="recommended"> <span class="rec">(empfohlen)</span></template></label>
       <textarea v-if="type === 'textarea'" :id="id" :name="name" :rows="rows" :placeholder="placeholder" :value="val" @input="emit" :aria-invalid="error ? 'true' : null" :aria-describedby="error ? 'e-' + name : null"></textarea>
+      <label v-else-if="type === 'checkbox'" class="check-line"><input :id="id" type="checkbox" :name="name" :checked="val === '1' || val === 1 || val === true" @change="$emit('update:modelValue', $event.target.checked ? '1' : '')"> {{ checkLabel }}</label>
       <select v-else-if="type === 'select'" :id="id" :name="name" :value="val" @change="emit">
         <option v-for="o in opts" :key="String(o.value)" :value="o.value ?? ''">{{ o.label }}</option>
       </select>
