@@ -1,10 +1,6 @@
 projekt-handbuch/
 node_modules/
-data/
-public/vendor/
+app/vendor/
 *.md
-*.njk
-*.sql
 package-lock.json
-dist/
-build/icon.png
+app/sw.js

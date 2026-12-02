@@ -1,96 +1,25 @@
 {
   "name": "projektleitung",
-  "productName": "Projektleitung",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Lokale Webanwendung zur Unterstützung der Projektleitung",
+  "description": "Projektleitungs-Cockpit als PWA (Vue ohne Build, Daten lokal in IndexedDB)",
   "author": "hilderonny",
   "license": "0BSD",
-  "type": "commonjs",
-  "main": "desktop/main.js",
-  "engines": {
-    "node": ">=22.13"
-  },
+  "type": "module",
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning src/server.js",
-    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
-    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"e2e/**/*.test.mjs\"",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
-    "seed:demo": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js",
-    "desktop": "node scripts/desktop.js",
-    "desktop:icon": "node scripts/desktop.js scripts/make-icon.js",
-    "screenshots": "node scripts/desktop.js scripts/screenshots.js",
-    "dist": "electron-builder",
-    "dist:win": "electron-builder --win",
-    "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "helmet": "^8.3.0",
-    "htmx.org": "^2.0.11",
-    "nunjucks": "^3.2.4",
-    "zod": "^4.6.7"
+    "sw": "node scripts/gen-sw.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "electron": "45.5.0",
-    "electron-builder": "26.18.0",
     "eslint": "^10.15.0",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
-    "prettier": "^3.10.1",
-    "supertest": "^7.3.2"
-  },
-  "build": {
-    "appId": "de.hilderonny.projektleitung",
-    "productName": "Projektleitung",
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "package.json",
-      "desktop/**",
-      "src/**",
-      "public/**",
-      "migrations/**",
-      "docs/benutzerhandbuch.md",
-      "build/icon.png"
-    ],
-    "npmRebuild": false,
-    "win": {
-      "target": [
-        "nsis",
-        "zip"
-      ],
-      "icon": "build/icon.png"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "deleteAppDataOnUninstall": false
-    },
-    "mac": {
-      "target": [
-        "dmg"
-      ],
-      "category": "public.app-category.productivity",
-      "icon": "build/icon.png",
-      "identity": null
-    },
-    "linux": {
-      "target": [
-        "AppImage",
-        "deb"
-      ],
-      "category": "Office",
-      "icon": "build/icon.png",
-      "maintainer": "hilderonny",
-      "synopsis": "Projektleitungs-Cockpit"
-    }
+    "prettier": "^3.10.1"
   }
 }

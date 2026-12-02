@@ -1,16 +1,23 @@
-const js = require('@eslint/js');
-const globals = require('globals');
+import js from '@eslint/js';
+import globals from 'globals';
 
-module.exports = [
-  { ignores: ['node_modules/', 'data/', 'public/vendor/', 'projekt-handbuch/'] },
+export default [
+  { ignores: ['node_modules/', 'app/vendor/', 'projekt-handbuch/', 'app/sw.js'] },
   js.configs.recommended,
   {
-    files: ['**/*.js'],
-    languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
-    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
+    files: ['**/*.{js,mjs}'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }] },
   },
   {
-    files: ['public/js/**/*.js'],
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser, htmx: 'readonly' } },
+    files: ['app/**/*.{js,mjs}'],
+    languageOptions: {
+      globals: { ...globals.browser, Vue: 'readonly', VueRouter: 'readonly' },
+    },
   },
+  { files: ['app/js/theme.js'], languageOptions: { sourceType: 'script' } },
 ];

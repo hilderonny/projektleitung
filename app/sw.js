@@ -1,0 +1,57 @@
+// Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
+// Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
+const CACHE = 'projektleitung-82b6f4c8b5f6';
+const FILES = [
+  "./",
+  "./css/app.css",
+  "./icons.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon.svg",
+  "./index.html",
+  "./js/context.mjs",
+  "./js/core/schema.mjs",
+  "./js/core/storage.mjs",
+  "./js/core/store.mjs",
+  "./js/core/transfer.mjs",
+  "./js/lib/download.mjs",
+  "./js/lib/format.mjs",
+  "./js/main.mjs",
+  "./js/nav.mjs",
+  "./js/shell.mjs",
+  "./js/theme.js",
+  "./js/ui/components.mjs",
+  "./js/views/basic.mjs",
+  "./js/views/projects.mjs",
+  "./js/views/settings.mjs",
+  "./manifest.webmanifest",
+  "./vendor/dexie.mjs",
+  "./vendor/vue-router.global.prod.js",
+  "./vendor/vue.global.prod.js"
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(FILES))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)),
+  );
+});
