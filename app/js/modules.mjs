@@ -13,6 +13,10 @@ import { routes as decisions } from './views/decisions.mjs';
 import { routes as changes } from './views/changes.mjs';
 import { routes as suppliers } from './views/suppliers.mjs';
 import { routes as interfaces } from './views/interfaces.mjs';
+import { routes as glossary } from './views/glossary.mjs';
+import { routes as lessons } from './views/lessons.mjs';
+import { routes as diary } from './views/diary.mjs';
+import { routes as comm } from './views/comm.mjs';
 
 export const moduleRoutes = [
   ...projects,
@@ -28,4 +32,8 @@ export const moduleRoutes = [
   ...changes,
   ...suppliers,
   ...interfaces,
+  ...glossary,
+  ...lessons,
+  ...diary,
+  ...comm,
 ];
