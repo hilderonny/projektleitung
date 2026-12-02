@@ -8,6 +8,10 @@
 Aufgaben, Risiken, Meilensteine, Entscheidungen, Lieferanten und Statusberichte an einem Ort,<br>
 mit Ampeln, die erklären, warum sie rot sind, und Hilfetexten, die sagen, was als Nächstes zu tun ist.
 
+### [▶ Jetzt im Browser öffnen: hilderonny.github.io/projektleitung](https://hilderonny.github.io/projektleitung/)
+
+Keine Installation, keine Anmeldung – alle Daten bleiben in Ihrem Browser.
+
 ![PWA](https://img.shields.io/badge/PWA-offline%20f%C3%A4hig-5A0FC8)
 ![Vue](https://img.shields.io/badge/Vue-3%20ohne%20Build-4FC08D?logo=vuedotjs&logoColor=white)
 ![IndexedDB](https://img.shields.io/badge/Daten-IndexedDB%20im%20Browser-003B57)

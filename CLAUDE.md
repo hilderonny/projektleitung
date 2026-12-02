@@ -38,4 +38,4 @@ Veröffentlichung: `.github/workflows/pages.yml` lädt `app/` auf GitHub Pages (
 
 ## Orientierung
 Architektur, Datenmodell und Regeln je Modul: `docs/architektur.md` (bei neuen Tabellen/Regeln mitpflegen). Annahmen: `docs/annahmen.md`. Bedienung: `app/benutzerhandbuch.md` (wird in der App unter Hilfe angezeigt; bei UI-Änderungen mitpflegen). Demo-Projekt: `app/js/logic/demo.mjs` (neue Module dort mit Beispieldaten versorgen; `test/demo.test.mjs`). Vor jedem Commit `npm run check` – nur committen, wenn es grün ist.
-Nicht bauen: Login, Server, Cloud-Sync, Mail, Mehrbenutzer. Nicht pushen.
+Nicht bauen: Login, Server, Cloud-Sync, Mail, Mehrbenutzer.
