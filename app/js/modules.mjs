@@ -21,10 +21,12 @@ import { routes as meetings } from './views/meetings.mjs';
 import { routes as acceptances } from './views/acceptances.mjs';
 import { routes as cockpit } from './views/cockpit.mjs';
 import { routes as headsup } from './views/headsup.mjs';
+import { routes as statusreports } from './views/statusreports.mjs';
 
 export const moduleRoutes = [
   ...cockpit,
   ...headsup,
+  ...statusreports,
   ...projects,
   ...settings,
   ...charter,

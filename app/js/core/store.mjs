@@ -10,6 +10,7 @@ import {
   TABLES,
   SCHEMA_VERSION,
   IGNORED_ON_UPDATE,
+  IMMUTABLE,
   entityOf,
   emptyTables,
   migrateTables,
@@ -227,6 +228,9 @@ export class Store {
       if (!same(row[k], v)) diff[k] = [clone(row[k] ?? null), clone(v)];
     }
     if (!Object.keys(diff).length) return row;
+    const allowed = IMMUTABLE[table];
+    if (allowed && Object.keys(diff).some((k) => !allowed.includes(k)))
+      throw new Error('Dieser Eintrag ist unveränderlich. Legen Sie eine neue Version an.');
     this.#touch(table, row.id, clone(row));
     for (const k of Object.keys(diff)) row[k] = values[k];
     row.updated_at = this.now();
@@ -240,6 +244,8 @@ export class Store {
 
   remove(table, id) {
     this.#inTx(table);
+    if (IMMUTABLE[table])
+      throw new Error('Dieser Eintrag ist unveränderlich und kann nicht gelöscht werden.');
     const list = this.state.project.tables[table];
     const idx = list.findIndex((r) => r.id === Number(id));
     if (idx < 0) return false;

@@ -274,3 +274,20 @@ test('Besprechung: Übernahme ist alles oder nichts und verknüpft mit dem Proto
   assert.equal(BP.producedObjects(store, id).total, 3);
   assert.equal(BP.getDetail(store, id, TODAY).attendees.length, 1);
 });
+
+test('Statusbericht: eingefroren, Korrektur als neue Version, Trend-Basis', async () => {
+  const SB = await import('../app/js/logic/statusreports.mjs');
+  const CK = await import('../app/js/logic/cockpit.mjs');
+  const store = await createProjectStore();
+  const id = SB.create(store, { ...SB.draftFor(store, TODAY).values, summary: 'Gut' }, TODAY);
+  const r = store.get('status_reports', id);
+  assert.equal(r.code, 'SB-001');
+  assert.throws(
+    () => store.action('x', () => store.update('status_reports', id, { summary: 'anders' })),
+    /unveränderlich/,
+  );
+  const v2 = SB.create(store, { ...SB.draftFor(store, TODAY, { basisId: id }).values }, TODAY);
+  assert.equal(store.get('status_reports', v2).version, 2);
+  assert.equal(SB.listItems(store, { aktuell: true }).length, 1);
+  assert.equal(CK.baseline(store).label, 'Statusbericht SB-002');
+});

@@ -68,6 +68,10 @@ export function migrateTables(tables, from) {
   return tables;
 }
 
+// Unveränderliche Tabellen: nach dem Anlegen dürfen nur diese Felder geändert werden
+// (gespeicherte Statusberichte; Korrektur = neue Version)
+export const IMMUTABLE = { status_reports: ['archived_at'] };
+
 // Spalten, deren Änderung allein keinen Protokolleintrag erzeugt
 export const IGNORED_ON_UPDATE = new Set(['updated_at']);
 
