@@ -173,10 +173,12 @@ const MODE_LABEL = {
 };
 
 // Setzt ein geprüftes Projekt ein. mode: 'neu' | 'ueberschreiben' | 'kopie'
-export async function commitImport(store, parsed, mode) {
+export async function commitImport(store, input, mode) {
+  // Tiefe Kopie: die Vorschau kann ein reaktives Objekt (Proxy) übergeben, IndexedDB klont keine Proxys
+  const parsed = JSON.parse(JSON.stringify(input));
   const exists = store.state.projects.some((p) => p.uid === parsed.uid);
   let uid = parsed.uid;
-  const tables = JSON.parse(JSON.stringify(parsed.tables));
+  const tables = parsed.tables;
   const meta = { ...parsed.meta, schema: SCHEMA_VERSION, updated_at: store.now() };
   if (mode === 'neu') {
     if (exists)

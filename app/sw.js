@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-ffd1e6f8f820';
+const CACHE = 'projektleitung-03060634dfea';
 const FILES = [
   "./",
   "./benutzerhandbuch.md",

@@ -288,6 +288,11 @@ export const ProjectNew = {
       return this.state.projects.length === 0;
     },
   },
+  watch: {
+    '$route.query.start'(v) {
+      this.step = v || '';
+    },
+  },
   methods: {
     demo() {
       return startDemo(this.$router);
