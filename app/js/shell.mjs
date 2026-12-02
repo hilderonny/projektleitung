@@ -160,7 +160,7 @@ export const AppShell = {
             <ui-icon name="x-octagon" />
             <div><strong>Speichern fehlgeschlagen:</strong> {{ state.saveError }} Bitte exportieren Sie das Projekt und laden Sie die Seite neu.</div>
           </div>
-          <router-view :key="$route.fullPath" />
+          <router-view :key="$route.path" />
         </main>
       </div>
     </div>

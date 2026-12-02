@@ -3,13 +3,12 @@ import { store, openInitialProject } from './context.mjs';
 import { registerComponents, toast } from './ui/components.mjs';
 import { AppShell } from './shell.mjs';
 import { Home, NotFound } from './views/basic.mjs';
-import { routes as projectRoutes } from './views/projects.mjs';
-import { routes as settingsRoutes } from './views/settings.mjs';
+import { registerRegisterComponents } from './ui/register.mjs';
+import { moduleRoutes } from './modules.mjs';
 
 const routes = [
   { path: '/', component: Home, meta: { title: 'Startseite' } },
-  ...projectRoutes,
-  ...settingsRoutes,
+  ...moduleRoutes,
   {
     path: '/:pathMatch(.*)*',
     component: NotFound,
@@ -46,6 +45,8 @@ async function start() {
 
   const app = Vue.createApp(AppShell);
   registerComponents(app);
+  registerRegisterComponents(app);
+  app.component('NotFound', NotFound);
   app.config.errorHandler = (err) => {
     console.error(err);
     toast(err?.message || 'Unerwarteter Fehler', 'warn');

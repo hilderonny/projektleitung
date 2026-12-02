@@ -3,6 +3,7 @@ import { store, switchProject, rememberProject, readyPaths } from '../context.mj
 import { toast, confirmAction } from '../ui/components.mjs';
 import { exportProject, exportFileName, parseImport, commitImport } from '../core/transfer.mjs';
 import { downloadText } from '../lib/download.mjs';
+import { initProject } from '../logic/projects.mjs';
 
 readyPaths.add('/projekte');
 
@@ -270,11 +271,14 @@ export const ProjectNew = {
       const name = this.values.name.trim();
       this.errors = name ? {} : { name: 'Bitte geben Sie einen Projektnamen an.' };
       if (!name) return;
-      const uid = await store.createProject({
-        name,
-        client: this.values.client.trim() || null,
-        manager: this.values.manager.trim() || null,
-      });
+      const uid = await store.createProject(
+        {
+          name,
+          client: this.values.client.trim() || null,
+          manager: this.values.manager.trim() || null,
+        },
+        { init: initProject },
+      );
       await switchProject(uid);
       toast('Projekt angelegt.');
       this.$router.push(readyPaths.has('/projekt') ? '/projekt' : '/');

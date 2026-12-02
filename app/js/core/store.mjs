@@ -281,7 +281,8 @@ export class Store {
   }
 
   // ---------- Projekte ----------
-  async createProject(data, { origin = 'Projekt anlegen', demo = false, uid } = {}) {
+  // init(store): weitere Anfangsdaten in derselben Aktion (z. B. Version 1.0 des Auftrags)
+  async createProject(data, { origin = 'Projekt anlegen', demo = false, uid, init } = {}) {
     await this.flush();
     const newUid = uid || randomHex(8);
     const ts = this.now();
@@ -296,7 +297,10 @@ export class Store {
     };
     await this.storage.projects.put(meta);
     await this.openProject(newUid);
-    this.action(origin, () => this.insert('projects', { ...data, id: 1 }));
+    this.action(origin, () => {
+      this.insert('projects', { ...data, id: 1 });
+      init?.(this);
+    });
     await this.flush();
     await this.loadRegistry();
     return newUid;

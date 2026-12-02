@@ -110,6 +110,29 @@ export const UiOverdue = {
   template: /*html*/ `<ui-badge v-if="flag" tone="danger" icon="alert" label="überfällig" />`,
 };
 
+export const UiLevel = {
+  props: { value: String },
+  template: /*html*/ `<span>{{ { H: 'hoch', M: 'mittel', N: 'niedrig' }[value] || '–' }}</span>`,
+};
+
+export const UiAttitude = {
+  props: { value: String },
+  template: /*html*/ `
+    <ui-badge v-if="value === '+'" tone="ok" icon="plus" label="unterstützend" />
+    <ui-badge v-else-if="value === '-'" tone="warn" icon="alert" label="skeptisch" />
+    <ui-badge v-else tone="muted" icon="minus" label="neutral" />`,
+};
+
+// Kontaktzustand aus status.contactState
+export const UiContact = {
+  props: { c: Object },
+  template: /*html*/ `
+    <ui-badge v-if="c.state === 'ueberfaellig'" tone="danger" icon="alert" label="Kontakt überfällig" />
+    <ui-badge v-else-if="c.state === 'bald'" tone="info" icon="clock" label="Kontakt bald" />
+    <ui-badge v-else-if="c.state === 'ok'" tone="ok" icon="check-circle" label="Kontakt ok" />
+    <ui-badge v-else tone="muted" icon="minus" label="kein Kontakt erfasst" />`,
+};
+
 // Statuswechsel direkt in Listen und Detailseiten
 export const UiStatusSelect = {
   props: { value: String, options: Array, label: { type: String, default: 'Status ändern' } },
@@ -231,6 +254,13 @@ export const formatting = {
   $date: (v) => formatDate(v),
   $dateTime: (v) => formatLocalIso(v),
   $num: (v, d) => formatNumber(v, d),
+  $euro: (v) => (v === null || v === undefined || v === '' ? '' : `${formatNumber(v, 2)} €`),
+  // Text in nicht leere Zeilen zerlegen (Listen aus Textfeldern)
+  $lines: (v) =>
+    String(v ?? '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean),
 };
 
 // ISO-Zeitpunkt (UTC) in Ortszeit TT.MM.JJJJ HH:MM
@@ -287,6 +317,9 @@ export function registerComponents(app) {
     UiStatus,
     UiAmpel,
     UiOverdue,
+    UiLevel,
+    UiAttitude,
+    UiContact,
     UiStatusSelect,
     UiField,
     UiCheck,
