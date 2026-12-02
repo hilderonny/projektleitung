@@ -92,7 +92,7 @@ const Timeline = {
                 <span class="tl-date">{{ $date(e.date) }}<span class="small muted"> {{ weekday(e.date) }}</span></span>
                 <span class="tl-type"><ui-icon :name="e.icon" /><span>{{ e.typeLabel }}</span></span>
                 <span class="tl-body">
-                  <router-link :to="e.url"><template v-if="e.code"><span class="code">{{ e.code }}</span> </template>{{ e.title }}</router-link>
+                  <router-link :to="e.url"><span v-if="e.code" class="code">{{ e.code }}</span> {{ e.title }}</router-link>
                   <template v-if="e.status"> <ui-status :value="e.status" /></template><template v-if="e.ampel"> <ui-ampel :value="e.ampel" /></template>
                   <div v-if="e.detail" class="small muted">{{ e.detail }}</div>
                 </span>

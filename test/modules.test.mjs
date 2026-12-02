@@ -304,3 +304,24 @@ test('Einarbeitung: Übersicht, Zusagen, Passwort-Warnung', async () => {
   assert.equal(o.totalMinutes, 80);
   assert.ok(H.validateHandover({ period_from: '2026-02-01', period_to: '2026-01-01' }).period_to);
 });
+
+test('Suche: Wortanfänge, Umlaute, ID zuerst, Archiv', async () => {
+  const store = await createProjectStore();
+  const S = await import('../app/js/logic/search.mjs');
+  const t1 = T.register.create(store, { title: 'Prüfung der Schnittstelle', status: 'offen' });
+  T.register.create(store, {
+    title: 'Abnahmetest vorbereiten',
+    status: 'offen',
+    notes: 'Lange Notiz zur Prüfung der Schnittstellen und mehr',
+  });
+  let r = S.search(store, 'pruefung schnitt');
+  assert.equal(r.total, 2);
+  assert.ok(r.groups[0].hits[0].titleParts.some((p) => p.mark && p.text === 'Prüfung'));
+  const code = store.get('tasks', t1).code;
+  r = S.search(store, code);
+  assert.equal(r.exact.id, t1);
+  store.action('x', () => store.archive('tasks', t1, true));
+  assert.equal(S.search(store, 'prüfung').total, 1);
+  assert.equal(S.search(store, 'prüfung', { archived: true }).total, 2);
+  assert.ok(S.search(store, '!!!').empty);
+});
