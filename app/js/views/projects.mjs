@@ -4,6 +4,7 @@ import { toast, confirmAction } from '../ui/components.mjs';
 import { exportProject, exportFileName, parseImport, commitImport } from '../core/transfer.mjs';
 import { downloadText } from '../lib/download.mjs';
 import { initProject } from '../logic/projects.mjs';
+import { createDemoProject } from '../logic/demo.mjs';
 
 readyPaths.add('/projekte');
 
@@ -13,6 +14,23 @@ export async function downloadProject(uid) {
   const name = store.get('projects', 1)?.name;
   downloadText(exportFileName(name, new Date()), JSON.stringify(data), 'application/json');
   await store.patchMeta(uid, { last_export_at: store.now() });
+}
+
+// Demo-Projekt anlegen; ein vorhandenes Demo-Projekt wird nach Rückfrage ersetzt
+async function startDemo(router) {
+  const old = store.state.projects.find((p) => p.demo);
+  if (old) {
+    const ok = await confirmAction(
+      `Es gibt bereits ein Demo-Projekt („${old.name}“). Ersetzen? Ihre Änderungen darin gehen verloren; andere Projekte bleiben unberührt.`,
+      { label: 'Demo-Projekt ersetzen' },
+    );
+    if (!ok) return;
+    await store.deleteProject(old.uid);
+  }
+  const uid = await createDemoProject(store);
+  await switchProject(uid);
+  toast('Demo-Projekt angelegt. Alle Termine sind relativ zu heute.');
+  router.push('/');
 }
 
 const ImportFile = {
@@ -161,6 +179,9 @@ export const ProjectList = {
     },
   },
   methods: {
+    demo() {
+      return startDemo(this.$router);
+    },
     async switchTo(uid) {
       await switchProject(uid);
       this.$router.push('/');
@@ -208,6 +229,7 @@ export const ProjectList = {
     <import-preview v-if="parsed" :info="parsed" @cancel="parsed = null; importing = false" />
     <template v-else>
     <ui-page-head title="Projekte" sub="Alle Daten gehören zu genau einem Projekt. Hier wechseln, archivieren, exportieren oder importieren Sie Projekte.">
+      <button class="btn" type="button" @click="demo"><ui-icon name="bulb" />Demo-Projekt</button>
       <button class="btn" type="button" @click="importing = !importing"><ui-icon name="upload" />Importieren</button>
       <router-link class="btn btn-primary" to="/projekte/neu"><ui-icon name="plus" />Neues Projekt</router-link>
     </ui-page-head>
@@ -267,6 +289,9 @@ export const ProjectNew = {
     },
   },
   methods: {
+    demo() {
+      return startDemo(this.$router);
+    },
     async create() {
       const name = this.values.name.trim();
       this.errors = name ? {} : { name: 'Bitte geben Sie einen Projektnamen an.' };
@@ -299,6 +324,11 @@ export const ProjectNew = {
           <span class="choice-title">Bestehendes Projekt importieren</span>
           <span class="choice-text">Sie haben eine Projektdatei (<code>*.plprojekt.json</code>) von einem anderen Rechner oder Browser. Alle Daten und der Verlauf werden übernommen.</span>
         </router-link>
+        <button class="choice-card" type="button" @click="demo">
+          <span class="choice-icon"><ui-icon name="bulb" /></span>
+          <span class="choice-title">Erst einmal ausprobieren</span>
+          <span class="choice-text">Ein ausgefülltes Beispielprojekt (Einführung einer Client-Server-Anwendung) zeigt, wie alle Bereiche zusammenspielen. Sie können es jederzeit löschen.</span>
+        </button>
       </div>
     </template>
     <template v-else-if="step === 'import'">

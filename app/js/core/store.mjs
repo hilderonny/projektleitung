@@ -164,12 +164,14 @@ export class Store {
 
   // ---------- Schreiben ----------
   // Führt fn als eine Aktion aus (verschachtelte Aufrufe gehören zur äußeren Aktion).
-  action(origin, fn) {
+  // actor: abweichender Urheber im Prüfprotokoll (z. B. „Demo-Daten“)
+  action(origin, fn, { actor } = {}) {
     if (!this.state.project) throw new Error('Kein Projekt geöffnet');
     if (this.tx) return fn(this);
     const project = this.state.project;
     this.tx = {
       origin,
+      actor,
       id: randomHex(8),
       touched: new Map(), // "tabelle:id" -> { table, id, before }
       audit: [],
@@ -288,7 +290,7 @@ export class Store {
 
   // ---------- Projekte ----------
   // init(store): weitere Anfangsdaten in derselben Aktion (z. B. Version 1.0 des Auftrags)
-  async createProject(data, { origin = 'Projekt anlegen', demo = false, uid, init } = {}) {
+  async createProject(data, { origin = 'Projekt anlegen', demo = false, uid, init, actor } = {}) {
     await this.flush();
     const newUid = uid || randomHex(8);
     const ts = this.now();
@@ -303,10 +305,14 @@ export class Store {
     };
     await this.storage.projects.put(meta);
     await this.openProject(newUid);
-    this.action(origin, () => {
-      this.insert('projects', { ...data, id: 1 });
-      init?.(this);
-    });
+    this.action(
+      origin,
+      () => {
+        this.insert('projects', { ...data, id: 1 });
+        init?.(this);
+      },
+      { actor },
+    );
     await this.flush();
     await this.loadRegistry();
     return newUid;
@@ -398,7 +404,7 @@ export class Store {
   #auditEntry(op, table, row, entityType, entityId, changes) {
     return {
       at: this.now(),
-      actor: this.state.user.name || '',
+      actor: this.tx?.actor ?? (this.state.user.name || ''),
       instance_id: this.state.user.instanceId || '',
       action_id: this.tx?.id ?? '',
       origin: this.tx?.origin ?? '',

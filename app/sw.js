@@ -1,6 +1,6 @@
 // Automatisch erzeugt von scripts/gen-sw.mjs – nicht von Hand ändern.
 // Hält alle Dateien der App vorrätig (offline nutzbar). Daten liegen in IndexedDB, nicht hier.
-const CACHE = 'projektleitung-a69168550495';
+const CACHE = 'projektleitung-b0c8190e1763';
 const FILES = [
   "./",
   "./benutzerhandbuch.md",
@@ -33,6 +33,7 @@ const FILES = [
   "./js/logic/comm.mjs",
   "./js/logic/decisions.mjs",
   "./js/logic/deliveries.mjs",
+  "./js/logic/demo.mjs",
   "./js/logic/diary.mjs",
   "./js/logic/gaps.mjs",
   "./js/logic/glossary.mjs",
