@@ -1,26 +1,30 @@
 # Architektur
 
-Projektleitungs-Cockpit als **PWA** (statische Dateien auf GitHub Pages), alle Daten lokal im Browser (IndexedDB). Fachliche Grundlage: `projekt-handbuch/` (nie verändern). Bedienung: `app/benutzerhandbuch.md` (in der App unter Hilfe → Benutzerhandbuch). Annahmen: `docs/annahmen.md`.
+Projektleitungs-Cockpit als **Client-Server-Anwendung** für mehrere Benutzer: Node.js-Server (nur eingebaute Module, SQLite) auf einem internen Rechner hinter einem Reverse Proxy, Oberfläche im Browser. Die Fachlogik läuft im Browser; der Server speichert, prüft und verwaltet Benutzer. (Bis 2026-12-15 PWA mit IndexedDB auf GitHub Pages.) Fachliche Grundlage: `projekt-handbuch/` (nie verändern). Bedienung: `app/benutzerhandbuch.md` (in der App unter Hilfe → Benutzerhandbuch). Annahmen: `docs/annahmen.md`.
 
 ## Überblick
 
 ```
-app/                      wird unverändert veröffentlicht (kein Build)
+server/                   Node.js-Server, nur eingebaute Module (node:http, node:sqlite, node:crypto)
+  server.mjs              HTTP, Routen unter api/, Auslieferung von app/, Kommandozeile (reset-password)
+  projects.mjs            Projekte laden/speichern, Revision und Konflikt, Prüfungen, Bearbeiter, Import
+  auth.mjs                Benutzer, Rollen, Passwort-Hash (scrypt), Sitzungen (Cookie)
+  database.mjs            SQLite-Schema, Transaktionen
+app/                      Browser-Oberfläche, vom Server ausgeliefert (kein Build)
   index.html              lädt Vue, Vue Router, CSS, js/main.mjs
-  sw.js                   Service Worker (generiert: npm run sw)
   benutzerhandbuch.md     Handbuch, zur Laufzeit gerendert
-  vendor/                 vue.global.prod.js, vue-router.global.prod.js, dexie.mjs
-  js/core/                Datenkern: schema, storage (Dexie), store, transfer
+  vendor/                 vue.global.prod.js, vue-router.global.prod.js
+  js/core/                Datenkern: schema (auch vom Server genutzt), backend (API), store, transfer
   js/lib/                 reine Helfer: Datum/Zahlen, Validierung, Markdown, Geheimnis-Warnung …
   js/logic/               Fachlogik je Modul (ohne Vue/DOM, in Node testbar)
   js/ui/                  gemeinsame Komponenten (Badges, Felder, Formular-Rahmen, Verlauf, Druck)
-  js/views/               Seiten je Modul, exportieren `routes`
+  js/views/               Seiten je Modul, exportieren `routes` (dazu login, account)
   js/help/                Hilfetexte (Seitenhilfen, Hilfe-Übersicht)
   js/main.mjs, shell.mjs, nav.mjs, modules.mjs, context.mjs, forms.mjs
-scripts/                  serve (Entwicklungsserver), gen-sw, make-icons
-test/                     node:test + fake-indexeddb (Logik, Store, Export/Import, App-Dateien)
-e2e/                      Playwright (Oberfläche in Chromium)
-.github/workflows/pages.yml   veröffentlicht app/ auf GitHub Pages
+scripts/                  make-icons
+test/                     node:test (Logik, Store, Server-Module auf SQLite im Speicher, Export/Import, App-Dateien)
+e2e/                      Playwright (Oberfläche in Chromium gegen den echten Server)
+.github/workflows/ci.yml  lint + test bei jedem Push
 ```
 
 ## Schichten
@@ -29,25 +33,47 @@ e2e/                      Playwright (Oberfläche in Chromium)
 |---|---|---|
 | `views/*.mjs` | Vue-Komponenten (Options-API, Templates als `/*html*/`-Strings), Routen | Keine Fachlogik; lesen über Logikmodule bzw. `store.all/active/get/where`, schreiben nur über Logikfunktionen |
 | `logic/*.mjs` | Fachregeln, Listen, Hinweise, Ampeln, Anlegen/Ändern | Synchron, ohne Vue/DOM; „heute“ als Parameter (`store.today()` in den Views); Schreiben nur in `store.action(herkunft, fn)` |
-| `core/store.mjs` | Projekt im Speicher (Vue-`reactive`), Aktionen, Rückrollen, Persistenz, Prüfprotokoll, IDs | Einziger Zugriff auf Dexie |
-| `core/storage.mjs` | Dexie-Schema | — |
+| `core/store.mjs` | Projekt im Speicher (Vue-`reactive`), Aktionen, Rückrollen, Persistenz, Prüfprotokoll, IDs, Konflikte | Einziger Nutzer des Backends für Projektdaten |
+| `core/backend.mjs` | HTTP-Zugriff auf `api/` (relativ) | Fehler mit deutscher Meldung und `status`; 401 → neu laden (Anmeldung) |
+| `server/projects.mjs` | Speichern der Änderungssätze, Revision, Prüfungen, Prüfprotokoll-Bearbeiter | Keine Fachlogik; synchron auf SQLite |
+| `server/auth.mjs` | Benutzer, Rollen, Sitzungen | Hashes verlassen den Server nie |
 
-Reaktivität: `context.mjs` erzeugt den Store mit `Vue.reactive`; abgeleitete Ansichten hängen an `store.state.revision` (zählt jede Aktion). Mehrere Tabs: `BroadcastChannel` meldet Änderungen, andere Tabs laden das Projekt neu.
+Reaktivität: `context.mjs` erzeugt den Store mit `Vue.reactive`; abgeleitete Ansichten hängen an `store.state.revision` (zählt jede Aktion). Änderungen anderer Benutzer (und anderer Tabs): `context.startSync` ruft alle 15 s (und beim Sichtbarwerden des Tabs) `store.refresh()`; ist die Revision des geöffneten Projekts auf dem Server höher, wird es neu geladen und ein Hinweis gezeigt.
 
 ## Datenhaltung
 
-IndexedDB-Datenbank `projektleitung` (Dexie, Version 1):
+SQLite-Datei auf dem Server (`PL_DB`, Standard `data/projektleitung.db`):
 
 | Tabelle | Schlüssel | Inhalt |
 |---|---|---|
-| `projects` | `&uid` | Projektliste und Metadaten je Projekt: `counters` (ID-Zähler), `seq` (numerische IDs je Tabelle), `schema`, `demo`, `last_export_at`, gespiegelte Kopfdaten (Name, Auftraggeber, PL, Zeitraum, archiviert) |
-| `rows` | `[p+t+id]`, Index `p` | alle Fachzeilen: `p` = Projekt-UID, `t` = Tabelle, `id` = numerische ID, `d` = Zeile |
-| `audit` | `++seq`, Indizes `p`, `[p+entity_type+entity_id]`, `[p+action_id]` | Prüfprotokoll |
-| `settings` | `&key` | Bearbeitername, Instanz-ID |
+| `project` | `uid` | `revision` (zählt jede gespeicherte Aktion), `data` = Metadaten als JSON: `counters` (ID-Zähler), `seq` (numerische IDs je Tabelle), `schema`, `demo`, `created_at`, `updated_at`, `updated_by`, `last_export_at`, gespiegelte Kopfdaten (Name, Auftraggeber, PL, Zeitraum, archiviert; der Server spiegelt sie selbst aus der Projektzeile) |
+| `row` | `(p, t, id)` | alle Fachzeilen: `p` = Projekt-UID, `t` = Tabelle, `id` = numerische ID, `data` = Zeile als JSON |
+| `audit` | `seq` (fortlaufend), Indizes `(p, entity_type, entity_id)`, `(p, action_id)` | Prüfprotokoll, nur hinzufügen |
+| `user` | `id`, `name` eindeutig | Benutzername, Anzeigename, Rolle (`admin`/`author`), scrypt-Hash |
+| `session` | `token` | Sitzungen (30 Tage) |
 
-Ein geöffnetes Projekt liegt **vollständig im Speicher** (`store.state.project.tables`), Lesen ist synchron. `store.action(origin, fn)` sammelt alle Änderungen; wirft `fn`, rollt der Store Zeilen, Zähler und Sequenzen zurück. Danach schreibt er Zeilen, Metadaten und Protokolleinträge in **einer** Dexie-Transaktion (asynchron, `store.flush()` wartet). Schlägt das Speichern fehl, zeigt die Oberfläche „Speichern fehlgeschlagen“. Verschachtelte Aktionen laufen in der äußeren mit.
+Ein geöffnetes Projekt liegt **vollständig im Browser-Speicher** (`store.state.project.tables`), Lesen ist synchron. `store.action(origin, fn)` sammelt alle Änderungen; wirft `fn`, rollt der Store Zeilen, Zähler und Sequenzen zurück. Danach schickt er **einen** Änderungssatz an den Server (asynchron in einer Warteschlange, `store.flush()` wartet): `{ base, puts, dels, audit, meta: { counters, seq, updated_at } }`. Der Server schreibt ihn in **einer** SQLite-Transaktion. Verschachtelte Aktionen laufen in der äußeren mit.
 
-Tabellen eines Projekts: `ENTITIES` in `core/schema.mjs` (mit Zuordnung jeder Tabelle zum Objekt für das Prüfprotokoll). Datenformat-Version `SCHEMA_VERSION`; ändert sich die Struktur, Version erhöhen und Migration in `MIGRATIONS` ergänzen (läuft beim Öffnen und beim Import).
+**Konflikte (nur melden):** `base` ist die Revision, auf der die Aktion beruht. Weicht sie von der gespeicherten ab, antwortet der Server 409 („… inzwischen von <Name> geändert …“). Der Store erhöht dann seine Epoche (noch wartende Änderungssätze verfallen), lädt das Projekt neu und setzt `state.conflict`; die Oberfläche zeigt „Änderung nicht gespeichert“. Andere Fehler (Server nicht erreichbar) → `state.saveError`, ebenfalls neu laden. Kein Zusammenführen.
+
+**Prüfungen auf dem Server:** bekannte Tabellen, Zeilen mit numerischer ID, gültige Feldnamen, Zähler als nichtnegative ganze Zahlen, `IMMUTABLE` (unveränderliche Tabellen nur in erlaubten Feldern ändern, nie löschen). Fachregeln prüft der Server nicht.
+
+Tabellen eines Projekts: `ENTITIES` in `core/schema.mjs` (mit Zuordnung jeder Tabelle zum Objekt für das Prüfprotokoll). Datenformat-Version `SCHEMA_VERSION`; ändert sich die Struktur, Version erhöhen und Migration in `MIGRATIONS` ergänzen (läuft beim Öffnen – der Browser migriert und schreibt per `migrate` zurück – und beim Import).
+
+## Server-API
+
+Alle Pfade relativ unter `api/` (der Server findet `/api/` auch hinter einem Unterpfad). Alles außer `login`/`logout` braucht eine Sitzung (HttpOnly-Cookie `pl_session`, `SameSite=Strict`, mit `PL_COOKIE_SECURE=1` zusätzlich `Secure`). Schreibende Anfragen (auch `DELETE`) müssen `Content-Type: application/json` tragen (CSRF-Schutz). Fehler: `{ error: '<deutsche Meldung>' }` mit 400/401/403/404/409/413/415.
+
+| Route | Zweck |
+|---|---|
+| `POST login`, `POST logout`, `GET me`, `POST password` | Sitzung, eigenes Passwort (beendet andere Sitzungen) |
+| `GET/POST users`, `DELETE users/:id` | Benutzerverwaltung (nur `admin`; letzter Administrator bleibt) |
+| `GET projects`, `POST projects` | Projektliste (Metadaten mit Revision), leeres Projekt anlegen |
+| `GET/PUT/DELETE projects/:uid` | Projekt laden, vollständig ersetzen (Import, Revision + 1), löschen |
+| `POST projects/:uid/commit` | Änderungssatz einer Aktion (409 bei veralteter Revision) |
+| `POST projects/:uid/meta` | Zeitpunkt des letzten Exports (keine neue Revision) |
+| `POST projects/:uid/migrate` | Tabellen nach Schema-Migration ersetzen |
+| `GET projects/:uid/audit[?type=&id=\|?action=]` | Prüfprotokoll (älteste zuerst, mit `seq`) |
 
 ## Module im Überblick
 Je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (ID), sonst Freitext. Felder `id`, `code`, `created_at`, `updated_at`, `archived_at` sind weggelassen.
@@ -89,12 +115,12 @@ Je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (ID), sonst 
 | Modul (Route) · Tabelle | Inhalt | Regeln und Grenzen |
 |---|---|---|
 | Dashboard (`/`, `/ampel/:dim`) · `status_overrides` | Projektampel mit Trend, Dimensionen Termine, Budget, Umfang, Ressourcen, Zulieferer, Gesamt; Überschreibung je Dimension mit Pflichtbegründung | Regeln in `logic/status.mjs`, Signale aus `logic/cockpit.mjs`; aufgehobene Überschreibungen bleiben als Verlauf |
-| Lücken & Hinweise (`/luecken`) | Sammelt die `hints` aller Module (`logic/gaps.mjs`) plus veraltete RAID-Prüfung, Nachfragen, fehlende Wochenrückblicke, fällige Berichte, Review/Export | Keine eigene Fachlogik |
+| Lücken & Hinweise (`/luecken`) | Sammelt die `hints` aller Module (`logic/gaps.mjs`) plus veraltete RAID-Prüfung, Nachfragen, fehlende Wochenrückblicke, fällige Berichte, fällige Review | Keine eigene Fachlogik |
 | Wochenreview (`/review`) · `review_runs` | Checkliste je Durchlauf, Ampel-Snapshot, Tagebuch-Entwurf | Ein offener Durchlauf je Projekt |
 | Einarbeitung (`/einarbeitung`) · `handover`, `access_notes` | Übersicht aus den Modulen, Übergabeprotokoll (Vertretung), Fundorte von Zugängen | **Keine Passwörter**, `lib/secrets.mjs` warnt |
 | Heads-up (`/heads-up`) · `heads_up` | Notizen fürs Dashboard, optional mit Ablaufdatum, erledigbar | — |
 | Zeitleiste (`/zeitleiste`), Suche (`/suche`), Hilfe (`/hilfe`, `/hilfe/handbuch`) | Meilensteine × Monate plus Ereignisse; Suche im Speicher (`logic/search.mjs`); Benutzerhandbuch aus `app/benutzerhandbuch.md` (`lib/markdown.mjs`) | Treffer als Textteile, nie rohes HTML |
-| Projekte (`/projekte`) · Dexie-Tabelle `projects` | Projekte anlegen, wechseln, archivieren, löschen, exportieren und importieren (`*.plprojekt.json`, `core/transfer.mjs`), Demo-Projekt (`logic/demo.mjs`) | Siehe „Datenhaltung“ und „Export und Import“ |
+| Projekte (`/projekte`) · Server-Tabelle `project` | Projekte anlegen, wechseln, archivieren, löschen, exportieren und importieren (`*.plprojekt.json`, `core/transfer.mjs`), Demo-Projekt (`logic/demo.mjs`) | Siehe „Datenhaltung“ und „Export und Import“ |
 
 ## Übergreifende Mechanismen
 | Mechanismus | Wo | Kurz |
@@ -102,37 +128,40 @@ Je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (ID), sonst 
 | Fachliche IDs | `store.nextNumber(präfix)`, `logic/register.mjs` (`formatCode`, `nextCode`) | `PRÄFIX-NNN` mit fester Stellenzahl je Präfix (`S`, `L`, `IF`, `M`, `RT`, `BR` zweistellig, sonst dreistellig); Zähler in den Projekt-Metadaten, nie zurückgesetzt, beim Rückrollen wiederhergestellt. Sonderfälle: `AP-2.1` (Zähler je Elternpaket), `L-01.1` (Zähler je Lieferant) |
 | Register-Module | `logic/register.mjs` (`createRegister`), `ui/registerform.mjs` (`registerForm`), `ui/register.mjs` | Gemeinsame Bausteine für Liste, Formular, Detail, Status, Archiv; Formulardefinitionen in `forms.mjs` |
 | Verknüpft mit / Erwähnt in | `logic/references.mjs` (REGISTRY), Tabelle `links`, Komponente `RefsPanel` | Verknüpfen per Eingabe einer fachlichen ID. „Verknüpft mit“ = ausgehende Links; „Erwähnt in“ = eingehende Links + IDs im Freitext (Spalten `text` der REGISTRY). „… dazu anlegen“ über `?von=typ:id` |
-| Prüfprotokoll | `core/store.mjs` (zentral), `ENTITIES` | Jede Änderung: `at`, `actor` (Bearbeitername, beim Demo-Projekt „Demo-Daten“), `instance_id`, `action_id` (eine je Aktion), `origin` (Herkunft der Aktion), `tbl`/`row_id`, `entity_type`/`entity_id`, `op` (insert/update/delete/event), `changes` `{feld: [alt, neu]}` nur für geänderte Felder (`updated_at` allein erzeugt keinen Eintrag). Ereignisse ohne eigene Spalte über `store.event(type, id, { Ereignis: … })`. Module schreiben **nie** selbst einen Verlauf. Wandert beim Export mit |
+| Prüfprotokoll | `core/store.mjs` (zentral), `ENTITIES`, `server/projects.mjs` | Jede Änderung: `at`, `actor` (Anzeigename des angemeldeten Benutzers, vom Server gesetzt; beim Demo-Projekt „Demo-Daten“), `instance_id` (Benutzername, vom Server gesetzt), `action_id` (eine je Aktion), `origin` (Herkunft der Aktion), `tbl`/`row_id`, `entity_type`/`entity_id`, `op` (insert/update/delete/event), `changes` `{feld: [alt, neu]}` nur für geänderte Felder (`updated_at` allein erzeugt keinen Eintrag). Ereignisse ohne eigene Spalte über `store.event(type, id, { Ereignis: … })`. Module schreiben **nie** selbst einen Verlauf. Wandert beim Export mit |
 | Änderungsverlauf (Anzeige) | `logic/auditview.mjs`, Komponente `HistoryPanel` | Aufklappbar auf jeder Detailseite, lädt erst beim Öffnen. Je Aktion: Zeitpunkt, Bearbeiter, Herkunft, Einträge mit Feld alt → neu; Werte lesbar (Verweise, Datum, ja/nein, Ampel); mitgeänderte Objekte derselben Aktion werden genannt. Feld- und Tabellennamen in `FIELDS`, `BY_TABLE`, `TABLE_LABELS` |
-| Ausdrucke | `ui/print.mjs` (`PrintPage`), CSS `@media print` | Kopfzeile „Gedruckt am … von <Bearbeiter>“; Druck über den Browserdialog |
+| Ausdrucke | `ui/print.mjs` (`PrintPage`), CSS `@media print` | Kopfzeile „Gedruckt am … von <angemeldeter Benutzer>“; Druck über den Browserdialog |
 | Formularfelder: Pflicht, empfohlen, optional | `UiField` (`required`, `recommended`, `hint`, `placeholder`), `RECOMMENDED` je Logikmodul | Pflicht = Validierung lehnt ab. Empfohlen = Speichern geht; fehlt es, meldet das Modul einen Hinweis („Lücken & Hinweise“). Markierung und Hinweis kommen aus derselben Liste. Ausnahme Tagebuch und Statusberichte (unveränderlich): keine Markierung „empfohlen“ |
 | Abschnitte abhängig von einem Feld | `FormCards` (`showIf` je Gruppe/Feld) | z. B. Wochenrückblick im Tagebuch, Felder je Art bei Lessons, je Ergebnis bei Abnahmen |
 | Validierung | `lib/validate.mjs` (`parseForm`, Validatoren) | Formularwerte sind Strings; Zahlen deutsch; Datum ISO |
-| Bearbeiter | `settings` (Dexie), `/einstellungen` | Name je Browser (nicht je Projekt) und zufällige Instanz-ID. Kennzeichnung, keine Authentifizierung |
+| Anmeldung und Benutzer | `server/auth.mjs`, `views/login.mjs`, `views/account.mjs` (`/konto`) | Ohne Sitzung zeigt `main.mjs` die Anmeldung; `/konto`: eigenes Passwort, Abmelden, für `admin` Benutzer anlegen/ändern/löschen. `store.state.user` = `{ id, login, name (Anzeigename), role }`. Erster Start legt `admin` an (`PL_ADMIN_PASSWORD` oder zufällig im Log) |
 | Archiv | Spalte `archived_at` | Soft-Delete, wiederherstellbar; endgültiges Löschen nur für ganze Projekte und nur mit Bestätigung (`confirmAction`) |
 | Ampeln, Fristen, Überfälligkeit | `logic/status.mjs` | Rein, „heute“ als Parameter |
 | Geheimnis-Warnung | `lib/secrets.mjs` | Warnt (ohne Sperre) bei Eingaben, die wie Passwort/Token/Schlüssel aussehen. Die App speichert nur Fundorte |
-| Export und Import | `core/transfer.mjs` | Export: JSON `{ format: 'projektleitung', format_version, schema, uid, exported_at/by/instance, meta (Zähler, Sequenzen, Demo, Anlagedatum), tables, audit }`, Datei `*.plprojekt.json`; setzt `last_export_at` (Grundlage der Export-Erinnerung). Import: `parseImport` prüft streng (Format, Version ≤ Code, alle Tabellen bekannt, Zeilen mit numerischer ID, Projektzeile) und migriert ältere Stände; Vorschau; `commitImport` mit `neu` / `ueberschreiben` / `kopie` (neue UID, Name „(Kopie)“); Ereignis „Projekt importiert“ im Prüfprotokoll. Kein Merge |
-| Service Worker | `scripts/gen-sw.mjs` → `app/sw.js` | Precache aller Dateien unter `app/`, Version = Hash der Inhalte; nach **jeder** Änderung in `app/` `npm run sw` (Test prüft) |
+| Export und Import | `core/transfer.mjs` | Export: JSON `{ format: 'projektleitung', format_version, schema, uid, exported_at/by/instance (Benutzername), meta (Zähler, Sequenzen, Demo, Anlagedatum), tables, audit }`, Datei `*.plprojekt.json`; setzt `last_export_at` (Grundlage der Export-Erinnerung). Import: `parseImport` prüft streng (Format, Version ≤ Code, alle Tabellen bekannt, Zeilen mit numerischer ID, Projektzeile) und migriert ältere Stände; Vorschau; `commitImport` mit `neu` / `ueberschreiben` / `kopie` (neue UID, Name „(Kopie)“) → `PUT projects/:uid` (eine Transaktion, das Protokoll der Datei bleibt unverändert); Ereignis „Projekt importiert“ im Prüfprotokoll. Kein Merge. Dateien der früheren PWA sind kompatibel |
+| Abgleich | `context.mjs` (`startSync`), `store.refresh()` | Alle 15 s und beim Sichtbarwerden: Projektliste laden, geöffnetes Projekt bei höherer Revision neu laden, Hinweis „… von <Name> geändert“. 401 → Seite neu laden (Anmeldung) |
 | Neuer Objekttyp | — | `ENTITIES` (schema.mjs), REGISTRY (references.mjs, auch für die Suche), Feldnamen in `auditview.mjs`, Navigation (`nav.mjs`), Routen in `modules.mjs`, `readyPaths.add` in der View, ggf. Formular in `forms.mjs`, Hinweise in `gaps.mjs`, Demo-Daten, diese Übersicht |
 
 ## Designentscheidungen
 | Entscheidung | Begründung |
 |---|---|
-| PWA ohne Server, Daten in IndexedDB | Einzelnutzer, keine Installation, kein Betrieb; Hosting als statische Seite (GitHub Pages) |
+| Client-Server, Fachlogik bleibt im Browser (2026-12-15) | Mehrere Benutzer, Daten zentral. Der Store mit synchroner Logik und Rückrollen bleibt unverändert; nur seine Persistenz wechselt von IndexedDB zur API. Die Logik auf den Server zu verlegen hätte große Teile neu gebaut |
+| Server nur mit eingebauten Node-Modulen | Keine Abhängigkeiten im Betrieb, einfache Installation (wie itplan) |
+| Revision je Projekt, Konflikt nur melden | Aktionen ändern mehrere Tabellen und ID-Zähler; eine Revision je Projekt hält sie konsistent. Kein Zusammenführen, die Person wiederholt |
+| Abfrage statt Server-Push | Alle 15 s `GET projects`; funktioniert hinter jedem Reverse Proxy ohne Sonderkonfiguration |
 | Vue 3 Global-Build mit Template-Compiler, kein Build-Schritt | Dateien werden so veröffentlicht, wie sie im Repository liegen; Komponenten als ES-Module mit Template-Strings |
-| Hash-Router | Funktioniert auf GitHub Pages ohne Server-Rewrites |
+| Hash-Router, nur relative Pfade | Läuft ohne Rewrites, auch unter einem Unterpfad hinter dem Reverse Proxy |
 | Ganzes Projekt im Speicher, synchrone Logik | Projekte sind klein (Tausende Zeilen); einfache, testbare Fachlogik ohne `await`; Rückrollen trivial |
-| Eine Dexie-Tabelle `rows` für alle Fachtabellen | Schema-Änderungen ohne IndexedDB-Upgrade; Export/Import 1:1 |
+| Eine SQLite-Tabelle `row` (Zeilen als JSON) für alle Fachtabellen | Schema-Änderungen ohne DDL; Export/Import 1:1 |
 | Prüfprotokoll zentral im Store | Kein Modul kann es vergessen oder verfälschen |
-| Export = Datensicherung | Keine eigene Backup-Funktion; die App erinnert nach 7 Tagen |
+| Datensicherung = SQLite-Datei (Administration) | Export nur noch für Archivierung/Übergabe, keine Erinnerung |
 | Fachliche IDs in `code`, numerische `id` intern | Verweise stabil, IDs nie wiederverwendet |
 | Eine Tabelle `raid_items` statt vier | Gleiche Felder, einfache Umwandlung Risiko → Issue, gemeinsame Listen |
 | Datum als ISO-Text | Sortierbar; Anzeige `TT.MM.JJJJ` über `$date` |
 | Status nie nur per Farbe | Barrierefreiheit: Symbol + Text (`ui-badge`, `ui-status`, `ui-ampel`) |
-| Keine Inline-Handler im HTML, keine CDNs | Sicherheit und Offline-Fähigkeit; Test prüft Inline-Handler |
+| Keine Inline-Handler im HTML, keine CDNs | Sicherheit, keine Verbindungen nach außen; Test prüft Inline-Handler |
 
 ## Teststrategie
-- `npm test`: `node:test` mit `fake-indexeddb`. Store (Aktionen, Rückrollen, Zähler, Prüfprotokoll, Unveränderlichkeit, Mehrfachöffnen), Export/Import (Rundreise, strenge Prüfung, Modi, Migration), Fachlogik je Modul (IDs, Arbeitspaketbaum, RACI, Terminhistorie, RAID, Entscheidungen, Änderungen, Lieferanten, Schnittstellen, Verweise, Abnahme ↔ Meilenstein, Protokollübernahme, Statusbericht, Einarbeitung, Suche), Ampel- und Fristenregeln (`status`), Demo-Projekt (alle Module gefüllt, Cockpit/Lücken/Zeitleiste rechnen, Export gültig), App-Dateien (Service Worker aktuell, keine Du-Anrede, keine Inline-Handler). Hilfen: `test/helpers.mjs` (`createStore`, `createProjectStore`, `auditOf`).
-- `npm run test:e2e`: Playwright gegen `scripts/serve.mjs` (Chromium vorinstalliert): Projekt anlegen, Kernabläufe der Module, Export/Import über die Oberfläche, keine Konsolenfehler.
-- Vor jedem Commit `npm run check` (format, sw, lint, test).
+- `npm test`: `node:test`. `test/helpers.mjs` erzeugt Stores mit `LocalBackend`, das die Server-Module direkt auf SQLite im Speicher aufruft (ohne HTTP; mehrere Stores auf derselben Datenbank = mehrere Benutzer). Store (Aktionen, Rückrollen, Zähler, Prüfprotokoll, Unveränderlichkeit, Mehrfachöffnen), Server (`test/server.test.mjs`: Konflikt, Nachladen, Bearbeiter aus der Anmeldung, Prüfungen, HTTP mit Anmeldung/Rollen/CSRF, Store über die echte API), Export/Import (Rundreise, strenge Prüfung, Modi, Migration), Fachlogik je Modul, Ampel- und Fristenregeln (`status`), Demo-Projekt, App-Dateien (nur relative Pfade, keine Du-Anrede, keine Inline-Handler). Hilfen: `createStore`, `createProjectStore`, `auditOf`.
+- `npm run test:e2e`: Playwright gegen den echten Server (`startServer` mit SQLite im Speicher, Anmeldung als `admin`): Anmeldung, Benutzer anlegen, zweite Person, Konflikt zweier Tabs, Kernabläufe der Module, Export/Import über die Oberfläche, keine Konsolenfehler.
+- Vor jedem Commit `npm run check` (format, lint, test).

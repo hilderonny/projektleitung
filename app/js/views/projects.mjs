@@ -235,7 +235,7 @@ export const ProjectList = {
     </ui-page-head>
     <ui-help title="Was ist ein Projekt in dieser Anwendung?">
       <p>Alle Daten (Aufgaben, Risiken, Berichte …) gehören zu genau einem Projekt. Sie können mehrere Projekte nebeneinander führen und oben links zwischen ihnen wechseln. Archivierte Projekte bleiben erhalten und lassen sich wiederherstellen.</p>
-      <p>Die Daten liegen <strong>nur in diesem Browser</strong> auf diesem Rechner. <strong>Exportieren</strong> speichert ein Projekt mit allen Daten als Datei (<code>*.plprojekt.json</code>) – das ist zugleich Ihre Datensicherung und der Weg, ein Projekt auf einem anderen Rechner weiterzuführen. <strong>Importieren</strong> liest eine solche Datei ein. Änderungen werden nicht zusammengeführt: Arbeiten Sie nicht auf zwei Rechnern gleichzeitig am selben Projekt.</p>
+      <p>Die Projekte liegen <strong>zentral auf dem Server</strong>; alle angemeldeten Personen sehen und bearbeiten sie. <strong>Exportieren</strong> speichert ein Projekt mit allen Daten und dem Verlauf als Datei (<code>*.plprojekt.json</code>), etwa zur Übergabe oder Archivierung. <strong>Importieren</strong> liest eine solche Datei ein, auch aus der früheren Browser-Version der Anwendung. Speichern zwei Personen gleichzeitig im selben Projekt, wird die spätere Änderung abgelehnt und muss wiederholt werden; nichts wird zusammengeführt.</p>
     </ui-help>
     <import-file v-if="importing" @parsed="parsed = $event"><button class="btn" type="button" @click="importing = false">Abbrechen</button></import-file>
     <div class="card">
@@ -317,7 +317,7 @@ export const ProjectNew = {
   template: /*html*/ `
     <template v-if="first && !step">
       <ui-page-head title="Willkommen! Wie möchten Sie beginnen?" sub="Legen Sie ein neues Projekt an oder übernehmen Sie ein bestehendes Projekt aus einer Projektdatei." />
-      <div class="callout callout-flex" role="note"><ui-icon name="info" /><div>Ihre Daten bleiben <strong>in diesem Browser auf diesem Rechner</strong> und werden nirgendwohin übertragen. Sichern Sie Ihre Projekte regelmäßig mit <strong>Exportieren</strong>.</div></div>
+      <div class="callout callout-flex" role="note"><ui-icon name="info" /><div>Die Projekte liegen <strong>zentral auf dem Server</strong> und sind für alle angemeldeten Personen sichtbar.</div></div>
       <div class="choice-grid">
         <router-link class="choice-card" :to="{ query: { start: 'neu' } }" @click="step = 'neu'">
           <span class="choice-icon"><ui-icon name="plus" /></span>
@@ -327,7 +327,7 @@ export const ProjectNew = {
         <router-link class="choice-card" :to="{ query: { start: 'import' } }" @click="step = 'import'">
           <span class="choice-icon"><ui-icon name="upload" /></span>
           <span class="choice-title">Bestehendes Projekt importieren</span>
-          <span class="choice-text">Sie haben eine Projektdatei (<code>*.plprojekt.json</code>) von einem anderen Rechner oder Browser. Alle Daten und der Verlauf werden übernommen.</span>
+          <span class="choice-text">Sie haben eine Projektdatei (<code>*.plprojekt.json</code>) (z. B. aus der früheren Browser-Version der Anwendung). Alle Daten und der Verlauf werden übernommen.</span>
         </router-link>
         <button class="choice-card" type="button" @click="demo">
           <span class="choice-icon"><ui-icon name="bulb" /></span>

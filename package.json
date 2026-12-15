@@ -2,24 +2,25 @@
   "name": "projektleitung",
   "version": "1.0.0",
   "private": true,
-  "description": "Projektleitungs-Cockpit als PWA (Vue ohne Build, Daten lokal in IndexedDB)",
+  "description": "Projektleitungs-Cockpit (Vue ohne Build, Node.js-Server mit SQLite, mehrere Benutzer)",
   "author": "hilderonny",
   "license": "0BSD",
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "start": "node scripts/serve.mjs",
+    "start": "node server/server.mjs",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\"",
     "test:e2e": "node --test --test-concurrency=1 \"e2e/**/*.test.mjs\"",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "sw": "node scripts/gen-sw.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "check": "npm run format && npm run sw && npm run lint && npm test"
+    "check": "npm run format && npm run lint && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
-    "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
     "prettier": "^3.10.1"
   }

@@ -1,13 +1,11 @@
 // Wochenreview: Checkliste je Durchlauf mit Kennzahlen; Abschluss friert den Ampelstand ein
 // (Trend-Basis) und erzeugt einen Entwurf für den Wochenrückblick im Tagebuch.
 import { addDays } from '../lib/format.mjs';
-import * as status from './status.mjs';
 import * as cockpit from './cockpit.mjs';
 import * as activity from './activity.mjs';
 import * as tasks from './tasks.mjs';
 import * as raid from './raid.mjs';
 import * as diary from './diary.mjs';
-import { lastExportDate } from './gaps.mjs';
 export { lastCompletedOn } from './reviewlog.mjs';
 
 export const ITEMS = [
@@ -66,12 +64,6 @@ export const ITEMS = [
     url: '/tagebuch/neu?art=woche',
     linkLabel: 'Wochenrückblick',
   },
-  {
-    key: 'backup',
-    label: 'Projekt exportiert (Datensicherung, statt „Änderungen committed und gepusht“)',
-    url: '/projekte',
-    linkLabel: 'Projekte',
-  },
 ];
 export const ITEM_KEYS = ITEMS.map((i) => i.key);
 
@@ -94,7 +86,6 @@ export function figures(store, today) {
   const crStale = g.crRows.filter((c) => c.pending.pending).length;
   const overdueTotal = overdueTasks + msOverdue + deliveriesOverdue + decOverdue;
   const missing = diary.reviewGaps(store, today);
-  const bk = status.backupState(lastExportDate(store), today);
   const redMs = g.ms.filter((m) => m.ampel.value === 'rot').length;
   const yellowMs = g.ms.filter((m) => m.ampel.value === 'gelb').length;
   const manual = Object.values(ampeln).filter((a) => a.manual);
@@ -139,7 +130,6 @@ export function figures(store, today) {
         ? `Wochenrückblick fehlt für ${missing.map((m) => m.label).join(', ')}`
         : 'Kein Wochenrückblick offen',
     ),
-    backup: fig(bk.state === 'ok' ? 'ok' : 'warn', bk.text),
   };
 }
 

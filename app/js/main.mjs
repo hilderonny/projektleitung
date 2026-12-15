@@ -1,5 +1,7 @@
-// Einstieg: Store laden, Router aufbauen, App einhängen.
-import { store, openInitialProject } from './context.mjs';
+// Einstieg: angemeldeten Benutzer und Projekte laden (sonst Anmeldung), Router aufbauen,
+// App einhängen, Abgleich mit dem Server starten.
+import { store, openInitialProject, startSync } from './context.mjs';
+import { LoginPage } from './views/login.mjs';
 import { registerComponents, toast } from './ui/components.mjs';
 import { AppShell } from './shell.mjs';
 import { NotFound } from './views/basic.mjs';
@@ -15,12 +17,19 @@ const routes = [
   },
 ];
 
+function mountLogin() {
+  const app = Vue.createApp(LoginPage);
+  registerComponents(app);
+  app.mount('#app');
+}
+
 async function start() {
   try {
     await store.init();
   } catch (err) {
+    if (err.status === 401) return mountLogin();
     document.getElementById('app').innerHTML =
-      '<div class="error-page card"><h1>Die Daten können nicht geöffnet werden</h1><p>Der Browser erlaubt keinen Zugriff auf den lokalen Speicher (IndexedDB). Im privaten Modus mancher Browser ist er gesperrt.</p></div>';
+      '<div class="error-page card"><h1>Der Server ist nicht erreichbar</h1><p>Bitte prüfen Sie die Verbindung und laden Sie die Seite neu. Besteht das Problem weiter, wenden Sie sich an die Administration.</p></div>';
     console.error(err);
     return;
   }
@@ -56,9 +65,7 @@ async function start() {
     console.error(e.reason);
     toast(e.reason?.message || 'Unerwarteter Fehler', 'warn');
   });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+  startSync();
 }
 
 start();

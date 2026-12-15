@@ -1,14 +1,36 @@
-// Laufzeitkontext im Browser: der eine Store (reaktiv), zuletzt geöffnetes Projekt,
-// fertige Module (für Navigation und „Neu“-Menü).
-import { openStorage } from './core/storage.mjs';
+// Laufzeitkontext im Browser: Server-Zugang, der eine Store (reaktiv), zuletzt geöffnetes
+// Projekt, fertige Module (für Navigation und „Neu“-Menü), Abgleich mit dem Server.
+import { HttpBackend } from './core/backend.mjs';
 import { Store } from './core/store.mjs';
+import { toast } from './ui/components.mjs';
 
 const CURRENT_KEY = 'pl.current';
+const SYNC_MS = 15000; // Abstand der Abfrage, ob andere Benutzer etwas geändert haben
 
-const channel =
-  typeof BroadcastChannel === 'function' ? new BroadcastChannel('projektleitung') : null;
+export const backend = new HttpBackend();
+export const store = new Store({ backend, wrap: Vue.reactive });
 
-export const store = new Store({ storage: openStorage(), wrap: Vue.reactive, channel });
+export async function logout() {
+  await backend.logout().catch(() => {});
+  location.reload();
+}
+
+// Regelmäßig prüfen, ob jemand anderes gespeichert hat (nur bei sichtbarem Tab)
+export function startSync() {
+  // Sitzung abgelaufen: neu laden zeigt die Anmeldung
+  backend.onUnauthorized = () => location.reload();
+  const tick = async () => {
+    if (document.hidden) return;
+    try {
+      const res = await store.refresh();
+      if (res?.changedBy) toast(`Das Projekt wurde von ${res.changedBy} geändert und neu geladen.`);
+    } catch {
+      // Server vorübergehend nicht erreichbar: beim nächsten Mal erneut
+    }
+  };
+  setInterval(tick, SYNC_MS);
+  document.addEventListener('visibilitychange', tick);
+}
 
 // Pfade, deren Module fertig sind (Navigation zeigt nur diese)
 export const readyPaths = new Set(['/projekte']);

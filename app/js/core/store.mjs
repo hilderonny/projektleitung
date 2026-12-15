@@ -1,13 +1,16 @@
 // Zentraler Datenspeicher. Das geöffnete Projekt liegt vollständig im Speicher (state.project),
 // Lesen ist synchron. Jede Änderung läuft über store.action(herkunft, fn): fn ändert die Daten
 // synchron über insert/update/remove; wirft fn, wird alles zurückgerollt (alles oder nichts).
-// Danach schreibt der Store die geänderten Zeilen samt Prüfprotokoll in einer
-// IndexedDB-Transaktion (Warteschlange, store.flush() wartet darauf).
+// Danach schickt der Store die geänderten Zeilen samt Prüfprotokoll als einen Änderungssatz an
+// den Server (Warteschlange, store.flush() wartet darauf). Jeder Änderungssatz nennt die
+// Revision, auf der er beruht; hat inzwischen jemand anderes gespeichert, lehnt der Server ab
+// (409). Der Store verwirft dann die eigenen ungespeicherten Änderungen, lädt das Projekt neu
+// und meldet den Konflikt (state.conflict). Kein Zusammenführen.
 //
 // Das Prüfprotokoll entsteht hier zentral – Module schreiben nie selbst einen Verlauf.
+// Bearbeiter ist der angemeldete Benutzer (der Server setzt ihn verbindlich).
 import {
   ENTITIES,
-  TABLES,
   SCHEMA_VERSION,
   IGNORED_ON_UPDATE,
   IMMUTABLE,
@@ -33,21 +36,21 @@ function randomHex(bytes) {
 const REGISTRY_FIELDS = ['name', 'client', 'manager', 'start_date', 'end_date', 'archived_at'];
 
 export class Store {
-  constructor({ storage, wrap = (x) => x, clock = () => new Date(), channel = null } = {}) {
-    this.storage = storage;
+  constructor({ backend, wrap = (x) => x, clock = () => new Date() } = {}) {
+    this.backend = backend;
     this.clock = clock;
     this.state = wrap({
       ready: false,
       projects: [], // Registry
-      project: null, // { uid, meta, tables }
-      user: { name: '', instanceId: '' },
+      project: null, // { uid, meta, tables }; meta.revision = Stand auf dem Server
+      user: { id: '', login: '', name: '', role: '' }, // name = Anzeigename
       saveError: null,
+      conflict: null, // Meldung, wenn eine Änderung wegen eines Konflikts verworfen wurde
       revision: 0, // zählt jede gespeicherte Änderung (für abgeleitete Ansichten)
     });
     this.pending = Promise.resolve();
+    this.epoch = 0; // erhöht sich bei Konflikt/Fehler: wartende Änderungssätze verfallen
     this.tx = null; // laufende Aktion
-    this.channel = channel;
-    if (channel) channel.onmessage = (e) => this.#onRemoteChange(e.data);
   }
 
   // ---------- Grundlagen ----------
@@ -58,34 +61,16 @@ export class Store {
     return todayIso(this.clock());
   }
 
+  // Angemeldeten Benutzer und Projektliste laden (wirft bei fehlender Anmeldung, status 401)
   async init() {
-    const s = this.storage;
-    let instance = await s.settings.get('instance_id');
-    if (!instance) {
-      instance = { key: 'instance_id', value: randomHex(8) };
-      await s.settings.put(instance);
-    }
-    const name = await s.settings.get('user_name');
-    this.state.user = { name: name?.value || '', instanceId: instance.value };
+    const u = await this.backend.me();
+    this.state.user = { id: u.id, login: u.name, name: u.display_name, role: u.role };
     await this.loadRegistry();
     this.state.ready = true;
   }
 
-  async setUserName(name) {
-    const value = String(name || '').trim();
-    await this.storage.settings.put({ key: 'user_name', value });
-    this.state.user = { ...this.state.user, name: value };
-  }
-
-  async getSetting(key) {
-    return (await this.storage.settings.get(key))?.value;
-  }
-  async putSetting(key, value) {
-    await this.storage.settings.put({ key, value });
-  }
-
   async loadRegistry() {
-    const list = await this.storage.projects.toArray();
+    const list = await this.backend.listProjects();
     list.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
     this.state.projects = list.map((m) => ({
       uid: m.uid,
@@ -93,6 +78,8 @@ export class Store {
       updated_at: m.updated_at,
       created_at: m.created_at,
       last_export_at: m.last_export_at || null,
+      revision: m.revision ?? 0,
+      updated_by: m.updated_by || '',
       ...Object.fromEntries(REGISTRY_FIELDS.map((f) => [f, m[f] ?? null])),
     }));
     return this.state.projects;
@@ -108,8 +95,18 @@ export class Store {
   async openProject(uid) {
     if (!isUid(uid)) throw new Error('Ungültige Projektkennung');
     await this.flush();
-    const meta = await this.storage.projects.get(uid);
-    if (!meta) return null;
+    return this.#load(uid);
+  }
+
+  async #load(uid) {
+    let data;
+    try {
+      data = await this.backend.loadProject(uid);
+    } catch (err) {
+      if (err.status === 404) return null;
+      throw err;
+    }
+    const meta = data.meta;
     if ((meta.schema ?? 1) > SCHEMA_VERSION) {
       const err = new Error(
         'Das Projekt wurde mit einer neueren Version der Anwendung gespeichert. Bitte die Seite neu laden.',
@@ -117,17 +114,17 @@ export class Store {
       err.code = 'SCHEMA_NEWER';
       throw err;
     }
-    const rows = await this.storage.rows.where('p').equals(uid).toArray();
-    const tables = emptyTables();
-    for (const r of rows) {
-      const { p: _p, t, ...row } = r;
-      (tables[t] ||= []).push(row);
-    }
+    const tables = { ...emptyTables(), ...data.tables };
     for (const t of Object.keys(tables)) tables[t].sort((a, b) => a.id - b.id);
     if ((meta.schema ?? 1) < SCHEMA_VERSION) {
       migrateTables(tables, meta.schema ?? 1);
       meta.schema = SCHEMA_VERSION;
-      await this.#writeAll(uid, meta, tables);
+      const res = await this.backend.migrate(uid, {
+        base: meta.revision,
+        schema: SCHEMA_VERSION,
+        tables,
+      });
+      meta.revision = res.revision;
     }
     this.state.project = { uid, meta: { counters: {}, seq: {}, ...meta }, tables };
     return this.state.project;
@@ -288,22 +285,33 @@ export class Store {
     return this.pending;
   }
 
+  // Abgleich mit dem Server (regelmäßig aus der Oberfläche): Projektliste neu laden; hat
+  // jemand anderes das geöffnete Projekt geändert, wird es neu geladen. Liefert dann
+  // { changedBy } (Anzeigename), sonst null.
+  async refresh() {
+    await this.flush();
+    if (this.tx) return null;
+    await this.loadRegistry();
+    const uid = this.uid;
+    if (!uid) return null;
+    const reg = this.state.projects.find((p) => p.uid === uid);
+    if (!reg) {
+      this.closeProject();
+      this.state.revision++;
+      return { changedBy: '' };
+    }
+    if (reg.revision === this.state.project.meta.revision) return null;
+    await this.#load(uid);
+    this.state.revision++;
+    return { changedBy: reg.updated_by };
+  }
+
   // ---------- Projekte ----------
   // init(store): weitere Anfangsdaten in derselben Aktion (z. B. Version 1.0 des Auftrags)
   async createProject(data, { origin = 'Projekt anlegen', demo = false, uid, init, actor } = {}) {
     await this.flush();
     const newUid = uid || randomHex(8);
-    const ts = this.now();
-    const meta = {
-      uid: newUid,
-      schema: SCHEMA_VERSION,
-      demo: demo ? 1 : 0,
-      counters: {},
-      seq: {},
-      created_at: ts,
-      updated_at: ts,
-    };
-    await this.storage.projects.put(meta);
+    await this.backend.createProject(newUid, { demo: demo ? 1 : 0, created_at: this.now() });
     await this.openProject(newUid);
     this.action(
       origin,
@@ -322,21 +330,15 @@ export class Store {
   async deleteProject(uid) {
     if (!isUid(uid)) throw new Error('Ungültige Projektkennung');
     await this.flush();
-    const s = this.storage;
-    await s.transaction('rw', s.projects, s.rows, s.audit, async () => {
-      await s.rows.where('p').equals(uid).delete();
-      await s.audit.where('p').equals(uid).delete();
-      await s.projects.delete(uid);
-    });
+    await this.backend.deleteProject(uid);
     if (this.uid === uid) this.closeProject();
     await this.loadRegistry();
-    this.#broadcast(uid);
   }
 
   // Metadaten direkt ändern (z. B. Zeitpunkt des letzten Exports), kein Fachdatum
   async patchMeta(uid, changes) {
     await this.flush();
-    await this.storage.projects.update(uid, changes);
+    await this.backend.patchMeta(uid, changes);
     if (this.uid === uid) Object.assign(this.state.project.meta, changes);
     await this.loadRegistry();
   }
@@ -344,49 +346,41 @@ export class Store {
   // Prüfprotokoll eines Objekts (neueste zuerst)
   async auditFor(entityType, entityId, { uid = this.uid, limit = 300 } = {}) {
     await this.flush();
-    const rows = await this.storage.audit
-      .where('[p+entity_type+entity_id]')
-      .equals([uid, entityType, Number(entityId)])
-      .toArray();
-    return rows.sort((a, b) => b.seq - a.seq).slice(0, limit);
+    const rows = await this.backend.audit(uid, {
+      entity_type: entityType,
+      entity_id: Number(entityId),
+    });
+    return rows.reverse().slice(0, limit);
   }
 
   async auditOfAction(actionId, { uid = this.uid } = {}) {
     await this.flush();
-    return this.storage.audit.where('[p+action_id]').equals([uid, actionId]).toArray();
+    return this.backend.audit(uid, { action_id: actionId });
   }
 
   async auditAll(uid = this.uid) {
     await this.flush();
-    return this.storage.audit.where('p').equals(uid).sortBy('seq');
+    return this.backend.audit(uid);
   }
 
-  // Schreibt ein vollständiges Projekt (Import). replace: vorhandene Daten der UID werden ersetzt.
-  async installProject({ meta, tables, audit = [] }) {
+  // Schreibt ein vollständiges Projekt (Import); vorhandene Daten der UID werden ersetzt.
+  // event: { origin, entityType, entityId, data } = Protokolleintrag zum Import
+  async installProject({ meta, tables, audit = [], event }) {
     await this.flush();
     const uid = meta.uid;
-    const s = this.storage;
-    await s.transaction('rw', s.projects, s.rows, s.audit, async () => {
-      await s.rows.where('p').equals(uid).delete();
-      await s.audit.where('p').equals(uid).delete();
-      await s.projects.put({ ...meta, ...registryOf(tables) });
-      await s.rows.bulkAdd(flatRows(uid, tables));
-      if (audit.length) await s.audit.bulkAdd(audit.map(({ seq: _s, ...a }) => ({ ...a, p: uid })));
-    });
-    if (this.uid === uid) await this.openProject(uid);
-    await this.loadRegistry();
-    this.#broadcast(uid);
-  }
-
-  // Zusätzlicher Protokolleintrag außerhalb einer Aktion (z. B. Import)
-  async logEvent(uid, entityType, entityId, origin, data) {
-    await this.flush();
-    await this.storage.audit.add({
-      ...this.#auditEntry('event', null, null, entityType, entityId, data),
-      origin,
+    const entry = event && {
+      ...this.#auditEntry('event', null, null, event.entityType, event.entityId, event.data),
+      origin: event.origin,
       action_id: randomHex(8),
-      p: uid,
+    };
+    await this.backend.installProject(uid, {
+      meta,
+      tables,
+      audit: audit.map(({ seq: _s, ...a }) => a),
+      event: entry,
     });
+    if (this.uid === uid) await this.#load(uid);
+    await this.loadRegistry();
   }
 
   // ---------- intern ----------
@@ -405,7 +399,7 @@ export class Store {
     return {
       at: this.now(),
       actor: this.tx?.actor ?? (this.state.user.name || ''),
-      instance_id: this.state.user.instanceId || '',
+      instance_id: this.state.user.login || '',
       action_id: this.tx?.id ?? '',
       origin: this.tx?.origin ?? '',
       op,
@@ -445,67 +439,57 @@ export class Store {
     const dels = [];
     for (const { table, id } of tx.touched.values()) {
       const row = project.tables[table].find((r) => r.id === id);
-      if (row) puts.push({ ...clone(row), p: uid, t: table });
-      else dels.push([uid, table, id]);
+      if (row) puts.push({ t: table, row: clone(row) });
+      else dels.push([table, id]);
     }
-    const audit = tx.audit.map((a) => ({ ...clone(a), p: uid }));
-    const meta = {
-      ...clone(project.meta),
-      ...registryOf(project.tables),
-      updated_at: this.now(),
+    const updatedAt = this.now();
+    const body = {
+      base: project.meta.revision,
+      puts,
+      dels,
+      audit: clone(tx.audit),
+      meta: {
+        counters: clone(project.meta.counters),
+        seq: clone(project.meta.seq),
+        updated_at: updatedAt,
+      },
     };
-    Object.assign(project.meta, { updated_at: meta.updated_at });
+    // Erwartete Revision nach dem Speichern: folgende Aktionen bauen darauf auf
+    project.meta.revision = (project.meta.revision ?? 0) + 1;
+    project.meta.updated_at = updatedAt;
     this.state.revision++;
-    const s = this.storage;
-    this.pending = this.pending
-      .then(() =>
-        s.transaction('rw', s.projects, s.rows, s.audit, async () => {
-          if (puts.length) await s.rows.bulkPut(puts);
-          if (dels.length) await s.rows.bulkDelete(dels);
-          if (audit.length) await s.audit.bulkAdd(audit);
-          await s.projects.put(meta);
-        }),
-      )
-      .then(() => {
+    const epoch = this.epoch;
+    this.pending = this.pending.then(async () => {
+      if (epoch !== this.epoch) return; // nach Konflikt/Fehler verworfen
+      try {
+        await this.backend.commit(uid, body);
         this.state.saveError = null;
         const reg = this.state.projects.find((p) => p.uid === uid);
         if (reg) {
-          for (const f of REGISTRY_FIELDS) reg[f] = meta[f] ?? null;
-          reg.updated_at = meta.updated_at;
+          Object.assign(reg, registryOf(project.tables), {
+            updated_at: updatedAt,
+            revision: body.base + 1,
+            updated_by: this.state.user.name,
+          });
         }
-        this.#broadcast(uid);
-      })
-      .catch((err) => {
-        this.state.saveError = err?.message || String(err);
-      });
-  }
-
-  async #writeAll(uid, meta, tables) {
-    const s = this.storage;
-    await s.transaction('rw', s.projects, s.rows, async () => {
-      await s.rows.where('p').equals(uid).delete();
-      await s.rows.bulkAdd(flatRows(uid, tables));
-      await s.projects.put(meta);
+      } catch (err) {
+        this.epoch++;
+        if (err.status === 409) this.state.conflict = err.message;
+        else
+          this.state.saveError =
+            (err?.message || String(err)) +
+            ' Die letzte Änderung wurde nicht gespeichert; das Projekt wird neu geladen.';
+        // Eigenen, nicht gespeicherten Stand verwerfen
+        if (this.uid === uid) {
+          try {
+            await this.#load(uid);
+            this.state.revision++;
+          } catch {
+            // Server nicht erreichbar: Meldung bleibt stehen
+          }
+        }
+      }
     });
-  }
-
-  #broadcast(uid) {
-    try {
-      this.channel?.postMessage({ type: 'changed', uid });
-    } catch {
-      // Kanal geschlossen
-    }
-  }
-
-  async #onRemoteChange(msg) {
-    if (msg?.type !== 'changed') return;
-    await this.loadRegistry();
-    if (this.uid && msg.uid === this.uid && !this.tx) {
-      const exists = this.state.projects.some((p) => p.uid === msg.uid);
-      if (exists) await this.openProject(msg.uid);
-      else this.closeProject();
-      this.state.revision++;
-    }
   }
 }
 
@@ -517,10 +501,4 @@ function clean(obj) {
 function registryOf(tables) {
   const p = tables.projects?.find((r) => r.id === 1) || {};
   return Object.fromEntries(REGISTRY_FIELDS.map((f) => [f, p[f] ?? null]));
-}
-
-function flatRows(uid, tables) {
-  const out = [];
-  for (const t of TABLES) for (const r of tables[t] || []) out.push({ ...clone(r), p: uid, t });
-  return out;
 }

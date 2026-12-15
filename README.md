@@ -8,14 +8,12 @@
 Aufgaben, Risiken, Meilensteine, Entscheidungen, Lieferanten und Statusberichte an einem Ort,<br>
 mit Ampeln, die erklären, warum sie rot sind, und Hilfetexten, die sagen, was als Nächstes zu tun ist.
 
-### [▶ Jetzt im Browser öffnen: hilderonny.github.io/projektleitung](https://hilderonny.github.io/projektleitung/)
+Läuft auf einem eigenen Server im internen Netz – mehrere Benutzer, Daten zentral in SQLite.
 
-Keine Installation, keine Anmeldung – alle Daten bleiben in Ihrem Browser.
-
-![PWA](https://img.shields.io/badge/PWA-offline%20f%C3%A4hig-5A0FC8)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A5%2022.13%2C%20ohne%20Pakete-339933?logo=nodedotjs&logoColor=white)
 ![Vue](https://img.shields.io/badge/Vue-3%20ohne%20Build-4FC08D?logo=vuedotjs&logoColor=white)
-![IndexedDB](https://img.shields.io/badge/Daten-IndexedDB%20im%20Browser-003B57)
-![Offline](https://img.shields.io/badge/Cloud-keine-success)
+![SQLite](https://img.shields.io/badge/Daten-SQLite%20auf%20dem%20Server-003B57)
+![Cloud](https://img.shields.io/badge/Cloud-keine-success)
 [![Lizenz: 0BSD](https://img.shields.io/badge/Lizenz-0BSD-blue)](LICENSE)
 
 <picture>
@@ -29,7 +27,7 @@ Keine Installation, keine Anmeldung – alle Daten bleiben in Ihrem Browser.
 
 Die Anwendung begleitet die Leitung eines **Client-Server-Implementierungsprojekts** vom Projektauftrag bis zur Abnahme. Sie ist aus einer Sammlung von Markdown-Vorlagen ([`projekt-handbuch/`](projekt-handbuch/)) entstanden und macht daraus etwas, das mitdenkt: Listen, die überfällige Punkte markieren, Verknüpfungen zwischen allen Objekten und eine Wochenreview, die durch die Pflege des Projekts führt.
 
-Sie ist eine **Progressive Web App**: Sie läuft vollständig im Browser, lässt sich installieren und funktioniert offline. Alle Daten bleiben **in IndexedDB auf dem eigenen Gerät**, ohne Anmeldung, ohne Server, ohne Cloud, ohne E-Mail-Versand. Gesichert und übertragen wird per Export und Import als `*.plprojekt.json`.
+Sie besteht aus einem kleinen **Node.js-Server** (nur eingebaute Module, Datenbank SQLite) und einer Browser-Oberfläche. Mehrere Personen arbeiten mit eigener Anmeldung an denselben Projekten; jede Änderung steht mit Namen im Prüfprotokoll. Speichern zwei Personen gleichzeitig, gilt die erste Änderung, die zweite wird gemeldet und muss wiederholt werden (kein Zusammenführen). Keine Cloud, kein E-Mail-Versand. Projekte lassen sich als `*.plprojekt.json` exportieren und importieren.
 
 ## Funktionen
 
@@ -43,7 +41,8 @@ Sie ist eine **Progressive Web App**: Sie läuft vollständig im Browser, lässt
 | 🔍 **Überblick** | Globale Suche, Zeitleiste über alle Ereignisse, „Lücken & Hinweise“ zu fehlenden Angaben |
 | 🔗 **Nachvollziehbarkeit** | Prüfprotokoll jeder Änderung mit Bearbeiter, Verlauf auf jeder Detailseite, Verknüpfungen in beide Richtungen |
 | 🖨️ **Ausdrucke** | Druckansichten für Statusberichte, Protokolle, Startseite und Einarbeitung |
-| 💾 **Ihre Daten** | Bleiben im Browser; Export/Import je Projekt als JSON, Erinnerung an den Export, Demo-Projekt zum Ausprobieren, helles und dunkles Design |
+| 👥 **Mehrere Benutzer** | Anmeldung, Rollen Administrator und Autor, Benutzerverwaltung, Konflikterkennung beim gleichzeitigen Speichern, Änderungen anderer erscheinen automatisch |
+| 💾 **Ihre Daten** | Zentral auf dem eigenen Server; Export/Import je Projekt als JSON, Demo-Projekt zum Ausprobieren, helles und dunkles Design |
 
 ## Einblicke
 
@@ -64,44 +63,103 @@ Sie ist eine **Progressive Web App**: Sie läuft vollständig im Browser, lässt
 
 Status steht nie nur in Farbe, sondern immer als Symbol und Text. Die Oberfläche ist vollständig deutsch.
 
-## Nutzung
+## Installation und Betrieb
 
-Die Anwendung wird über **GitHub Pages** veröffentlicht (Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml), Branch `main`, Ordner `app/`). Adresse öffnen, beim ersten Start ein Projekt anlegen, eine Projektdatei importieren oder **Erst einmal ausprobieren** wählen (Demo-Projekt). Über das Installationssymbol des Browsers lässt sie sich als App installieren.
+Voraussetzung: **Node.js ≥ 22.13** (wegen `node:sqlite`). Der Server braucht keine npm-Pakete.
+
+```
+git clone https://github.com/hilderonny/projektleitung.git
+cd projektleitung
+PL_ADMIN_PASSWORD='ein-sicheres-passwort' node server/server.mjs
+```
+
+Beim ersten Start wird der Benutzer `admin` angelegt (ohne `PL_ADMIN_PASSWORD` mit Zufallspasswort, das im Log steht). Danach unter „Konto“ weitere Benutzer anlegen.
+
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `PL_PORT` | Port | `8080` |
+| `PL_HOST` | Adresse | `127.0.0.1` (nur der Reverse Proxy greift zu) |
+| `PL_DB` | SQLite-Datei | `data/projektleitung.db` |
+| `PL_ADMIN_PASSWORD` | Passwort von `admin` beim ersten Start | zufällig |
+| `PL_COOKIE_SECURE` | `1` = Sitzungs-Cookie nur über HTTPS | aus |
+
+**Passwort zurücksetzen** (z. B. wenn kein Administrator mehr hinein kommt):
+
+```
+node server/server.mjs reset-password admin 'neues-passwort'
+```
+
+**systemd** (`/etc/systemd/system/projektleitung.service`):
+
+```
+[Unit]
+Description=Projektleitungs-Cockpit
+After=network.target
+
+[Service]
+User=projektleitung
+WorkingDirectory=/opt/projektleitung
+Environment=PL_DB=/var/lib/projektleitung/projektleitung.db
+Environment=PL_COOKIE_SECURE=1
+ExecStart=/usr/bin/node server/server.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**Reverse Proxy** (nginx, auch unter einem Unterpfad; die App nutzt nur relative Pfade):
+
+```
+location /projektleitung/ {
+    proxy_pass http://127.0.0.1:8080/;
+    client_max_body_size 110m;   # Import großer Projektdateien
+}
+```
+
+Ohne TLS am Proxy `PL_COOKIE_SECURE` weglassen.
+
+**Datensicherung:** die SQLite-Datei sichern, im laufenden Betrieb konsistent mit
+
+```
+sqlite3 /var/lib/projektleitung/projektleitung.db ".backup '/sicherung/projektleitung.db'"
+```
+
+**Umstieg von der früheren Browser-Version:** dort jedes Projekt exportieren und hier unter „Projekte“ → „Importieren“ einlesen.
 
 Die Bedienung erklärt das **[Benutzerhandbuch](app/benutzerhandbuch.md)** (auch in der Anwendung unter „Hilfe“).
 
-**Wichtig:** Die Daten liegen nur in diesem Browser. Exportieren Sie Ihre Projekte regelmäßig (die Anwendung erinnert nach 7 Tagen); wer die Browserdaten löscht, löscht auch die Projekte.
-
 ## Weiterentwicklung
 
-Kein Build-Schritt: Die Dateien unter `app/` werden so ausgeliefert, wie sie im Repository liegen. Vue 3, Vue Router und Dexie liegen in `app/vendor/`; Komponenten sind ES-Module mit Template-Strings.
+Kein Build-Schritt: Die Dateien unter `app/` werden so ausgeliefert, wie sie im Repository liegen. Vue 3 und Vue Router liegen in `app/vendor/`; Komponenten sind ES-Module mit Template-Strings. Die npm-Pakete werden nur für Tests und Linting gebraucht.
 
 ### Befehle
 
 ```
 npm install
-npm start            # Entwicklungsserver: http://127.0.0.1:8080 (statisch, app/)
-npm test             # Logik-Tests (node:test + fake-indexeddb)
+npm start            # Server: http://127.0.0.1:8080 (Datenbank data/projektleitung.db)
+npm test             # Logik- und Server-Tests (node:test, SQLite im Speicher)
 npm run test:e2e     # Oberfläche in Chromium (Playwright)
 npm run lint         # ESLint + Prettier-Prüfung
 npm run format       # Prettier anwenden
-npm run sw           # app/sw.js neu erzeugen (nach jeder Änderung in app/)
 npm run icons        # PNG-Icons aus app/icons/icon.svg
-npm run check        # format, sw, lint, test
+npm run check        # format, lint, test
 ```
 
 ### Verzeichnisstruktur
 
 ```
-app/                  veröffentlichte PWA
-  index.html, manifest.webmanifest, sw.js, benutzerhandbuch.md, css/, icons/, vendor/
-  js/core/            schema, storage (Dexie), store (Aktionen, Prüfprotokoll), transfer (Export/Import)
+server/               Node.js-Server: server.mjs (HTTP, Routen), projects.mjs (Speichern, Konflikte),
+                      auth.mjs (Benutzer, Anmeldung), database.mjs (SQLite)
+app/                  Browser-Oberfläche (vom Server ausgeliefert)
+  index.html, benutzerhandbuch.md, css/, icons/, vendor/
+  js/core/            schema, backend (API-Zugriff), store (Aktionen, Prüfprotokoll), transfer (Export/Import)
   js/logic/           Fachlogik je Modul, ohne Vue/DOM (Ampeln in status.mjs, Suche, Zeitleiste, Demo …)
   js/lib/             Helfer (Datum/Zahlen, Validierung, Markdown, Geheimnis-Warnung)
   js/ui/              gemeinsame Komponenten
   js/views/           Seiten je Modul
 docs/                 architektur.md, annahmen.md, screenshots/
-scripts/              serve.mjs, gen-sw.mjs, make-icons.mjs
+scripts/              make-icons.mjs
 test/, e2e/           Tests
 projekt-handbuch/     fachliche Spezifikation (Vorlagen, nicht verändern)
 ```
@@ -110,10 +168,12 @@ Architektur, Datenmodell und Regeln je Modul: [`docs/architektur.md`](docs/archi
 
 ## Datenschutz und Sicherheit
 
-- Keine Daten verlassen den Browser; es gibt keinen Server und keine externen Skripte (keine CDNs).
+- Die Daten liegen nur auf Ihrem Server; es gibt keine externen Skripte (keine CDNs) und keine Verbindungen nach außen.
+- Passwörter der Benutzer liegen nur als scrypt-Hash vor; Sitzungen per HttpOnly-Cookie (`SameSite=Strict`), schreibende Anfragen nur als JSON (Schutz vor CSRF).
+- Der Server spricht nur HTTP; TLS übernimmt der Reverse Proxy.
 - **Keine Passwörter speichern:** Die Anwendung kennt nur Fundorte von Zugängen und warnt bei passwortähnlichen Eingaben.
 - Exportdateien sind nicht verschlüsselt; behandeln Sie sie wie die Projektdaten selbst.
-- Keine Anmeldung, kein Mehrbenutzerbetrieb. Wer Zugriff auf Browser und Gerät hat, hat Zugriff auf die Daten.
+- Keine Rechte je Projekt: Alle angemeldeten Personen sehen und bearbeiten alle Projekte.
 
 ## Lizenz
 

@@ -1,7 +1,7 @@
 // Rahmen der Anwendung: Seitenleiste mit Navigation, Kopfzeile (Projektwechsel, Suche, „Neu“),
 // Inhalt (router-view), Meldungen. Tastenkürzel: „/“ Suche, „n“ Neu-Menü, Esc schließt Menüs.
 import { buildNav, quickCreate } from './nav.mjs';
-import { store, readyPaths, switchProject } from './context.mjs';
+import { store, readyPaths, switchProject, logout } from './context.mjs';
 
 const THEMES = ['system', 'light', 'dark'];
 const THEME_LABEL = { system: 'System', light: 'Hell', dark: 'Dunkel' };
@@ -76,6 +76,7 @@ export const AppShell = {
     },
   },
   methods: {
+    logout,
     closeMenus() {
       document.querySelectorAll('details.menu[open]').forEach((m) => m.removeAttribute('open'));
     },
@@ -117,10 +118,10 @@ export const AppShell = {
           </template>
         </nav>
         <div class="sidebar-foot muted">
-          <router-link class="sidebar-user" :class="{ 'sidebar-user-missing': !state.user.name }" to="/einstellungen">
-            <template v-if="state.user.name"><ui-icon name="users" /><span>Bearbeiter: {{ state.user.name }}</span></template>
-            <template v-else><ui-icon name="alert" /><span>Bearbeitername festlegen</span></template>
+          <router-link class="sidebar-user" to="/konto" title="Konto und Passwort">
+            <ui-icon name="users" /><span>Angemeldet: {{ state.user.name }}</span>
           </router-link>
+          <button class="btn btn-quiet btn-sm" type="button" @click="logout"><ui-icon name="arrow-right" /><span>Abmelden</span></button>
           <button class="btn btn-quiet btn-sm" type="button" title="Darstellung wechseln" @click="toggleTheme">
             <ui-icon name="sun" /><span>Darstellung: {{ themeLabel }}</span>
           </button>
@@ -158,7 +159,13 @@ export const AppShell = {
         <main id="inhalt" class="content" tabindex="-1">
           <div v-if="state.saveError" class="callout callout-flex callout-danger" role="alert">
             <ui-icon name="x-octagon" />
-            <div><strong>Speichern fehlgeschlagen:</strong> {{ state.saveError }} Bitte exportieren Sie das Projekt und laden Sie die Seite neu.</div>
+            <div><strong>Speichern fehlgeschlagen:</strong> {{ state.saveError }}</div>
+            <button class="btn btn-sm" type="button" @click="state.saveError = null">Ausblenden</button>
+          </div>
+          <div v-if="state.conflict" class="callout callout-flex callout-warn" role="alert">
+            <ui-icon name="alert" />
+            <div><strong>Änderung nicht gespeichert:</strong> {{ state.conflict }}</div>
+            <button class="btn btn-sm" type="button" @click="state.conflict = null">Verstanden</button>
           </div>
           <router-view :key="$route.path" />
         </main>

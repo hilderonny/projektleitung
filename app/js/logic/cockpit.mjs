@@ -272,6 +272,5 @@ export function build(store, today) {
     gaps: { total: gapInfo.total, hints: gapInfo.hintTotal },
     review: status.weeklyReviewState(lastCompletedOn(store), today),
     lastReviewOn: lastCompletedOn(store),
-    backup: status.backupState(gaps.lastExportDate(store), today),
   };
 }

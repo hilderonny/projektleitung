@@ -1,5 +1,5 @@
 // Druckansicht: eigene Seite ohne Navigation, Kopfzeile wiederholt sich auf jeder gedruckten
-// Seite (<thead>) mit Projekt, Dokument und „Gedruckt am … von <Bearbeiter>“.
+// Seite (<thead>) mit Projekt, Dokument und „Gedruckt am … von <angemeldeter Benutzer>“.
 import { store } from '../context.mjs';
 import { formatLocalDateTime } from '../lib/format.mjs';
 
@@ -37,7 +37,7 @@ export const PrintPage = {
         <thead><tr><td>
           <div class="print-header">
             <span>{{ projectName }}<template v-if="title"> · {{ title }}</template></span>
-            <span>Gedruckt am {{ printedAt }} von {{ user || 'Unbekannt (kein Bearbeitername festgelegt)' }}</span>
+            <span>Gedruckt am {{ printedAt }} von {{ user }}</span>
           </div>
         </td></tr></thead>
         <tbody><tr><td><slot /></td></tr></tbody>
