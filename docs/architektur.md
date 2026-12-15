@@ -115,7 +115,7 @@ Je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (ID), sonst 
 | Modul (Route) · Tabelle | Inhalt | Regeln und Grenzen |
 |---|---|---|
 | Dashboard (`/`, `/ampel/:dim`) · `status_overrides` | Projektampel mit Trend, Dimensionen Termine, Budget, Umfang, Ressourcen, Zulieferer, Gesamt; Überschreibung je Dimension mit Pflichtbegründung | Regeln in `logic/status.mjs`, Signale aus `logic/cockpit.mjs`; aufgehobene Überschreibungen bleiben als Verlauf |
-| Lücken & Hinweise (`/luecken`) | Sammelt die `hints` aller Module (`logic/gaps.mjs`) plus veraltete RAID-Prüfung, Nachfragen, fehlende Wochenrückblicke, fällige Berichte, Review/Export | Keine eigene Fachlogik |
+| Lücken & Hinweise (`/luecken`) | Sammelt die `hints` aller Module (`logic/gaps.mjs`) plus veraltete RAID-Prüfung, Nachfragen, fehlende Wochenrückblicke, fällige Berichte, fällige Review | Keine eigene Fachlogik |
 | Wochenreview (`/review`) · `review_runs` | Checkliste je Durchlauf, Ampel-Snapshot, Tagebuch-Entwurf | Ein offener Durchlauf je Projekt |
 | Einarbeitung (`/einarbeitung`) · `handover`, `access_notes` | Übersicht aus den Modulen, Übergabeprotokoll (Vertretung), Fundorte von Zugängen | **Keine Passwörter**, `lib/secrets.mjs` warnt |
 | Heads-up (`/heads-up`) · `heads_up` | Notizen fürs Dashboard, optional mit Ablaufdatum, erledigbar | — |
@@ -154,7 +154,7 @@ Je Objekttyp. „Stakeholder-Feld“ = Auswahl aus den Stakeholdern (ID), sonst 
 | Ganzes Projekt im Speicher, synchrone Logik | Projekte sind klein (Tausende Zeilen); einfache, testbare Fachlogik ohne `await`; Rückrollen trivial |
 | Eine SQLite-Tabelle `row` (Zeilen als JSON) für alle Fachtabellen | Schema-Änderungen ohne DDL; Export/Import 1:1 |
 | Prüfprotokoll zentral im Store | Kein Modul kann es vergessen oder verfälschen |
-| Datensicherung = SQLite-Datei (Administration) | Export zusätzlich für Archivierung/Übergabe; die Erinnerung nach 7 Tagen besteht noch |
+| Datensicherung = SQLite-Datei (Administration) | Export nur noch für Archivierung/Übergabe, keine Erinnerung |
 | Fachliche IDs in `code`, numerische `id` intern | Verweise stabil, IDs nie wiederverwendet |
 | Eine Tabelle `raid_items` statt vier | Gleiche Felder, einfache Umwandlung Risiko → Issue, gemeinsame Listen |
 | Datum als ISO-Text | Sortierbar; Anzeige `TT.MM.JJJJ` über `$date` |

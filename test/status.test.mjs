@@ -158,13 +158,3 @@ test('Wochenreview: nach 7 Tagen ok, ab dem 8. Tag fällig, ohne Review "nie"', 
   assert.equal(late.days, 8);
   assert.match(late.text, /07\.06\.2026/);
 });
-
-test('Datensicherung: nie, alt (> 7 Tage), ok', () => {
-  const today = '2026-06-15';
-  assert.equal(status.backupState(null, today).state, 'keine');
-  assert.equal(status.backupState('2026-06-15', today).state, 'ok');
-  assert.match(status.backupState('2026-06-15', today).text, /heute/);
-  assert.match(status.backupState('2026-06-14', today).text, /gestern/);
-  assert.equal(status.backupState('2026-06-08', today).state, 'ok');
-  assert.equal(status.backupState('2026-06-07', today).state, 'alt');
-});

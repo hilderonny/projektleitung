@@ -277,7 +277,7 @@ Jede Änderung wird sofort auf dem Server gespeichert. Ändert jemand anderes da
 
 Die Projekte liegen auf dem Server; dessen **Datensicherung übernimmt die Administration**. Zusätzlich können Sie jedes Projekt exportieren, etwa zur Archivierung am Projektende, zur Übergabe oder vor größeren Umbauten.
 
-- Exportieren unter „Projekte“ → **Exportieren**. Die Startseite, „Lücken & Hinweise“ und das Wochenreview erinnern, wenn der letzte Export eines Projekts älter als 7 Tage ist.
+- Exportieren unter „Projekte“ → **Exportieren**. Die Projektliste zeigt, wann ein Projekt zuletzt exportiert wurde.
 - Legen Sie die Exportdateien an einem gesicherten Ort ab (Netzlaufwerk, Dokumentenablage des Projekts).
 - **Wiederherstellen:** Importieren Sie die Exportdatei (siehe unten). Gibt es das Projekt noch, wählen Sie „Vorhandenes überschreiben“ oder „Als Kopie importieren“.
 

@@ -39,18 +39,12 @@ export const MODULES = [
   { key: 'lessons', label: 'Lessons Learned', url: '/lessons' },
   { key: 'kommunikation', label: 'Kommunikationsplan', url: '/kommunikation/termine' },
   { key: 'glossar', label: 'Glossar', url: '/glossar' },
-  { key: 'pflege', label: 'Pflege und Sicherung', url: '/review' },
+  { key: 'pflege', label: 'Pflege', url: '/review' },
 ];
 
 const item = (module, code, title, url, hints) => ({ module, code, title, url, hints });
 const withHints = (rows, module, url, title = (r) => r.title) =>
   rows.filter((r) => r.hints.length).map((r) => item(module, r.code, title(r), url(r), r.hints));
-
-// Datum des letzten Exports (Datensicherung), ISO-Datum oder null
-export function lastExportDate(store) {
-  const at = store.project?.meta?.last_export_at;
-  return at ? at.slice(0, 10) : null;
-}
 
 export function collect(store, today, { modul = '', q = '' } = {}) {
   const found = {};
@@ -256,13 +250,6 @@ export function collect(store, today, { modul = '', q = '' } = {}) {
   const rv = status.weeklyReviewState(lastCompletedOn(store), today);
   if (rv.state !== 'ok')
     pflege.push(item('pflege', 'Review', 'Wöchentliche Review', '/review', [rv.text]));
-  const bk = status.backupState(lastExportDate(store), today);
-  if (bk.state !== 'ok')
-    pflege.push(
-      item('pflege', 'Export', 'Datensicherung', '/projekte', [
-        `${bk.text}. Unter „Projekte“ mit „Exportieren“ sichern.`,
-      ]),
-    );
   put('pflege', pflege);
 
   const modules = MODULES.map((m) => {

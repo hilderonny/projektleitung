@@ -124,11 +124,6 @@ export const Cockpit = {
         <span class="stat-value"><ui-badge v-if="dash.review.state === 'ok'" tone="ok" icon="check-circle" label="aktuell" /><ui-badge v-else tone="warn" icon="clock" label="fällig" /></span>
         <span class="stat-sub">{{ dash.review.text }}</span>
       </router-link>
-      <router-link class="card stat stat-link" to="/projekte">
-        <span class="stat-label">Datensicherung (Export)</span>
-        <span class="stat-value"><ui-badge v-if="dash.backup.state === 'ok'" tone="ok" icon="check-circle" label="aktuell" /><ui-badge v-else tone="warn" icon="alert" label="exportieren" /></span>
-        <span class="stat-sub">{{ dash.backup.text }}</span>
-      </router-link>
     </div>
     <div v-if="steps.some((s) => !s.done)" class="card" id="erste-schritte">
       <div class="card-head"><h2>Erste Schritte</h2></div>

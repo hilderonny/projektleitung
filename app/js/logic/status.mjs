@@ -638,26 +638,6 @@ function weeklyReviewState(lastCompletedOn, today) {
   };
 }
 
-// Datensicherung = Export: älter als 7 Tage (oder nie) = Hinweis
-const BACKUP_MAX_DAYS = 7;
-function backupState(lastBackupOn, today) {
-  if (!lastBackupOn)
-    return {
-      state: 'keine',
-      days: null,
-      text: 'Das Projekt wurde noch nie exportiert (Datensicherung)',
-    };
-  const days = diffDays(lastBackupOn, today);
-  const when = days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
-  if (days > BACKUP_MAX_DAYS)
-    return {
-      state: 'alt',
-      days,
-      text: `Letzter Export ${when} (${formatDate(lastBackupOn)})`,
-    };
-  return { state: 'ok', days, text: `Letzter Export ${when} (${formatDate(lastBackupOn)})` };
-}
-
 export {
   DIMENSIONS,
   DIMENSION_KEYS,
@@ -674,8 +654,6 @@ export {
   riskChange,
   REVIEW_INTERVAL_DAYS,
   weeklyReviewState,
-  BACKUP_MAX_DAYS,
-  backupState,
   OBJECTION_WORKDAYS,
   protocolState,
   missingWeekReviews,
