@@ -52,7 +52,7 @@ export async function exportProject(store) {
     uid: p.uid,
     exported_at: store.now(),
     exported_by: store.state.user.name || '',
-    exported_instance: store.state.user.instanceId || '',
+    exported_instance: store.state.user.login || '',
     meta: Object.fromEntries(META_KEYS.map((k) => [k, p.meta[k] ?? null])),
     tables: JSON.parse(JSON.stringify(p.tables)),
     audit,
@@ -174,7 +174,7 @@ const MODE_LABEL = {
 
 // Setzt ein geprüftes Projekt ein. mode: 'neu' | 'ueberschreiben' | 'kopie'
 export async function commitImport(store, input, mode) {
-  // Tiefe Kopie: die Vorschau kann ein reaktives Objekt (Proxy) übergeben, IndexedDB klont keine Proxys
+  // Tiefe Kopie: die Vorschau kann ein reaktives Objekt (Proxy) übergeben
   const parsed = JSON.parse(JSON.stringify(input));
   const exists = store.state.projects.some((p) => p.uid === parsed.uid);
   let uid = parsed.uid;
@@ -201,13 +201,22 @@ export async function commitImport(store, input, mode) {
   }
   meta.uid = uid;
   meta.created_at ||= store.now();
-  await store.installProject({ meta, tables, audit: parsed.audit });
-  await store.logEvent(uid, 'project', 1, 'Import', {
-    Ereignis: 'Projekt importiert',
-    Import: MODE_LABEL[mode],
-    'Exportiert am': parsed.exported_at ?? '',
-    'Exportiert von': parsed.exported_by ?? '',
-    'Exportiert auf Instanz': parsed.exported_instance ?? '',
+  await store.installProject({
+    meta,
+    tables,
+    audit: parsed.audit,
+    event: {
+      origin: 'Import',
+      entityType: 'project',
+      entityId: 1,
+      data: {
+        Ereignis: 'Projekt importiert',
+        Import: MODE_LABEL[mode],
+        'Exportiert am': parsed.exported_at ?? '',
+        'Exportiert von': parsed.exported_by ?? '',
+        'Exportiert auf Instanz': parsed.exported_instance ?? '',
+      },
+    },
   });
   return { uid };
 }

@@ -630,6 +630,7 @@ table.table {
   margin-top: var(--s1);
 }
 input[type='text'],
+input[type='password'],
 input[type='date'],
 input[type='search'],
 input[type='number'],
@@ -2067,4 +2068,23 @@ del.history-old {
   dialog {
     display: none !important;
   }
+}
+
+/* Anmeldung */
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.login-card {
+  width: min(26rem, 100%);
+}
+.login-card h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.card form h3 {
+  margin-top: 1.25rem;
 }

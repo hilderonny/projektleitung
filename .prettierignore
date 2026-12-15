@@ -3,4 +3,4 @@ node_modules/
 app/vendor/
 *.md
 package-lock.json
-app/sw.js
+data/

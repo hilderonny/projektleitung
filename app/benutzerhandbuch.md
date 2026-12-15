@@ -2,15 +2,15 @@
 
 Dieses Handbuch erklärt Ihnen, wie Sie die Anwendung im Projektalltag nutzen. Es ist für Projektleiterinnen und Projektleiter geschrieben, die nicht jeden Fachbegriff kennen müssen. Wenn Ihnen ein Wort unklar ist, schauen Sie ins [Glossar](/glossar) oder in die [Hilfe](/hilfe).
 
-Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige Web-Anwendung, die vollständig in Ihrem Browser läuft. Alle Daten bleiben **in diesem Browser auf diesem Gerät**; nichts wird an einen Server geschickt. Es gibt keine Anmeldung, keinen Versand von E-Mails und keine Cloud.
+Die Anwendung ersetzt eine Sammlung von Textdateien (das „Projekthandbuch“) durch eine einzige Web-Anwendung. Sie läuft im Browser; die Projekte liegen **zentral auf einem Server Ihrer Organisation**. Mehrere Personen können mit eigener Anmeldung an denselben Projekten arbeiten. Es gibt keinen Versand von E-Mails und keine Cloud.
 
 ## Einstieg in 10 Minuten
 
-**1. Anwendung öffnen.** Öffnen Sie die Adresse der Anwendung im Browser (Chrome, Edge, Firefox oder Safari in aktueller Version). Wenn Sie möchten, installieren Sie sie als App (siehe [Installation und Offline-Nutzung](#installation-und-offline-nutzung)).
+**1. Anwendung öffnen.** Öffnen Sie die Adresse der Anwendung im Browser (Chrome, Edge, Firefox oder Safari in aktueller Version). Die Adresse erhalten Sie von der Administration.
 
-**2. Ihren Namen eintragen.** Unten links in der Seitenleiste steht „Bearbeitername festlegen“. Tragen Sie dort unter „Einstellungen“ Ihren Namen ein (siehe [Einstellungen und Bearbeitername](#einstellungen-und-bearbeitername)).
+**2. Anmelden.** Melden Sie sich mit Benutzername und Passwort an, die Ihnen die Administration gegeben hat. Ändern Sie das Passwort danach unter „Konto“ (siehe [Anmeldung, Konto und Benutzer](#anmeldung-konto-und-benutzer)).
 
-**3. Projekt anlegen oder übernehmen.** Beim ersten Start fragt Sie die Anwendung, wie Sie beginnen möchten: **Neues Projekt anlegen** (Projektname genügt, Auftraggeber und Projektleitung können Sie gleich mit eintragen) oder **Bestehendes Projekt importieren**, wenn Sie schon eine Projektdatei (`*.plprojekt.json`) haben, etwa von einem anderen Rechner (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
+**3. Projekt anlegen oder übernehmen.** Beim ersten Start fragt Sie die Anwendung, wie Sie beginnen möchten: **Neues Projekt anlegen** (Projektname genügt, Auftraggeber und Projektleitung können Sie gleich mit eintragen) oder **Bestehendes Projekt importieren**, wenn Sie schon eine Projektdatei (`*.plprojekt.json`) haben, etwa aus der früheren Browser-Version der Anwendung (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
 
 **4. Die Startseite zeigt Ihnen drei erste Schritte.** Sie führen Sie zu „Projektauftrag“. Tragen Sie dort ein:
 
@@ -166,7 +166,7 @@ Empfohlen sind immer Anbieter, Konsument, Zweck, Verantwortlicher und „testbar
 
 Am Ende jeder Detailseite (Aufgabe, Risiko, Besprechung, Meilenstein, Projektauftrag …) steht der aufklappbare Abschnitt **Änderungsverlauf**. Ein Klick öffnet ihn; erst dann werden die Einträge geladen, die Seite bleibt also schnell.
 
-Jeder Block zeigt **wann** (Datum und Uhrzeit auf die Sekunde), **wer** (der Bearbeitername aus den [Einstellungen](#einstellungen-und-bearbeitername)) und **was**: angelegt, geändert, archiviert oder wiederhergestellt, jeweils mit dem bisherigen Wert (durchgestrichen) und dem neuen. Was zu einer Aktion gehört, steht zusammen, zum Beispiel alle Felder, die Sie mit einem Klick auf „Speichern“ geändert haben. Auch Teile eines Eintrags erscheinen hier, etwa „Teilnehmer … entfernt“ bei einer Besprechung oder „Checklistenpunkt … hinzugefügt“ bei einem Arbeitspaket. Hat eine Aktion andere Einträge mitgeändert, wird das genannt, zum Beispiel „Meilenstein M-02 … geändert“ bei einer Abnahme.
+Jeder Block zeigt **wann** (Datum und Uhrzeit auf die Sekunde), **wer** (der Name der angemeldeten Person, siehe [Anmeldung, Konto und Benutzer](#anmeldung-konto-und-benutzer)) und **was**: angelegt, geändert, archiviert oder wiederhergestellt, jeweils mit dem bisherigen Wert (durchgestrichen) und dem neuen. Was zu einer Aktion gehört, steht zusammen, zum Beispiel alle Felder, die Sie mit einem Klick auf „Speichern“ geändert haben. Auch Teile eines Eintrags erscheinen hier, etwa „Teilnehmer … entfernt“ bei einer Besprechung oder „Checklistenpunkt … hinzugefügt“ bei einem Arbeitspaket. Hat eine Aktion andere Einträge mitgeändert, wird das genannt, zum Beispiel „Meilenstein M-02 … geändert“ bei einer Abnahme.
 
 Lange Texte sind eingeklappt; ein Klick zeigt sie vollständig. Ein Zurücksetzen auf einen früheren Stand gibt es nicht; der Verlauf dient der Nachvollziehbarkeit.
 
@@ -177,7 +177,7 @@ Legen Sie ein Protokoll mit Teilnehmern, Ergebnissen und offenen Punkten an. Sta
 
 **Protokoll → Aufgaben, Entscheidungen, Risiken:** Auf der Protokollseite wählen Sie **Aus dem Protokoll übernehmen**. In einer Tabelle tragen Sie Zeilen für Aufgaben, Entscheidungen und RAID-Einträge ein (Titel, Verantwortlicher, Datum; bei Aufgaben auch das erwartete Ergebnis). Alles wird in **einem Schritt** angelegt. Stimmt eine Zeile nicht, wird **nichts** angelegt, und Sie sehen, welche Zeile den Fehler hat. Die neuen Objekte sind mit dem Protokoll verknüpft.
 
-**Agenda vorab verschicken:** Legen Sie das Protokoll schon vor der Besprechung als Entwurf an, mit dem künftigen Datum und der Agenda. Die Anwendung verschickt nichts selbst. Öffnen Sie deshalb die **Druckansicht**: Vor der Besprechung zeigt sie eine Einladung mit Agenda, die Sie als PDF speichern (<kbd>Strg</kbd>+<kbd>P</kbd>) oder in Ihre Mail kopieren. In der Besprechung ergänzen Sie im selben Entwurf die Ergebnisse. Die Druckansicht nennt oben auf jeder Seite, wer wann gedruckt hat, und im Kopf des Protokolls, wer es angelegt hat. Das Feld „Protokoll“ ist mit Ihrem Bearbeiternamen vorbelegt, wenn der Regeltermin niemanden vorgibt. Danach zeigt dieselbe Druckansicht das vollständige Protokoll mit den übernommenen Aufgaben, Entscheidungen und RAID-Einträgen und dem Hinweis auf die Einwandfrist, bereit zum Versand an den Verteiler. Bei Regelterminen geht es schneller über Kommunikationsplan → Termin → **Protokoll anlegen**: Titel, Leitung, Protokollführung, Teilnehmer und „Ziel / Agenda“ des Termins sind dann vorbelegt.
+**Agenda vorab verschicken:** Legen Sie das Protokoll schon vor der Besprechung als Entwurf an, mit dem künftigen Datum und der Agenda. Die Anwendung verschickt nichts selbst. Öffnen Sie deshalb die **Druckansicht**: Vor der Besprechung zeigt sie eine Einladung mit Agenda, die Sie als PDF speichern (<kbd>Strg</kbd>+<kbd>P</kbd>) oder in Ihre Mail kopieren. In der Besprechung ergänzen Sie im selben Entwurf die Ergebnisse. Die Druckansicht nennt oben auf jeder Seite, wer wann gedruckt hat, und im Kopf des Protokolls, wer es angelegt hat. Das Feld „Protokoll“ ist mit Ihrem Namen vorbelegt, wenn der Regeltermin niemanden vorgibt. Danach zeigt dieselbe Druckansicht das vollständige Protokoll mit den übernommenen Aufgaben, Entscheidungen und RAID-Einträgen und dem Hinweis auf die Einwandfrist, bereit zum Versand an den Verteiler. Bei Regelterminen geht es schneller über Kommunikationsplan → Termin → **Protokoll anlegen**: Titel, Leitung, Protokollführung, Teilnehmer und „Ziel / Agenda“ des Termins sind dann vorbelegt.
 
 Empfohlen sind Leitung, Verteiler und Ergebnisse. Ergebnisse gelten erst ab dem Besprechungstag als fehlend. Außerdem sollte mindestens ein Teilnehmer erfasst sein, ob als angekreuzter Stakeholder oder als Freitext.
 
@@ -190,8 +190,8 @@ Weil gespeicherte Einträge unveränderlich sind, gibt es im Tagebuch keine Mark
 Unter „Statusberichte“ → **Neu** erzeugen Sie einen Bericht. Die Anwendung schlägt Ampeln, Kennzahlen, Erreichtes und Geplantes aus Ihren Daten vor; Sie streichen und ergänzen. Mit dem Speichern wird der Bericht **eingefroren**: Er ist nicht mehr änderbar, auch der Datenstand bleibt erhalten. So bleibt nachvollziehbar, was Sie wann berichtet haben.
 
 - **Korrigieren:** Öffnen Sie den Bericht und wählen Sie **Neue Version (Korrektur)**. Es entsteht ein neuer Bericht mit höherer Versionsnummer; der alte bleibt bestehen.
-- **Drucken:** Öffnen Sie den Bericht und wählen Sie **Druckansicht**. Dort können Sie über den Browser drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) oder als PDF speichern. Jede Seite trägt oben eine Kopfzeile mit Projekt, Bericht und „Gedruckt am … von …“ (Ihr Bearbeitername). Schalten Sie im Druckdialog die Kopf- und Fußzeilen des Browsers aus.
-- **Verfasser:** Das Feld „Verfasser“ ist mit Ihrem Bearbeiternamen vorbelegt (ohne Namen mit der Projektleitung). Zusätzlich zeigen Bericht und Ausdruck „Gespeichert von … am …“: Das steht im Prüfprotokoll und lässt sich nicht ändern, auch nicht nach einem Import auf einem anderen Rechner.
+- **Drucken:** Öffnen Sie den Bericht und wählen Sie **Druckansicht**. Dort können Sie über den Browser drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) oder als PDF speichern. Jede Seite trägt oben eine Kopfzeile mit Projekt, Bericht und „Gedruckt am … von …“ (Ihr Name). Schalten Sie im Druckdialog die Kopf- und Fußzeilen des Browsers aus.
+- **Verfasser:** Das Feld „Verfasser“ ist mit Ihrem Namen vorbelegt. Zusätzlich zeigen Bericht und Ausdruck „Gespeichert von … am …“: Das steht im Prüfprotokoll und lässt sich nicht ändern, auch nicht nach einem Export und erneutem Import.
 - **Versand:** Die Anwendung verschickt nichts. Mit „versendet“ vermerken Sie, dass Sie den Bericht verschickt haben; das aktualisiert den Kommunikationsplan.
 
 Wie beim Tagebuch gibt es keine Markierung „empfohlen“, weil gespeicherte Berichte unveränderlich sind. Der Hilfetext erklärt, was einen guten Bericht ausmacht: Daten vorher pflegen, Gesamteinschätzung in zwei Sätzen, jede gelbe oder rote Ampel kommentieren. Prüfen Sie den Bericht vor dem Speichern.
@@ -255,56 +255,48 @@ Unter „Einarbeitung“ stellt die Anwendung zusammen, was eine Vertretung wiss
 ### Heads-up
 Unter „Heads-up“ stehen kurze Notizen, die in keine Tabelle passen („Urlaub im Kernteam“, „Wartungsfenster am Sonntag“). Sie erscheinen auf der Startseite, bis das Ablaufdatum erreicht ist oder Sie sie als erledigt markieren.
 
-## Einstellungen und Bearbeitername
+## Anmeldung, Konto und Benutzer
 
-Unten links in der Seitenleiste steht Ihr Name („Bearbeiter: …“). Ein Klick darauf öffnet die **Einstellungen**. Solange noch kein Name eingetragen ist, steht dort hervorgehoben „Bearbeitername festlegen“.
+Jede Person meldet sich mit eigenem **Benutzernamen und Passwort** an. Unten links in der Seitenleiste steht, wer angemeldet ist („Angemeldet: …“); ein Klick darauf öffnet das **Konto**. Dort ändern Sie Ihr Passwort und melden sich ab. Die Anmeldung gilt 30 Tage in diesem Browser; danach oder nach einer Passwortänderung melden Sie sich neu an.
 
-**Wozu?** Die Anwendung hat keine Anmeldung. Damit trotzdem nachvollziehbar bleibt, wer etwas geändert hat, tragen Sie hier einmal Ihren Namen ein. Er wird bei Änderungen im Verlauf vermerkt und erscheint auf Ausdrucken als erstellende Person. Das ist besonders wichtig, wenn ein Projekt exportiert und auf einem anderen Rechner von jemand anderem weiterbearbeitet wird.
+**Rollen:** Alle angemeldeten Personen sehen und bearbeiten **alle Projekte**. Personen mit der Rolle **Administrator** verwalten zusätzlich die Benutzer: Unter „Konto“ → **Benutzer** legen sie Personen an, ändern Namen, Rolle und Passwort oder löschen Konten. Die übrigen Personen haben die Rolle **Autor**. Passwort vergessen? Die Administration vergibt ein neues.
 
-Der Name gilt für diesen Browser (alle Projekte darin), nicht für ein einzelnes Projekt. Daneben zeigt die Seite eine automatisch vergebene **Kennung dieser Installation**. Sie unterscheidet zwei Personen mit gleichem Namen auf verschiedenen Rechnern.
+**Ihr Name** (nicht der Benutzername) steht bei jeder Änderung im Verlauf und auf Ausdrucken als erstellende Person. Den Namen pflegt die Administration.
 
-Unter **Datenspeicherung** sehen Sie, ob der Browser Ihre Daten dauerhaft aufbewahrt. Steht dort „nicht dauerhaft“, fordern Sie mit **Dauerhafte Speicherung anfordern** an, dass der Browser die Daten nicht bei Speicherknappheit von sich aus entfernt.
+Jede Änderung an einem Projekt wird mit Zeitpunkt, Ihrem Namen und dem Stand vorher und nachher in einem **Prüfprotokoll** festgehalten, auch Änderungen, die im Änderungsverlauf einer Seite bisher nicht auftauchen (zum Beispiel Teilnehmer einer Besprechung oder Verknüpfungen). Das Protokoll lässt sich nicht bearbeiten oder löschen und wandert beim Export mit dem Projekt mit. Den Namen setzt der Server aus Ihrer Anmeldung; er lässt sich nicht fälschen. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern galt, auch wenn das Konto später geändert oder gelöscht wird.
 
-Jede Änderung an einem Projekt wird mit Zeitpunkt, Ihrem Namen und dem Stand vorher und nachher in einem **Prüfprotokoll** festgehalten, auch Änderungen, die im Änderungsverlauf einer Seite bisher nicht auftauchen (zum Beispiel Teilnehmer einer Besprechung oder Verknüpfungen). Das Protokoll lässt sich nicht bearbeiten oder löschen und wandert beim Export mit dem Projekt mit.
+## Mehrere Personen im selben Projekt
 
-Der Name ist eine Kennzeichnung, kein Schutz: Wer am selben Rechner im selben Browser arbeitet, kann ihn ändern. Bereits gespeicherte Einträge behalten den Namen, der beim Speichern eingetragen war.
+Jede Änderung wird sofort auf dem Server gespeichert. Ändert jemand anderes das geöffnete Projekt, lädt die Anwendung es nach spätestens etwa 15 Sekunden neu und meldet „Das Projekt wurde von … geändert“. Auch mehrere Tabs im selben Browser bleiben so auf dem gleichen Stand.
 
-## Installation und Offline-Nutzung
-
-Die Anwendung ist eine **Progressive Web App**: Sie läuft im Browser, lässt sich aber auch wie ein Programm installieren.
-
-- **Installieren:** In Chrome oder Edge erscheint in der Adresszeile ein Symbol „App installieren“ (oder im Menü „Installieren …“). Auf dem Smartphone wählen Sie „Zum Startbildschirm hinzufügen“. Die App öffnet sich dann in einem eigenen Fenster ohne Adresszeile.
-- **Offline:** Nach dem ersten Aufruf funktioniert die Anwendung auch ohne Internetverbindung. Eine neue Version wird beim nächsten Öffnen mit Verbindung geladen.
-- **Wo liegen meine Daten?** Im Speicher des Browsers (IndexedDB), getrennt je Browser und je Gerät. Die installierte App und der Browser-Tab teilen sich dieselben Daten. Ein anderer Browser oder ein privates Fenster sieht sie nicht.
-- **Mehrere Tabs:** Sie können die Anwendung in mehreren Tabs öffnen. Eine Änderung in einem Tab erscheint in den anderen automatisch.
+**Wenn zwei Personen fast gleichzeitig speichern:** Die zuerst gespeicherte Änderung gilt. Die spätere wird **nicht gespeichert**; oben erscheint „Änderung nicht gespeichert: Das Projekt wurde inzwischen von … geändert“, und die Anwendung lädt den aktuellen Stand. Prüfen Sie dann, ob Ihre Änderung noch nötig ist, und wiederholen Sie sie. Es wird nichts zusammengeführt. Sprechen Sie sich bei größeren Arbeiten (z. B. Protokollübernahme) kurz ab.
 
 **Drucken und PDF:** Die Schaltfläche **Drucken** auf einer Seite (Statusbericht, Protokoll, Startseite, Einarbeitung …) oder <kbd>Strg</kbd>+<kbd>P</kbd> (macOS: <kbd>⌘</kbd>+<kbd>P</kbd>) öffnen den Druckdialog des Browsers. Menü und Schaltflächen werden dabei ausgeblendet. Als Ziel wählen Sie einen Drucker oder **Als PDF speichern**.
 
 ## Datensicherung und Wiederherstellung
 
-Weil alle Daten nur im Browser liegen, ist der **Export die Datensicherung**. Löschen Sie die Browserdaten („Website-Daten“, „Cookies und Websitedaten“) oder geht das Gerät verloren, sind auch die Projekte weg, sofern Sie sie nicht exportiert haben.
+Die Projekte liegen auf dem Server; dessen **Datensicherung übernimmt die Administration**. Zusätzlich können Sie jedes Projekt exportieren, etwa zur Archivierung am Projektende, zur Übergabe oder vor größeren Umbauten.
 
-- Exportieren Sie jedes Projekt **mindestens einmal pro Woche** (unter „Projekte“ → **Exportieren**). Die Startseite, „Lücken & Hinweise“ und das Wochenreview erinnern Sie, wenn der letzte Export älter als 7 Tage ist.
+- Exportieren unter „Projekte“ → **Exportieren**. Die Startseite, „Lücken & Hinweise“ und das Wochenreview erinnern, wenn der letzte Export eines Projekts älter als 7 Tage ist.
 - Legen Sie die Exportdateien an einem gesicherten Ort ab (Netzlaufwerk, Dokumentenablage des Projekts).
-- **Wiederherstellen:** Importieren Sie die letzte Exportdatei (siehe unten). Gibt es das Projekt noch, wählen Sie „Vorhandenes überschreiben“ oder „Als Kopie importieren“.
-- Fordern Sie in den [Einstellungen](#einstellungen-und-bearbeitername) die **dauerhafte Speicherung** an, damit der Browser die Daten nicht von sich aus entfernt.
+- **Wiederherstellen:** Importieren Sie die Exportdatei (siehe unten). Gibt es das Projekt noch, wählen Sie „Vorhandenes überschreiben“ oder „Als Kopie importieren“.
 
 ## Projekte exportieren und importieren
 
-So sichern Sie ein Projekt oder nehmen es auf einen anderen Rechner oder in einen anderen Browser mit:
+So sichern Sie ein Projekt als Datei oder übernehmen ein Projekt aus der früheren Browser-Version der Anwendung:
 
 1. **Exportieren:** Unter „Projekte“ in der Zeile des Projekts auf **Exportieren** klicken. Ihr Browser speichert eine Datei wie `Projektname-2026-11-29.plprojekt.json`. Sie enthält das Projekt mit allen Bereichen, den ID-Zählern und dem vollständigen Prüfprotokoll.
-2. Die Datei bei Bedarf auf den anderen Rechner übertragen (USB-Stick, Netzlaufwerk). Behandeln Sie sie wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
+2. Behandeln Sie die Datei wie die Projektdaten selbst: Sie ist nicht verschlüsselt.
 3. **Importieren:** Unter „Projekte“ oben auf **Importieren** klicken (beim ersten Start: **Bestehendes Projekt importieren**), die Datei auswählen und **Datei prüfen**. Die Anwendung zeigt, was die Datei enthält (Projekt, Auftraggeber, Exportzeitpunkt, wer exportiert hat, Mengen je Bereich). Bis hierhin wurde nichts verändert.
 4. Mit **Importieren** bestätigen. Danach ist das Projekt das aktive Projekt. Im Prüfprotokoll steht, wer es wann importiert hat und von wem die Datei exportiert wurde.
 
-**Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Gibt es im Browser bereits ein Projekt mit derselben ID, fragt die Anwendung nach:
+**Wenn es das Projekt dort schon gibt:** Jedes Projekt behält beim Export seine Projekt-ID. Gibt es auf dem Server bereits ein Projekt mit derselben ID, fragt die Anwendung nach:
 
 - **Abbrechen:** Nichts wird verändert.
 - **Vorhandenes überschreiben:** Das vorhandene Projekt wird vollständig durch den Inhalt der Datei ersetzt. Exportieren Sie den bisherigen Stand vorher, wenn Sie ihn noch brauchen könnten.
 - **Als Kopie importieren:** Die Datei wird als zusätzliches Projekt „Name (Kopie)“ mit neuer Projekt-ID angelegt, das vorhandene bleibt unverändert. Praktisch, um zwei Stände zu vergleichen.
 
-Änderungen werden **nicht zusammengeführt**. Arbeiten Sie deshalb nicht auf zwei Rechnern gleichzeitig am selben Projekt, sondern übergeben Sie es bewusst: exportieren, auf dem anderen Rechner importieren, dort weiterarbeiten.
+Änderungen werden **nicht zusammengeführt**. Überschreiben ersetzt auch alles, was andere Personen seit dem Export geändert haben.
 
 Die Anwendung nimmt nur vollständige, unveränderte Projektdateien an. Stammt die Datei aus einer älteren Version der Anwendung, wird sie beim Import auf den aktuellen Stand gebracht. Stammt sie aus einer **neueren** Version, lehnt die Anwendung sie ab; laden Sie dann die Seite neu, damit die aktuelle Version geladen wird.
 
@@ -326,20 +318,19 @@ Es wird als normales Projekt neben Ihren eigenen angelegt und ist in der Projekt
 
 **Die Suche findet etwas nicht.** Prüfen Sie, ob es archiviert ist („Archiv einbeziehen“). Suchen Sie nach Wortanfängen und mit weniger Wörtern. Ein Eintrag aus einem anderen Projekt erscheint nur nach dem Projektwechsel.
 
-**Oben erscheint „Speichern fehlgeschlagen“.** Der Browser hat die Änderung nicht gespeichert, meist weil der Speicher voll ist oder die Seite in einem privaten Fenster läuft. Exportieren Sie das Projekt sofort, laden Sie die Seite neu und prüfen Sie den freien Speicher.
+**Oben erscheint „Speichern fehlgeschlagen“.** Der Server hat die Änderung nicht angenommen, meist weil er nicht erreichbar war. Die Anwendung lädt das Projekt neu; wiederholen Sie die Änderung, sobald die Verbindung wieder steht. Hält das an, wenden Sie sich an die Administration.
 
-**Sind meine Daten weg, wenn ich den Browser schließe?** Nein. Die Daten bleiben im Browser, bis Sie die Browserdaten löschen. Ein privates Fenster (Inkognito) vergisst sie dagegen beim Schließen.
+**Oben erscheint „Änderung nicht gespeichert“.** Jemand anderes hat kurz vorher im selben Projekt gespeichert (siehe [Mehrere Personen im selben Projekt](#mehrere-personen-im-selben-projekt)). Wiederholen Sie Ihre Änderung.
 
-**Wie bekomme ich meine Projekte auf einen neuen Rechner?** Jedes Projekt exportieren und auf dem neuen Rechner importieren (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
+**Wie bekomme ich meine Projekte aus der früheren Browser-Version?** In der alten Version jedes Projekt exportieren und hier importieren (siehe [Projekte exportieren und importieren](#projekte-exportieren-und-importieren)).
 
 **Kann ich mehrere Projekte führen?** Ja. Oben links wechseln Sie das Projekt. Die Daten sind strikt getrennt.
 
 ## Grenzen
 
 - **Keine Passwörter speichern.** Nur Fundorte.
-- **Kein Mehrbenutzerbetrieb, keine Anmeldung.** Die Anwendung ist für eine Person in einem Browser gedacht.
-- **Keine Synchronisation.** Daten werden nicht zwischen Geräten oder Browsern abgeglichen; übertragen Sie Projekte per Export und Import.
+- **Keine Rechte je Projekt.** Alle angemeldeten Personen sehen und bearbeiten alle Projekte.
+- **Nicht offline nutzbar.** Ohne Verbindung zum Server lässt sich nicht arbeiten.
 - **Kein Versand von E-Mails.** Sie verschicken Berichte und Protokolle selbst und vermerken es.
 - **Keine Ist-Kosten.** Die Anwendung kennt Budget, Toleranz und Zusatzkosten aus Änderungsanträgen, aber keine gebuchten Kosten.
-- **Kein Zusammenführen** von Ständen: Ein Import ersetzt ein vorhandenes Projekt vollständig oder legt eine Kopie an.
-- **Keine automatische Sicherung.** Die Sicherung ist der Export; die Anwendung erinnert Sie daran.
+- **Kein Zusammenführen** von Ständen: Bei gleichzeitigem Speichern gilt die erste Änderung; ein Import ersetzt ein vorhandenes Projekt vollständig oder legt eine Kopie an.

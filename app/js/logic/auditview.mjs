@@ -1,5 +1,5 @@
 // Anzeige des Prüfprotokolls je Objekt („Änderungsverlauf“ auf den Detailseiten). Liest das
-// Prüfprotokoll aus dem Store (IndexedDB) und bereitet Feld- und Tabellennamen sowie Werte lesbar auf.
+// Prüfprotokoll aus dem Store (Server) und bereitet Feld- und Tabellennamen sowie Werte lesbar auf.
 // Neue Spalte/Tabelle → Namen in FIELDS/BY_TABLE/TABLE_LABELS ergänzen (Test prüft).
 import { REGISTRY } from './references.mjs';
 import { DIMENSIONS } from './status.mjs';

@@ -50,7 +50,9 @@ const Help = {
     </div>
     <div class="card">
       <h2>Wo liegen meine Daten?</h2>
-      <p>Alle Daten bleiben <strong>in diesem Browser auf diesem Gerät</strong>; nichts wird an einen Server geschickt. Sichern Sie Ihr Projekt regelmäßig über <router-link to="/projekte">Projekte → Exportieren</router-link> als Datei (<code>*.plprojekt.json</code>). Mit dieser Datei holen Sie das Projekt auf einem anderen Gerät oder nach einem Datenverlust zurück (Import). Wer die Browserdaten löscht, löscht auch die Projekte.</p>
+      <p>Alle Projekte liegen <strong>zentral auf dem Server</strong> Ihrer Organisation; jede angemeldete Person sieht und bearbeitet sie. Jede Änderung wird sofort gespeichert und im Änderungsverlauf mit Ihrem Namen vermerkt. Änderungen anderer Personen erscheinen nach spätestens etwa 15 Sekunden.</p>
+      <p>Speichern zwei Personen fast gleichzeitig im selben Projekt, wird die spätere Änderung <strong>nicht</strong> gespeichert: Die Anwendung meldet das, lädt das Projekt neu, und Sie wiederholen Ihre Änderung. Es wird nichts zusammengeführt.</p>
+      <p>Die Datensicherung des Servers übernimmt die Administration. Über <router-link to="/projekte">Projekte → Exportieren</router-link> erhalten Sie zusätzlich eine Projektdatei (<code>*.plprojekt.json</code>), etwa zur Übergabe oder Archivierung.</p>
     </div>
     <div class="card">
       <h2>Hinweis zu Zugangsdaten</h2>

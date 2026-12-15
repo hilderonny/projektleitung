@@ -2,12 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, createProjectStore, auditOf } from './helpers.mjs';
 
-test('Bearbeiter und Instanz-ID werden je Installation gespeichert', async () => {
-  const store = await createStore({ user: '' });
-  assert.equal(store.state.user.name, '');
-  assert.match(store.state.user.instanceId, /^[0-9a-f]{16}$/);
-  await store.setUserName('  Erika  ');
-  assert.equal(store.state.user.name, 'Erika');
+test('Bearbeiter ist der angemeldete Benutzer', async () => {
+  const store = await createStore({ user: 'Erika Muster' });
+  assert.equal(store.state.user.name, 'Erika Muster');
+  assert.match(store.state.user.login, /^user\d+$/);
 });
 
 test('Projekt anlegen: Registry, Projektzeile, Prüfprotokoll', async () => {
@@ -77,8 +75,8 @@ test('Daten überstehen das Neuladen; Löschen entfernt Zeilen und Protokoll', a
   await store.deleteProject(uid);
   assert.equal(store.state.projects.length, 0);
   assert.equal(store.project, null);
-  assert.equal(await store.storage.rows.count(), 0);
-  assert.equal(await store.storage.audit.count(), 0);
+  assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM row').get().n, 0);
+  assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM audit').get().n, 0);
 });
 
 test('Ereignisse ohne Datenänderung landen im Prüfprotokoll', async () => {
